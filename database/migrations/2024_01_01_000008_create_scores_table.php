@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('scores', function (Blueprint $table) {
             $table->id();
             $table->foreignId('contestant_id')->constrained()->onDelete('cascade');
-            $table->foreignId('criteria_id')->constrained()->onDelete('cascade');
+            $table->foreignId('criteria_id')->constrained('criteria')->onDelete('cascade');
             $table->foreignId('judge_id')->constrained('users')->onDelete('cascade');
             $table->decimal('score', 5, 2);
             $table->text('remarks')->nullable();
