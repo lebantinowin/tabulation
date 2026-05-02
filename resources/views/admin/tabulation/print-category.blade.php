@@ -16,42 +16,41 @@
 
         /* Header */
         .page-header {
-            background: #040D12;
-            color: #ffffff;
-            padding: 16px 24px;
+            color: #111;
+            padding: 12px 24px 8px;
             text-align: center;
+            border-bottom: 2px solid #040D12;
+            margin-bottom: 0;
         }
 
         .page-header h1 {
-            font-size: 16pt;
+            font-size: 14pt;
             font-weight: bold;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
         }
 
         .page-header p {
-            font-size: 9pt;
-            opacity: 0.8;
+            font-size: 8.5pt;
+            color: #444;
             margin: 2px 0;
         }
 
         .criteria-badge {
             display: inline-block;
-            background: rgba(255,255,255,0.15);
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 4px 14px;
-            border-radius: 12px;
-            font-size: 9pt;
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-size: 8.5pt;
             font-weight: bold;
-            margin-top: 6px;
+            margin-top: 4px;
         }
 
         .sub {
-            font-size: 8pt;
-            background: rgba(255,255,255,0.1);
+            font-size: 7.5pt;
+            color: #777;
             display: inline-block;
-            padding: 3px 12px;
-            border-radius: 12px;
-            margin-top: 6px;
+            margin-top: 4px;
         }
 
         /* Table */
@@ -176,6 +175,13 @@
     @if($event->date)
         <p>Event Date: {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}</p>
     @endif
+    @if(isset($eventJudges) && $eventJudges->count() > 0)
+        <p style="margin-top: 4px; font-size: 8pt;">
+            @foreach($eventJudges as $j)
+                <span style="margin-right: 12px;">{{ $j->judge_number ? 'Judge ' . $j->judge_number : 'Judge' }}: {{ $j->name }}</span>
+            @endforeach
+        </p>
+    @endif
     <div class="sub">Generated: {{ now()->format('F d, Y h:i A') }}</div>
 </div>
 
@@ -183,12 +189,16 @@
     @php
         $sortedResults = [];
         foreach($results as $result) {
+            $avg = $result['criteria_scores'][$criteria->id]['average'] ?? 0;
+            $scores = $result['criteria_scores'][$criteria->id]['scores'] ?? collect();
             $sortedResults[] = [
                 'contestant' => $result['contestant'],
-                'average'    => $result['criteria_scores'][$criteria->id]['average'] ?? 0,
+                'average'    => $avg,
+                'weighted'   => $avg * ($criteria->weight / 100),
+                'scores'     => $scores,
             ];
         }
-        usort($sortedResults, fn($a, $b) => $b['average'] <=> $a['average']);
+        usort($sortedResults, fn($a, $b) => $b['weighted'] <=> $a['weighted']);
     @endphp
 
     <table>
@@ -197,7 +207,12 @@
                 <th class="center" style="width: 50px;">Rank</th>
                 <th style="width: 60px;">No.</th>
                 <th>Contestant Name</th>
-                <th class="right">Average Score</th>
+                @if(isset($eventJudges) && $eventJudges->count() > 0)
+                    @foreach($eventJudges as $j)
+                        <th class="center">{{ $j->judge_number ? 'Judge ' . $j->judge_number : $j->name }}</th>
+                    @endforeach
+                @endif
+                <th class="right">Weighted Score</th>
             </tr>
         </thead>
         <tbody>
@@ -215,12 +230,25 @@
                 <td style="text-align:center;">
                     <span class="rank-badge">{{ $rank }}</span>
                 </td>
-                <td style="color:#666; font-size:9pt;">{{ $row['contestant']->number ?? '—' }}</td>
+                <td style="color:#666; font-size:9pt;">#{{ $row['contestant']->number ?? '—' }}</td>
                 <td>
                     <div class="contestant-name">{{ $row['contestant']->name }}</div>
                 </td>
+                @if(isset($eventJudges) && $eventJudges->count() > 0)
+                    @foreach($eventJudges as $j)
+                        @php $js = $row['scores']->where('judge_id', $j->id)->first(); @endphp
+                        <td style="text-align:center;">
+                            @if($js)
+                                <div>{{ number_format($js->score, 2) }}</div>
+                                <div style="color:#888; font-size:7pt; margin-top:2px;">{{ number_format($js->score * ($criteria->weight / 100), 2) }}%</div>
+                            @else
+                                <span style="color:#ccc;">—</span>
+                            @endif
+                        </td>
+                    @endforeach
+                @endif
                 <td style="text-align:right;">
-                    <span class="score-value">{{ number_format($row['average'], 4) }}</span>
+                    <span class="score-value">{{ number_format($row['weighted'], 2) }}%</span>
                 </td>
             </tr>
             @endforeach
