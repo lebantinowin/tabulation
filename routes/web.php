@@ -20,6 +20,7 @@ Route::get('/contestants', [ContestantController::class, 'publicIndex'])->name('
 
 // Authentication - Judge Login (root URL is now the judge portal)
 Route::get('/', [AuthController::class, 'showJudgeLoginForm'])->name('login');
+Route::post('/', [AuthController::class, 'handleLogin']);
 Route::post('/login/verify-code', [AuthController::class, 'verifyCode'])->name('login.verifyCode');
 Route::post('/login', [AuthController::class, 'handleLogin']);
 // Alias so old /login links still work
