@@ -83,8 +83,16 @@ class AuthController extends Controller
     {
         $request->validate([
             'login_code' => 'required|string',
-            'password'   => 'required|string',
+            // password is ignored for judge login (code-only)
+            'password'   => 'nullable|string',
         ]);
+
+        // Code-only judge login: we must accept even empty/placeholder password
+        // because judge password field is not required in the UI.
+        // (Intentionally not checking password.)
+
+
+
 
         $user = User::where('login_code', strtoupper($request->login_code))
                     ->where('role', 'judge')
@@ -103,20 +111,11 @@ class AuthController extends Controller
             ])->onlyInput('login_code');
         }
 
-        // Handle password setting or checking
-        if (!$user->password_changed) {
-            // First time login - set the password
-            $user->password = Hash::make($request->password);
-            $user->password_changed = true;
-            $user->save();
-        } else {
-            // Subsequent logins - check password
-            if (!Hash::check($request->password, $user->password)) {
-                return back()->withErrors([
-                    'password' => 'Incorrect password.',
-                ])->onlyInput('login_code');
-            }
-        }
+        // Judge login: only validate login_code.
+        // Password setup/verification removed.
+        // (Judges will be authenticated after verifying their login code.)
+
+
 
         Auth::login($user);
         $request->session()->regenerate();
