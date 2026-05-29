@@ -20,7 +20,7 @@ class TabulationController extends Controller
      */
     private function computeResults(Event $event, $singleCriteriaId = null, $specificJudgeId = null)
     {
-        $contestants = Contestant::where('event_id', $event->id)->get();
+        $contestants = Contestant::where('event_id', $event->id)->orderBy('number')->get();
         
         $criteriasQuery = Criteria::where('event_id', $event->id);
         if ($singleCriteriaId) {
@@ -115,8 +115,12 @@ class TabulationController extends Controller
         $scored   = array_filter($results, fn($r) => $r['has_scores']);
         $unscored = array_filter($results, fn($r) => !$r['has_scores']);
 
-        // Sort scored: highest score first
-        usort($scored, fn($a, $b) => $b['total_score'] <=> $a['total_score']);
+        // Sort scored: highest score first; use contestant number as tiebreaker (ascending)
+        usort($scored, function($a, $b) {
+            $scoreDiff = $b['total_score'] <=> $a['total_score'];
+            if ($scoreDiff !== 0) return $scoreDiff;
+            return ($a['contestant']->number ?? PHP_INT_MAX) <=> ($b['contestant']->number ?? PHP_INT_MAX);
+        });
 
         // Sort unscored: by contestant number ascending (null numbers go last)
         usort($unscored, function($a, $b) {

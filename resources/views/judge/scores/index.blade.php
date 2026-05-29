@@ -216,7 +216,11 @@ function openScoreModal(contestantId) {
                     <small style="color: #666; font-weight: 500;">Max: ${criteria.max_points}</small>
                 </td>
                 <td style="padding: 0.75rem 0; border-bottom: 1px solid var(--color-border); text-align: center;">
-                    <input type="number" id="score_input_${criteria.id}" value="${scoreVal}" max="${criteria.max_points}" step="0.01" style="width: 80px; text-align: center; padding: 0.4rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: bold;" oninput="markUnsaved(${criteria.id})" onfocus="markUnsaved(${criteria.id})" required>
+                    <input type="number" id="score_input_${criteria.id}" value="${scoreVal}" min="0" max="${criteria.max_points}" step="0.01"
+                        style="width: 80px; text-align: center; padding: 0.4rem; border: 1px solid var(--color-border); border-radius: 4px; font-weight: bold;"
+                        oninput="validateScoreInput(${criteria.id}, ${criteria.max_points})"
+                        onfocus="validateScoreInput(${criteria.id}, ${criteria.max_points})" required>
+                    <div id="score_error_${criteria.id}" style="display:none; color:#dc2626; font-size:0.7rem; margin-top:2px; font-weight:600;">Max is ${criteria.max_points}</div>
                 </td>
                 <td style="padding: 0.75rem 0; border-bottom: 1px solid var(--color-border); text-align: right;">
                     <button type="button" id="btn_submit_${criteria.id}" class="btn-icon" style="background: ${btnColor}; color: white; width: 36px; height: 36px; border-radius: 8px;" onclick="submitSingleScore(${contestantId}, ${criteria.id}, this)">
@@ -290,12 +294,38 @@ function updateContestantPreview(sel) {
     }
 }
 
-function markUnsaved(criteriaId) {
-    const btn = document.getElementById(`btn_submit_${criteriaId}`);
-    if (btn) {
-        btn.style.background = '#22c55e'; // green check color
+function validateScoreInput(criteriaId, maxPoints) {
+    const input  = document.getElementById(`score_input_${criteriaId}`);
+    const btn    = document.getElementById(`btn_submit_${criteriaId}`);
+    const errDiv = document.getElementById(`score_error_${criteriaId}`);
+    const val    = parseFloat(input.value);
+
+    if (!isNaN(val) && val > maxPoints) {
+        // Over-limit → red error state
+        input.style.borderColor = '#dc2626';
+        input.style.color = '#dc2626';
+        btn.style.background = '#dc2626';
+        btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+        btn.title = `Score cannot exceed ${maxPoints}`;
+        btn.setAttribute('data-invalid', '1');
+        if (errDiv) { errDiv.style.display = 'block'; }
+    } else {
+        // Valid → green check (unsaved) state
+        input.style.borderColor = '';
+        input.style.color = '';
+        btn.style.background = '#22c55e';
         btn.innerHTML = '<i class="fas fa-check"></i>';
+        btn.title = '';
+        btn.removeAttribute('data-invalid');
+        if (errDiv) { errDiv.style.display = 'none'; }
     }
+}
+
+function markUnsaved(criteriaId) {
+    // Find the max from the input's own max attribute
+    const input = document.getElementById(`score_input_${criteriaId}`);
+    const max   = parseFloat(input?.getAttribute('max') ?? 100);
+    validateScoreInput(criteriaId, max);
 }
 
 let needsRefresh = false;
@@ -330,7 +360,13 @@ function showSuccessOverlay(criteriaId, text) {
 function submitSingleScore(contestantId, criteriaId, btn) {
     const input = document.getElementById(`score_input_${criteriaId}`);
     if (!input.value) return;
-    
+
+    // Block submission if score exceeds max
+    if (btn.getAttribute('data-invalid') === '1') {
+        input.focus();
+        return;
+    }
+
     const data = {
         contestant_id: contestantId,
         criteria_id: criteriaId,

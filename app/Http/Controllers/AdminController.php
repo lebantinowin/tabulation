@@ -13,7 +13,7 @@ class AdminController extends Controller
 {
     public function dashboard(Request $request)
     {
-        $eventCount = Event::count();
+        $eventCount = Event::whereNull('parent_id')->count();
         $contestantCount = Contestant::count();
         $judgeCount = User::where('role', 'judge')->count();
         

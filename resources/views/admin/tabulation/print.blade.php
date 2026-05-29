@@ -50,6 +50,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed;
         }
 
         thead th {
@@ -60,6 +61,9 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             text-align: left;
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
         }
 
         thead th.center { text-align: center; }
@@ -95,6 +99,20 @@
         .rank-2 .rank-badge { background: #8e9ba8; }
         .rank-3 .rank-badge { background: #a0552a; }
         .rank-other .rank-badge { background: #4A5568; }
+
+        .tie-badge {
+            display: inline-block;
+            font-size: 6pt;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            color: #92400e;
+            background: #fde68a;
+            border: 1px solid #f59e0b;
+            border-radius: 3px;
+            padding: 0 3px;
+            line-height: 1.6;
+            margin-top: 2px;
+        }
 
         .contestant-name { font-weight: bold; font-size: 8.5pt; }
         .score-total { font-weight: bold; font-size: 9pt; color: #040D12; }
@@ -193,25 +211,53 @@
                 <th class="center" style="width: 50px;">Rank</th>
                 <th>Contestant Name</th>
                 @foreach($criterias as $criteria)
-                    <th class="center">{{ $criteria->name }}<br><span style="font-weight:400; font-size:8pt;">({{ $criteria->weight }}%)</span></th>
+                    <th class="center" style="width: 80px; max-width: 80px; overflow-wrap: break-word; word-wrap: break-word; white-space: normal;">{{ $criteria->name }}<br><span style="font-weight:400; font-size:8pt;">({{ $criteria->weight }}%)</span></th>
                 @endforeach
                 <th class="right">OVERALL<br>WEIGHTED<br>SCORE</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($results as $result)
             @php
-                $rankClass = match($result['rank']) {
-                    1 => 'rank-gold rank-1',
-                    2 => 'rank-silver rank-2',
-                    3 => 'rank-bronze rank-3',
-                    default => 'rank-other',
-                };
-            @endphp
-            <tr class="{{ $rankClass }}">
-                <td class="center">
-                    <span class="rank-badge">{{ $result['rank'] ?? '–' }}</span>
-                </td>
+            // Identify tied overall ranks
+            $pdfRankCounts = [];
+            foreach ($results as $r) {
+                if ($r['rank'] !== null) {
+                    $pdfRankCounts[$r['rank']] = ($pdfRankCounts[$r['rank']] ?? 0) + 1;
+                }
+            }
+            $pdfTiedRanks = array_keys(array_filter($pdfRankCounts, fn($c) => $c > 1));
+
+            // Find the highest weighted score per criteria
+            $criteriaMaxScores = [];
+            foreach ($criterias as $crit) {
+                $max = 0;
+                foreach ($results as $r) {
+                    $weighted = ($r['criteria_scores'][$crit->id]['average'] ?? 0) * ($crit->weight / 100);
+                    if ($weighted > $max) $max = $weighted;
+                }
+                $criteriaMaxScores[$crit->id] = $max;
+            }
+        @endphp
+        @foreach($results as $result)
+        @php
+            $isTied = $result['rank'] !== null && in_array($result['rank'], $pdfTiedRanks);
+            $rankClass = match(true) {
+                $isTied && $result['rank'] == 1 => 'rank-gold rank-1',
+                $isTied && $result['rank'] == 2 => 'rank-silver rank-2',
+                $isTied && $result['rank'] == 3 => 'rank-bronze rank-3',
+                $result['rank'] == 1 => 'rank-gold rank-1',
+                $result['rank'] == 2 => 'rank-silver rank-2',
+                $result['rank'] == 3 => 'rank-bronze rank-3',
+                default => 'rank-other',
+            };
+        @endphp
+        <tr class="{{ $rankClass }}" style="{{ $isTied ? 'background: #fffbea !important;' : '' }}">
+            <td class="center">
+                <span class="rank-badge">{{ $result['rank'] ?? '–' }}</span>
+                @if($isTied)
+                    <br><span class="tie-badge">TIE</span>
+                @endif
+            </td>
                 <td>
                     <div class="contestant-name">
                         {{ $result['contestant']->name }}
@@ -224,7 +270,16 @@
                     @endif
                 </td>
                 @foreach($criterias as $criteria)
-                    <td style="text-align:center;">{{ number_format(($result['criteria_scores'][$criteria->id]['average'] ?? 0) * ($criteria->weight / 100), 2) }}%</td>
+                    @php
+                        $weighted = ($result['criteria_scores'][$criteria->id]['average'] ?? 0) * ($criteria->weight / 100);
+                        $isTop    = $criteriaMaxScores[$criteria->id] > 0 && abs($weighted - $criteriaMaxScores[$criteria->id]) < 0.00001;
+                    @endphp
+                    <td style="text-align:center; {{ $isTop ? 'background:#fffde7; border: 1.5px solid #f59e0b; font-weight:bold; color:#92400e;' : '' }}">
+                        {{ number_format($weighted, 2) }}%
+                        @if($isTop)
+                            <span style="display:block; font-size:6pt; color:#b45309; margin-top:1px;">&#9733; TOP</span>
+                        @endif
+                    </td>
                 @endforeach
                 <td style="text-align:right;">
                     <span class="score-total">{{ number_format($result['total_score'], 2) }}%</span>

@@ -61,6 +61,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
+            table-layout: fixed;
         }
 
         thead th {
@@ -71,6 +72,9 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             text-align: left;
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
         }
 
         thead th.center { text-align: center; }
@@ -106,6 +110,20 @@
         .rank-2 .rank-badge { background: #8e9ba8; }
         .rank-3 .rank-badge { background: #a0552a; }
         .rank-other .rank-badge { background: #4A5568; }
+
+        .tie-badge {
+            display: inline-block;
+            font-size: 6pt;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            color: #92400e;
+            background: #fde68a;
+            border: 1px solid #f59e0b;
+            border-radius: 3px;
+            padding: 0 3px;
+            line-height: 1.6;
+            margin-top: 2px;
+        }
 
         .contestant-name { font-weight: bold; font-size: 9.5pt; }
         .score-value     { font-weight: bold; font-size: 10pt; color: #040D12; }
@@ -205,7 +223,36 @@
                 'scores'     => $scores,
             ];
         }
-        usort($sortedResults, fn($a, $b) => $b['weighted'] <=> $a['weighted']);
+        // Sort: highest weighted first; contestant number as tiebreaker
+        usort($sortedResults, function($a, $b) {
+            $diff = $b['weighted'] <=> $a['weighted'];
+            if ($diff !== 0) return $diff;
+            return ($a['contestant']->number ?? PHP_INT_MAX) <=> ($b['contestant']->number ?? PHP_INT_MAX);
+        });
+
+        // Standard Competition Ranking (1224) for tied rows
+        $catRank = 1;
+        $prevW   = null;
+        $catSame = 0;
+        foreach ($sortedResults as &$row) {
+            if ($prevW !== null && abs($row['weighted'] - $prevW) < 0.00001) {
+                $row['rank'] = $catRank;
+                $catSame++;
+            } else {
+                $catRank  += $catSame;
+                $row['rank'] = $catRank;
+                $prevW    = $row['weighted'];
+                $catSame  = 1;
+            }
+        }
+        unset($row);
+
+        // Identify tied ranks
+        $catRankCounts = [];
+        foreach ($sortedResults as $row) {
+            $catRankCounts[$row['rank']] = ($catRankCounts[$row['rank']] ?? 0) + 1;
+        }
+        $catTiedRanks = array_keys(array_filter($catRankCounts, fn($c) => $c > 1));
     @endphp
 
     <table>
@@ -222,20 +269,23 @@
             </tr>
         </thead>
         <tbody>
-            @foreach($sortedResults as $index => $row)
-            @php
-                $rank = $index + 1;
-                $rankClass = match($rank) {
-                    1 => 'rank-gold rank-1',
-                    2 => 'rank-silver rank-2',
-                    3 => 'rank-bronze rank-3',
-                    default => 'rank-other',
-                };
-            @endphp
-            <tr class="{{ $rankClass }}">
-                <td style="text-align:center;">
-                    <span class="rank-badge">{{ $rank }}</span>
-                </td>
+            @foreach($sortedResults as $row)
+        @php
+            $isTied = in_array($row['rank'], $catTiedRanks);
+            $rankClass = match(true) {
+                $row['rank'] == 1 => 'rank-gold rank-1',
+                $row['rank'] == 2 => 'rank-silver rank-2',
+                $row['rank'] == 3 => 'rank-bronze rank-3',
+                default => 'rank-other',
+            };
+        @endphp
+        <tr class="{{ $rankClass }}" style="{{ $isTied ? 'background: #fffbea !important;' : '' }}">
+            <td style="text-align:center;">
+                <span class="rank-badge">{{ $row['rank'] }}</span>
+                @if($isTied)
+                    <br><span class="tie-badge">TIE</span>
+                @endif
+            </td>
                 <td>
                     <div class="contestant-name">
                         {{ $row['contestant']->name }}

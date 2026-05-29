@@ -19,7 +19,7 @@ class JudgeController extends Controller
         $judge = Auth::user();
 
         $event = $judge->event_id ? Event::find($judge->event_id) : null;
-        $contestants = $event ? Contestant::where('event_id', $event->id)->get() : collect();
+        $contestants = $event ? Contestant::where('event_id', $event->id)->orderBy('number')->get() : collect();
         
         return view('judge.dashboard', compact('judge', 'event', 'contestants'));
     }
