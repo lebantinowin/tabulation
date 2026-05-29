@@ -365,6 +365,9 @@
                 <th>Name</th>
                 <th>Number</th>
                 <th>Actions</th>
+                @if(auth()->user()->isSuperAdmin())
+                <th style="text-align: center;">Performing</th>
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -429,6 +432,16 @@
                         @endif
                     </div>
                 </td>
+                @if(auth()->user()->isSuperAdmin())
+                <td style="text-align: center; vertical-align: middle;">
+                    <button type="button"
+                        style="background: {{ $event->current_contestant_id == $contestant->id ? '#22c55e' : '#64748b' }}; color: white; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; transition: background 0.2s;"
+                        title="{{ $event->current_contestant_id == $contestant->id ? 'Currently Performing' : 'Set as Performing' }}"
+                        onclick="setPerformingEvent({{ $contestant->id }}, {{ $event->current_contestant_id == $contestant->id ? 'true' : 'false' }})">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                </td>
+                @endif
             </tr>
             @endforeach
         </tbody>
@@ -453,6 +466,25 @@ function switchTab(tabId, btn) {
     // Add active class to clicked button
     btn.classList.add('active');
 }
+
+@if(auth()->user()->isSuperAdmin())
+function setPerformingEvent(contestantId, isActive) {
+    const payload = isActive ? null : contestantId;
+    fetch(`{{ route('events.setPerforming', $event->id) }}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify({ contestant_id: payload })
+    }).then(res => res.json()).then(data => {
+        if (data.success) {
+            window.location.reload();
+        }
+    }).catch(err => console.error('Error setting performing contestant:', err));
+}
+@endif
 </script>
 
 <style>

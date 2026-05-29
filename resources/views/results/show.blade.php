@@ -279,8 +279,7 @@
                         @endif
                         @auth
                         @if(auth()->user()->isSuperAdmin())
-                            <th class="sticky-col-right-2" style="text-align: center; line-height: 1.2;">Overall<br>Weighted<br>Score</th>
-                            <th class="sticky-col-right-1" style="text-align: center;">Actions</th>
+                            <th class="sticky-col-right-only" style="text-align: center; line-height: 1.2;">Overall<br>Weighted<br>Score</th>
                         @else
                             <th class="sticky-col-right-only" style="text-align: center; line-height: 1.2;">Overall<br>Weighted<br>Score</th>
                         @endif
@@ -346,20 +345,9 @@
                                 @endforeach
                             @endif
                             @auth
-                            @if(auth()->user()->isSuperAdmin())
-                            <td class="sticky-col-right-2" style="background-color: inherit; text-align: center;">
-                                <strong style="font-size: 1.1rem;">{{ number_format($result['total_score'], 2) }}%</strong>
-                            </td>
-                            <td class="sticky-col-right-1" style="background-color: inherit; text-align: center; vertical-align: middle;">
-                                <button type="button" class="btn-icon" style="background: {{ $event->current_contestant_id == $result['contestant']->id ? '#22c55e' : '#64748b' }}; color: white; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; transition: background 0.2s;" title="{{ $event->current_contestant_id == $result['contestant']->id ? 'Currently Performing' : 'Set as Performing' }}" onclick="setPerforming({{ $result['contestant']->id }}, {{ $event->current_contestant_id == $result['contestant']->id ? 'true' : 'false' }})">
-                                    <i class="fas fa-microphone"></i>
-                                </button>
-                            </td>
-                            @else
                             <td class="sticky-col-right-only" style="background-color: inherit; text-align: center;">
                                 <strong style="font-size: 1.1rem;">{{ number_format($result['total_score'], 2) }}%</strong>
                             </td>
-                            @endif
                             @else
                             <td class="sticky-col-right-only" style="background-color: inherit; text-align: center;">
                                 <strong style="font-size: 1.1rem;">{{ number_format($result['total_score'], 2) }}%</strong>
