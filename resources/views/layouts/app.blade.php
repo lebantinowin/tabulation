@@ -122,7 +122,7 @@
         }
         
         /* Brand text toggle - shows full text when expanded, short when collapsed */
-        .sidebar .brand-text-full { display: inline !important; }
+        .sidebar .brand-text-full { display: inline !important; font-size: 1rem; }
         .sidebar .brand-text-short { display: none !important; }
         .sidebar.collapsed .brand-text-full { display: none !important; }
         .sidebar.collapsed .brand-text-short { display: inline !important; }

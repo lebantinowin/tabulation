@@ -75,11 +75,11 @@
         <div>
             @if(auth()->user()->image)
                 <img src="{{ asset('storage/' . auth()->user()->image) }}" alt="Profile Photo"
-                     style="width: 100px; height: 100px; object-fit: cover; border-radius: 12px; border: 3px solid var(--color-border);">
+                     style="width: 180px; height: 260px; object-fit: cover; border-radius: 16px; border: 3px solid var(--color-border);">
             @else
-                <div style="width: 100px; height: 100px; background: var(--color-btn); color: white;
+                <div style="width: 180px; height: 180px; background: var(--color-btn); color: white;
                             display: flex; align-items: center; justify-content: center;
-                            font-size: 2.5rem; font-weight: bold; border-radius: 12px; border: 3px solid var(--color-border);">
+                            font-size: 4rem; font-weight: bold; border-radius: 16px; border: 3px solid var(--color-border);">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
             @endif
@@ -126,31 +126,6 @@
             <input type="text" id="name" name="name" value="{{ old('name', auth()->user()->name) }}" required>
         </div>
 
-        <hr class="section-divider">
-        <h4 style="margin-bottom: 1rem; font-size: 1rem; color: var(--color-muted);">
-            <i class="fas fa-lock" style="margin-right: 6px;"></i>Change Password
-            <small style="font-weight: 400; font-size: 0.85rem; display: block; margin-top: 0.2rem;">
-                Leave blank to keep your current password.
-            </small>
-        </h4>
-
-        <div class="form-group">
-            <label for="password">New Password</label>
-            <div class="input-reveal-wrapper">
-                <input type="password" id="password" name="password"
-                       placeholder="Enter new password (min. 8 characters)" autocomplete="new-password">
-                <i class="fas fa-eye reveal-eye" onclick="toggleField('password', this)" title="Show/hide"></i>
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label for="password_confirmation">Confirm New Password</label>
-            <div class="input-reveal-wrapper">
-                <input type="password" id="password_confirmation" name="password_confirmation"
-                       placeholder="Re-enter new password" autocomplete="new-password">
-                <i class="fas fa-eye reveal-eye" onclick="toggleField('password_confirmation', this)" title="Show/hide"></i>
-            </div>
-        </div>
 
         <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
             <button type="submit" class="btn btn-primary">

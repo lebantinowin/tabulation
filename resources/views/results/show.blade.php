@@ -62,8 +62,8 @@
         </span>
         @endif
         @endauth
-        <a href="{{ route('results.index') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Back to Events
+        <a href="{{ auth()->check() && auth()->user()->isJudge() ? route('judge.dashboard') : route('results.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> {{ auth()->check() && auth()->user()->isJudge() ? 'Back to Dashboard' : 'Back to Events' }}
         </a>
     </div>
 </div>
@@ -290,8 +290,19 @@
                     </tr>
                 </thead>
                 <tbody id="resultsTableBody">
+                    @php
+                        // Build set of overall ranks that are shared (tied)
+                        $overallRankCounts = [];
+                        foreach ($results as $r) {
+                            if ($r['rank'] !== null) {
+                                $overallRankCounts[$r['rank']] = ($overallRankCounts[$r['rank']] ?? 0) + 1;
+                            }
+                        }
+                        $overallTiedRanks = array_keys(array_filter($overallRankCounts, fn($c) => $c > 1));
+                    @endphp
                     @foreach($results as $result)
-                        <tr data-contestant-id="{{ $result['contestant']->id }}" style="{{ $event->current_contestant_id == $result['contestant']->id ? 'box-shadow: inset 0 0 0 2px var(--color-success); background-color: #f0fdf4;' : 'background-color: #ffffff;' }}">
+                        @php $isOverallTied = $result['rank'] !== null && in_array($result['rank'], $overallTiedRanks); @endphp
+                        <tr data-contestant-id="{{ $result['contestant']->id }}" style="{{ $event->current_contestant_id == $result['contestant']->id ? 'box-shadow: inset 0 0 0 2px var(--color-success); background-color: #f0fdf4;' : ($isOverallTied ? 'background-color: #fffbea;' : 'background-color: #ffffff;') }}">
                             <td class="sticky-col-left-1" style="background-color: inherit; text-align: center;">
                                 @if($result['rank'] == 1)
                                     <span style="display: inline-block; width: 30px; height: 30px; line-height: 30px; background: #FFD700; color: #000; border-radius: 50%; font-weight: bold;">1</span>
@@ -301,6 +312,9 @@
                                     <span style="display: inline-block; width: 30px; height: 30px; line-height: 30px; background: #CD7F32; color: #fff; border-radius: 50%; font-weight: bold;">3</span>
                                 @else
                                     <span style="font-weight: bold;">{{ $result['rank'] }}</span>
+                                @endif
+                                @if($isOverallTied)
+                                    <br><span style="display:inline-block; font-size:0.62rem; font-weight:700; letter-spacing:.5px; color:#92400e; background:#fde68a; border:1px solid #f59e0b; border-radius:3px; padding:0 4px; line-height:1.6; margin-top:2px;">TIE</span>
                                 @endif
                             </td>
                             <td class="sticky-col-left-2" style="background-color: inherit;">
@@ -424,14 +438,47 @@
                                             'weight'       => $criteria->weight,
                                         ];
                                     }
+                                    // Sort: highest average first; contestant number as tiebreaker
                                     usort($criteriaResults, function($a, $b) {
-                                        return $b['average'] <=> $a['average'];
+                                        $diff = $b['average'] <=> $a['average'];
+                                        if ($diff !== 0) return $diff;
+                                        return ($a['contestant']->number ?? PHP_INT_MAX) <=> ($b['contestant']->number ?? PHP_INT_MAX);
                                     });
+
+                                    // Apply Standard Competition Ranking (1224): tied contestants share a rank
+                                    $crRank = 1;
+                                    $prevAvg = null;
+                                    $sameCount = 0;
+                                    foreach ($criteriaResults as &$crRow) {
+                                        if ($prevAvg !== null && abs($crRow['average'] - $prevAvg) < 0.00001) {
+                                            $crRow['rank'] = $crRank;
+                                            $sameCount++;
+                                        } else {
+                                            $crRank += $sameCount;
+                                            $crRow['rank'] = $crRank;
+                                            $prevAvg = $crRow['average'];
+                                            $sameCount = 1;
+                                        }
+                                    }
+                                    unset($crRow);
+
+                                    // Identify which ranks are shared (tied)
+                                    $rankCounts = [];
+                                    foreach ($criteriaResults as $crRow) {
+                                        $rankCounts[$crRow['rank']] = ($rankCounts[$crRow['rank']] ?? 0) + 1;
+                                    }
+                                    $tiedRanks = array_keys(array_filter($rankCounts, fn($c) => $c > 1));
                                 @endphp
 
-                                @foreach($criteriaResults as $idx => $cr)
-                                    <tr>
-                                        <td class="sticky-col-left-1" style="background-color: inherit; text-align: center;">{{ $idx + 1 }}</td>
+                                @foreach($criteriaResults as $cr)
+                                    @php $isTied = in_array($cr['rank'], $tiedRanks); @endphp
+                                    <tr style="{{ $isTied ? 'background-color: #fffbea;' : '' }}">
+                                        <td class="sticky-col-left-1" style="background-color: inherit; text-align: center;">
+                                            {{ $cr['rank'] }}
+                                            @if($isTied)
+                                                <br><span style="display:inline-block; font-size:0.62rem; font-weight:700; letter-spacing:.5px; color:#92400e; background:#fde68a; border:1px solid #f59e0b; border-radius:3px; padding:0 4px; line-height:1.6; margin-top:2px;">TIE</span>
+                                            @endif
+                                        </td>
                                         <td class="sticky-col-left-2" style="background-color: inherit;">
                                             <div style="display: flex; align-items: center; gap: 1rem;">
                                                 @if($cr['contestant']->image_url)

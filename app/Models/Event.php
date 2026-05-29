@@ -28,7 +28,7 @@ class Event extends Model
 
     public function contestants()
     {
-        return $this->hasMany(Contestant::class);
+        return $this->hasMany(Contestant::class)->orderBy('number');
     }
 
     public function assistanceRequests()

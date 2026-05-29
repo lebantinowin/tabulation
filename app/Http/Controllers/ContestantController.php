@@ -54,25 +54,42 @@ class ContestantController extends Controller
     {
         $events = Event::whereNull('parent_id')->where('is_archived', false)->get();
         $defaultEventId = $request->get('event_id');
-        
+
         // If a specific event was requested (like a Part 2 event), ensure it's in the dropdown
         if ($defaultEventId && !$events->contains('id', $defaultEventId)) {
             $specificEvent = Event::find($defaultEventId);
             if ($specificEvent) $events->push($specificEvent);
         }
-        return view('admin.contestants.create', compact('events', 'defaultEventId'));
+
+        // Build a map: event_id => [taken contestant numbers]
+        $takenNumbers = Contestant::whereNotNull('number')
+            ->whereNotNull('event_id')
+            ->get(['event_id', 'number'])
+            ->groupBy('event_id')
+            ->map(fn($group) => $group->pluck('number')->toArray());
+
+        return view('admin.contestants.create', compact('events', 'defaultEventId', 'takenNumbers'));
     }
 
     // Store a newly created resource in storage.
     public function store(Request $request)
     {
         $request->validate([
-            'event_id' => 'required|exists:events,id',
-            'name' => 'required|string|max:255',
+            'event_id'    => 'required|exists:events,id',
+            'name'        => 'required|string|max:255',
             'description' => 'nullable|string',
-            'number' => 'required|integer|min:1',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'number'      => 'required|integer|min:1',
+            'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
+
+        // Uniqueness check: contestant number must be unique within the same event
+        $exists = Contestant::where('event_id', $request->event_id)
+            ->where('number', $request->number)
+            ->exists();
+        if ($exists) {
+            return back()->withInput()
+                ->withErrors(['number' => 'Contestant #' . $request->number . ' is already taken for this event. Please choose a different number.']);
+        }
 
         $data = $request->all();
 
@@ -99,25 +116,44 @@ class ContestantController extends Controller
     public function edit(Contestant $contestant)
     {
         $events = Event::whereNull('parent_id')->where('is_archived', false)->get();
-        
+
         // Ensure the contestant's current event is in the dropdown, even if it's a Part 2 event
         if (!$events->contains('id', $contestant->event_id)) {
             $specificEvent = Event::find($contestant->event_id);
             if ($specificEvent) $events->push($specificEvent);
         }
-        return view('admin.contestants.edit', compact('contestant', 'events'));
+
+        // Build taken numbers map, excluding this contestant's own number
+        $takenNumbers = Contestant::where('id', '!=', $contestant->id)
+            ->whereNotNull('number')
+            ->whereNotNull('event_id')
+            ->get(['event_id', 'number'])
+            ->groupBy('event_id')
+            ->map(fn($group) => $group->pluck('number')->toArray());
+
+        return view('admin.contestants.edit', compact('contestant', 'events', 'takenNumbers'));
     }
 
     // Update the specified resource in storage.
     public function update(Request $request, Contestant $contestant)
     {
         $request->validate([
-            'event_id' => 'required|exists:events,id',
-            'name' => 'required|string|max:255',
+            'event_id'    => 'required|exists:events,id',
+            'name'        => 'required|string|max:255',
             'description' => 'nullable|string',
-            'number' => 'required|integer|min:1',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'number'      => 'required|integer|min:1',
+            'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
+
+        // Uniqueness check: exclude this contestant's own record
+        $exists = Contestant::where('event_id', $request->event_id)
+            ->where('number', $request->number)
+            ->where('id', '!=', $contestant->id)
+            ->exists();
+        if ($exists) {
+            return back()->withInput()
+                ->withErrors(['number' => 'Contestant #' . $request->number . ' is already taken for this event. Please choose a different number.']);
+        }
 
         $data = $request->all();
 

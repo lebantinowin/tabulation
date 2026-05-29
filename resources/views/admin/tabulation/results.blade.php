@@ -219,10 +219,24 @@ th.sticky-col-left-1, th.sticky-col-left-2, th.sticky-col-right-2, th.sticky-col
                 </tr>
             </thead>
             <tbody id="resultsTableBody">
+                @php
+                    // Build set of overall ranks that are shared (tied)
+                    $overallRankCounts = [];
+                    foreach ($results as $r) {
+                        if ($r['rank'] !== null) {
+                            $overallRankCounts[$r['rank']] = ($overallRankCounts[$r['rank']] ?? 0) + 1;
+                        }
+                    }
+                    $overallTiedRanks = array_keys(array_filter($overallRankCounts, fn($c) => $c > 1));
+                @endphp
                 @foreach($results as $result)
-                <tr data-contestant-id="{{ $result['contestant']->id }}" style="{{ $result['is_overridden'] ? 'background-color: #fffbea;' : '' }} {{ $event->current_contestant_id == $result['contestant']->id ? 'box-shadow: inset 0 0 0 2px var(--color-success); background-color: #f0fdf4;' : 'background-color: #ffffff;' }}">
+                @php $isOverallTied = $result['rank'] !== null && in_array($result['rank'], $overallTiedRanks); @endphp
+                <tr data-contestant-id="{{ $result['contestant']->id }}" style="{{ $result['is_overridden'] ? 'background-color: #fffbea;' : '' }} {{ $event->current_contestant_id == $result['contestant']->id ? 'box-shadow: inset 0 0 0 2px var(--color-success); background-color: #f0fdf4;' : ($isOverallTied && !$result['is_overridden'] ? 'background-color: #fffbea;' : 'background-color: #ffffff;') }}">
                     <td class="sticky-col-left-1" style="background-color: inherit; text-align: center;">
                         <span class="badge {{ $result['rank'] <= 3 ? 'badge-success' : 'badge-secondary' }}">#{{ $result['rank'] }}</span>
+                        @if($isOverallTied)
+                            <br><span style="display:inline-block; font-size:0.62rem; font-weight:700; letter-spacing:.5px; color:#92400e; background:#fde68a; border:1px solid #f59e0b; border-radius:3px; padding:0 4px; line-height:1.6; margin-top:2px;">TIE</span>
+                        @endif
                     </td>
                     <td class="sticky-col-left-2" style="background-color: inherit;">
                         <strong>{{ $result['contestant']->name }}</strong>

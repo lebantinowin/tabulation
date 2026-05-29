@@ -30,7 +30,7 @@ class ScoreController extends Controller
         $scores = $scores->get();
 
         $criterias   = $eventId ? Criteria::where('event_id', $eventId)->get()   : collect();
-        $contestants = $eventId ? Contestant::where('event_id', $eventId)->get()  : collect();
+        $contestants = $eventId ? Contestant::where('event_id', $eventId)->orderBy('number')->get()  : collect();
 
         return view('judge.scores.index', compact('scores', 'criterias', 'contestants', 'eventId'));
     }
