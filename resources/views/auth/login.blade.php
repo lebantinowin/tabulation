@@ -268,10 +268,7 @@
                 <button type="submit" class="btn">Login with Code</button>
             </div>
         </form>
-        
-        <div class="login-footer">
-            <a href="{{ route('landing') }}">← Back to Home</a>
-        </div>
+
     </div>
 </div>
 
