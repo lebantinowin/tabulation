@@ -3,6 +3,21 @@
 @section('title', 'View Event - Admin')
 
 @section('content')
+<script id="instant-tab-injector">
+(function() {
+    const savedTab = localStorage.getItem('active_event_tab_' + '{{ $event->id }}');
+    if (savedTab && savedTab !== 'criteria') {
+        const style = document.createElement('style');
+        style.id = 'instant-tab-style';
+        style.innerHTML = 
+            '#tab-criteria { display: none !important; } ' +
+            '#tab-' + savedTab + ' { display: block !important; } ' +
+            '.tab-btn[onclick*="\'criteria\'"] { color: var(--color-muted) !important; border-bottom-color: transparent !important; } ' +
+            '.tab-btn[onclick*="\'' + savedTab + '\'"] { color: var(--color-primary) !important; border-bottom-color: var(--color-primary) !important; }';
+        document.head.appendChild(style);
+    }
+})();
+</script>
 <div class="page-header">
     <h1>Event Details</h1>
     <a href="{{ route('events.index') }}" class="btn" title="Back to Events List">
@@ -258,11 +273,12 @@
                         <a href="{{ route('judges.show', $judge->id) }}" class="btn-icon btn-icon-view" title="View Judge Details" style="background: #040D12;">
                             <i class="fas fa-eye"></i>
                         </a>
-                        @if(auth()->user()->isSuperAdmin())
+                        @if(auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')
                         <a href="{{ route('judges.exportPdf', $judge->id) }}" class="btn-icon" target="_blank" title="Print Credentials" style="background-color: var(--color-success); color: white;">
                             <i class="fas fa-print"></i>
                         </a>
-                        @if($judge->event_id == $event->id)
+                        @endif
+                        @if($judge->event_id == $event->id && auth()->user()->isSuperAdmin())
                         <a href="{{ route('judges.edit', $judge->id) }}" class="btn-icon btn-icon-edit" title="Edit Judge">
                             <i class="fas fa-edit"></i>
                         </a>
@@ -273,7 +289,6 @@
                                 <i class="fas fa-trash"></i>
                             </button>
                         </form>
-                        @endif
                         @endif
                     </div>
                 </td>
@@ -461,11 +476,41 @@ function switchTab(tabId, btn) {
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
     
     // Show target tab pane
-    document.getElementById('tab-' + tabId).style.display = 'block';
+    const pane = document.getElementById('tab-' + tabId);
+    if (pane) {
+        pane.style.display = 'block';
+    }
     
     // Add active class to clicked button
-    btn.classList.add('active');
+    if (btn) {
+        btn.classList.add('active');
+    } else {
+        const targetBtn = document.querySelector(`.tab-btn[onclick*="'${tabId}'"]`);
+        if (targetBtn) {
+            targetBtn.classList.add('active');
+        }
+    }
+
+    // Persist active tab in localStorage
+    localStorage.setItem('active_event_tab_' + '{{ $event->id }}', tabId);
 }
+
+// Clean up the dynamic instant-tab stylesheet once DOM is ready so standard transitions work
+document.addEventListener('DOMContentLoaded', () => {
+    const savedTab = localStorage.getItem('active_event_tab_' + '{{ $event->id }}') || 'criteria';
+    
+    // Remove the injected temporary stylesheet to lift "!important" style locks
+    const injectedStyle = document.getElementById('instant-tab-style');
+    if (injectedStyle) {
+        injectedStyle.remove();
+    }
+    
+    // Trigger standard tab initialization to apply regular class states
+    const targetBtn = document.querySelector(`.tab-btn[onclick*="'${savedTab}'"]`);
+    if (targetBtn) {
+        switchTab(savedTab, targetBtn);
+    }
+});
 
 @if(auth()->user()->isSuperAdmin())
 function setPerformingEvent(contestantId, isActive) {

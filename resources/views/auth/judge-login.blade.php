@@ -255,11 +255,6 @@
             </button>
         </form>
 
-        <div class="login-footer">
-            <a href="{{ route('landing') }}">
-                <i class="fas fa-arrow-left"></i> Back to Home
-            </a>
-        </div>
     </div>
 </div>
 

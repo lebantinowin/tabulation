@@ -114,6 +114,11 @@ Route::middleware(['auth', 'role:superadmin'])->group(function () {
         ->parameters(['system-admins' => 'id']);
     Route::post('/system-admins/{id}/toggle-active', [App\Http\Controllers\SystemAdminController::class, 'toggleActive'])->name('system-admins.toggleActive');
     Route::post('/system-admins/reports/{id}/read', [App\Http\Controllers\SystemAdminController::class, 'markReportRead'])->name('system-admins.reports.read');
+    
+    // Assistance Requests
+    Route::get('/superadmin/assistance-requests', [App\Http\Controllers\AssistanceRequestController::class, 'index'])->name('superadmin.assistance-requests.index');
+    Route::post('/superadmin/assistance-requests/{id}/resolve', [App\Http\Controllers\AssistanceRequestController::class, 'resolve'])->name('superadmin.assistance-requests.resolve');
+    Route::get('/superadmin/assistance-requests/active', [App\Http\Controllers\AssistanceRequestController::class, 'active'])->name('superadmin.assistance-requests.active');
 });
 
 // Admin Reports (admin role only)
@@ -146,4 +151,7 @@ Route::middleware(['auth', 'role:judge'])->group(function () {
     // Profile Management
     Route::get('/judge/profile', [AuthController::class, 'profile'])->name('judge.profile');
     Route::post('/judge/profile/update', [AuthController::class, 'updateProfile'])->name('judge.profile.update');
+    
+    // Assistance request (Judge)
+    Route::post('/assistance-requests', [App\Http\Controllers\AssistanceRequestController::class, 'store'])->name('assistance-requests.store');
 });

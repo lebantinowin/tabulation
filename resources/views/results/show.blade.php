@@ -147,7 +147,7 @@
             <h2 style="margin-bottom: 0;">Overall Rankings</h2>
 
             @auth
-            @if(auth()->user()->isSuperAdmin())
+            @if(auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')
             <div class="flex gap-2" style="flex-wrap: wrap; align-items: center;">
                 <button type="button" onclick="openPdfModal('{{ route('tabulation.print', ['event_id' => $event->id]) }}')" class="btn" style="background: var(--color-info);">
                     <i class="fas fa-file-pdf"></i> Export PDF
@@ -173,12 +173,14 @@
                     </div>
                 </div>
                 @endif
+                @if(auth()->user()->isSuperAdmin())
                 <form action="{{ route('events.resetScores', $event->id) }}" method="POST" style="margin:0;" id="resetScoresForm">
                     @csrf
                     <button type="button" onclick="startResetScoresCountdown(document.getElementById('resetScoresForm'))" class="btn" style="background: var(--color-danger); color: white;">
                         <i class="fas fa-trash-alt"></i> Reset Scores
                     </button>
                 </form>
+                @endif
             </div>
             @endif
             @endauth
@@ -380,7 +382,7 @@
                         <h3 style="margin-bottom: 0;">{{ $criteria->name }} - Breakdown (Weight: {{ $criteria->weight }}%)</h3>
 
                         @auth
-                        @if(auth()->user()->isSuperAdmin())
+                        @if(auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')
                         <button type="button" onclick="openPdfModal('{{ route('tabulation.print-category', ['criteriaId' => $criteria->id]) }}')" class="btn btn-sm" style="background: var(--color-info); padding: 0.4rem 0.8rem; font-size: 0.85rem;">
                             <i class="fas fa-file-pdf"></i> Export PDF
                         </button>

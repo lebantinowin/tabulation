@@ -112,7 +112,7 @@ th.sticky-col-left-1, th.sticky-col-left-2, th.sticky-col-right-2, th.sticky-col
                 <i class="fas fa-sync-alt fa-spin"></i> Refreshing in 60s
             </span>
         </div>
-        @if(auth()->user()->isSuperAdmin())
+        @if(auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')
         <div class="flex gap-2" style="flex-wrap: wrap;">
             <button type="button" onclick="openPdfModal('{{ route('tabulation.print', ['event_id' => $event->id]) }}')" class="btn" style="background: var(--color-info);">
                 <i class="fas fa-file-pdf"></i> Export PDF

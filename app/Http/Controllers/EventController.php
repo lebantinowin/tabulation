@@ -87,6 +87,15 @@ class EventController extends Controller
 
         $event->update($data);
 
+        // If event is marked completed, deactivate all judges assigned to this event
+        if ($event->status === 'completed') {
+            \App\Models\User::where('role', 'judge')
+                ->where('event_id', $event->id)
+                ->update(['is_active' => false]);
+            
+            AuditLog::log('event_completed_judges_deactivated', "Event {$event->name} marked completed. Deactivated all assigned judges.");
+        }
+
         // Build description of changes
         $changes = [];
         if ($oldData['name'] !== $event->name) {
