@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -12,8 +13,10 @@ return new class extends Migration
     public function up(): void
     {
         // Alter ENUM to include 'superadmin'
-        DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('superadmin', 'admin', 'judge') NOT NULL DEFAULT 'judge'");
-        
+        Schema::table('users', function (Blueprint $table) {
+            $table->enum('role', ['superadmin', 'admin', 'judge'])->default('judge')->change();
+        });
+
         // Update existing admin to superadmin
         DB::table('users')->where('role', 'admin')->update(['role' => 'superadmin']);
     }
@@ -24,6 +27,8 @@ return new class extends Migration
     public function down(): void
     {
         DB::table('users')->where('role', 'superadmin')->update(['role' => 'admin']);
-        DB::statement("ALTER TABLE users MODIFY COLUMN role ENUM('admin', 'judge') NOT NULL DEFAULT 'judge'");
+        Schema::table('users', function (Blueprint $table) {
+            $table->enum('role', ['admin', 'judge'])->default('judge')->change();
+        });
     }
 };

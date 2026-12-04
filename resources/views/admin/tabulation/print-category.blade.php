@@ -212,44 +212,12 @@
 
 <div class="table-wrapper">
     @php
-        $sortedResults = [];
-        foreach($results as $result) {
-            $avg = $result['criteria_scores'][$criteria->id]['average'] ?? 0;
-            $scores = $result['criteria_scores'][$criteria->id]['scores'] ?? collect();
-            $sortedResults[] = [
-                'contestant' => $result['contestant'],
-                'average'    => $avg,
-                'weighted'   => $avg * ($criteria->weight / 100),
-                'scores'     => $scores,
-            ];
-        }
-        // Sort: highest weighted first; contestant number as tiebreaker
-        usort($sortedResults, function($a, $b) {
-            $diff = $b['weighted'] <=> $a['weighted'];
-            if ($diff !== 0) return $diff;
-            return ($a['contestant']->number ?? PHP_INT_MAX) <=> ($b['contestant']->number ?? PHP_INT_MAX);
-        });
-
-        // Standard Competition Ranking (1224) for tied rows
-        $catRank = 1;
-        $prevW   = null;
-        $catSame = 0;
-        foreach ($sortedResults as &$row) {
-            if ($prevW !== null && abs($row['weighted'] - $prevW) < 0.00001) {
-                $row['rank'] = $catRank;
-                $catSame++;
-            } else {
-                $catRank  += $catSame;
-                $row['rank'] = $catRank;
-                $prevW    = $row['weighted'];
-                $catSame  = 1;
-            }
-        }
-        unset($row);
+        $sortedResults = app(\App\Services\ResultsCalculator::class)->categoryResults($results, $criteria);
 
         // Identify tied ranks
         $catRankCounts = [];
         foreach ($sortedResults as $row) {
+            if ($row['rank'] === null) continue;
             $catRankCounts[$row['rank']] = ($catRankCounts[$row['rank']] ?? 0) + 1;
         }
         $catTiedRanks = array_keys(array_filter($catRankCounts, fn($c) => $c > 1));
@@ -281,7 +249,7 @@
         @endphp
         <tr class="{{ $rankClass }}" style="{{ $isTied ? 'background: #fffbea !important;' : '' }}">
             <td style="text-align:center;">
-                <span class="rank-badge">{{ $row['rank'] }}</span>
+                <span class="rank-badge">{{ $row['rank'] ?? '—' }}</span>
                 @if($isTied)
                     <br><span class="tie-badge">TIE</span>
                 @endif
@@ -300,7 +268,7 @@
                         <td style="text-align:center;">
                             @if($js)
                                 <div>{{ number_format($js->score, 2) }}</div>
-                                <div style="color:#888; font-size:7pt; margin-top:2px;">{{ number_format($js->score * ($criteria->weight / 100), 2) }}%</div>
+                                <div style="color:#888; font-size:7pt; margin-top:2px;">{{ number_format(($js->score / max(1, $criteria->max_points)) * $criteria->weight, 2) }}%</div>
                             @else
                                 <span style="color:#ccc;">—</span>
                             @endif

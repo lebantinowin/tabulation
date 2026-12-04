@@ -81,64 +81,7 @@
 
     @auth
     @if(auth()->user()->isAdmin())
-    <!-- Judges Progress Table -->
-    <div class="mb-4">
-        <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;"><i class="fas fa-tasks text-muted"></i> Judges' Progress</h3>
-        <div class="table-responsive" style="padding-bottom: 0; box-shadow: none; border: 1px solid var(--color-border); background: var(--color-white); border-radius: 12px; overflow: hidden;">
-            <table style="box-shadow: none; border-radius: 0; margin-bottom: 0;">
-                <thead>
-                    <tr>
-                        <th>Judge</th>
-                        <th style="text-align: center;">Progress</th>
-                        <th style="text-align: center;">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @php
-                        $totalContestants = count($results);
-                        $totalCriteria = count($criterias);
-                    @endphp
-                    @foreach($judges as $judge)
-                        @php
-                            $completed = 0;
-                            if($totalCriteria > 0) {
-                                foreach($results as $result) {
-                                    $judgeScores = $result['scores']->where('judge_id', $judge->id)->count();
-                                    if($judgeScores >= $totalCriteria) {
-                                        $completed++;
-                                    }
-                                }
-                            }
-                            $percent = $totalContestants > 0 ? round(($completed / $totalContestants) * 100) : 0;
-                        @endphp
-                        <tr>
-                            <td>
-                                <strong>{{ $judge->judge_number ? 'Judge ' . $judge->judge_number . ' - ' : '' }}{{ $judge->name }}</strong>
-                            </td>
-                            <td style="text-align: center;">
-                                <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
-                                    <div style="flex-grow: 1; max-width: 200px; background: rgba(0,0,0,0.05); height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid rgba(0,0,0,0.05);">
-                                        <div style="width: {{ $percent }}%; height: 100%; background: {{ $percent == 100 ? 'var(--color-success)' : 'var(--color-warning)' }};"></div>
-                                    </div>
-                                    <span style="font-weight: 600; font-size: 0.9rem; min-width: 40px;">{{ $completed }} / {{ $totalContestants }}</span>
-                                </div>
-                            </td>
-                            <td style="text-align: center;">
-                                @if($completed == $totalContestants && $totalContestants > 0)
-                                    <span class="badge badge-success">Completed</span>
-                                @else
-                                    <span class="badge badge-warning">In Progress</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                    @if(count($judges) == 0)
-                        <tr><td colspan="3" class="text-center text-muted">No judges assigned to this event.</td></tr>
-                    @endif
-                </tbody>
-            </table>
-        </div>
-    </div>
+    <livewire:event-progress :event-id="$event->id" />
     @endif
     @endauth
 
@@ -341,7 +284,7 @@
                                         @if(count($result['criteria_scores'][$criteria->id]['scores'] ?? []) == 0)
                                             <span class="badge badge-warning" style="background: #f39c12; color: #fff; font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px;" title="Not yet scored by any judge">Pending</span>
                                         @else
-                                            {{ number_format(($result['criteria_scores'][$criteria->id]['average'] ?? 0) * ($criteria->weight / 100), 2) }}%
+                                            {{ number_format(($result['criteria_scores'][$criteria->id]['weighted'] ?? 0), 2) }}%
                                         @endif
                                     </td>
                                 @endforeach
@@ -417,44 +360,12 @@
                             </thead>
                             <tbody>
                                 @php
-                                    $criteriaResults = [];
-                                    foreach($results as $result) {
-                                        $criteriaResults[] = [
-                                            'contestant'   => $result['contestant'],
-                                            'average'      => $result['criteria_scores'][$criteria->id]['average'] ?? 0,
-                                            'total'        => $result['criteria_scores'][$criteria->id]['total'] ?? 0,
-                                            'scores_count' => count($result['criteria_scores'][$criteria->id]['scores'] ?? []),
-                                            'scores'       => $result['criteria_scores'][$criteria->id]['scores'] ?? collect(),
-                                            'weight'       => $criteria->weight,
-                                        ];
-                                    }
-                                    // Sort: highest average first; contestant number as tiebreaker
-                                    usort($criteriaResults, function($a, $b) {
-                                        $diff = $b['average'] <=> $a['average'];
-                                        if ($diff !== 0) return $diff;
-                                        return ($a['contestant']->number ?? PHP_INT_MAX) <=> ($b['contestant']->number ?? PHP_INT_MAX);
-                                    });
-
-                                    // Apply Standard Competition Ranking (1224): tied contestants share a rank
-                                    $crRank = 1;
-                                    $prevAvg = null;
-                                    $sameCount = 0;
-                                    foreach ($criteriaResults as &$crRow) {
-                                        if ($prevAvg !== null && abs($crRow['average'] - $prevAvg) < 0.00001) {
-                                            $crRow['rank'] = $crRank;
-                                            $sameCount++;
-                                        } else {
-                                            $crRank += $sameCount;
-                                            $crRow['rank'] = $crRank;
-                                            $prevAvg = $crRow['average'];
-                                            $sameCount = 1;
-                                        }
-                                    }
-                                    unset($crRow);
+                                    $criteriaResults = app(\App\Services\ResultsCalculator::class)->categoryResults($results, $criteria);
 
                                     // Identify which ranks are shared (tied)
                                     $rankCounts = [];
                                     foreach ($criteriaResults as $crRow) {
+                                        if ($crRow['rank'] === null) continue;
                                         $rankCounts[$crRow['rank']] = ($rankCounts[$crRow['rank']] ?? 0) + 1;
                                     }
                                     $tiedRanks = array_keys(array_filter($rankCounts, fn($c) => $c > 1));
@@ -464,7 +375,7 @@
                                     @php $isTied = in_array($cr['rank'], $tiedRanks); @endphp
                                     <tr style="{{ $isTied ? 'background-color: #fffbea;' : '' }}">
                                         <td class="sticky-col-left-1" style="background-color: inherit; text-align: center;">
-                                            {{ $cr['rank'] }}
+                                            {{ $cr['rank'] ?? '—' }}
                                             @if($isTied)
                                                 <br><span style="display:inline-block; font-size:0.62rem; font-weight:700; letter-spacing:.5px; color:#92400e; background:#fde68a; border:1px solid #f59e0b; border-radius:3px; padding:0 4px; line-height:1.6; margin-top:2px;">TIE</span>
                                             @endif
@@ -496,7 +407,7 @@
                                                     @endphp
                                                     @if($judgeScore)
                                                         <div>{{ number_format($judgeScore->score, 2) }}</div>
-                                                        <small style="color: var(--color-muted); font-size: 0.75rem;">{{ number_format($judgeScore->score * ($cr['weight'] / 100), 2) }}%</small>
+                                                        <small style="color: var(--color-muted); font-size: 0.75rem;">{{ number_format(($judgeScore->score / max(1, $cr['max_points'])) * $cr['weight'], 2) }}%</small>
                                                     @else
                                                         <span style="color: #ccc;">-</span>
                                                     @endif
@@ -509,7 +420,7 @@
                                             @if($cr['scores_count'] == 0)
                                                 <span class="badge badge-warning" style="background: #f39c12; color: #fff; font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px;">Pending</span>
                                             @else
-                                                <strong style="font-size: 1.05rem;">{{ number_format($cr['average'] * ($cr['weight'] / 100), 2) }}%</strong>
+                                                <strong style="font-size: 1.05rem;">{{ number_format($cr['weighted'], 2) }}%</strong>
                                             @endif
                                         </td>
                                     </tr>
