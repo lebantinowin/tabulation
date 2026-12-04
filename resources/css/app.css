@@ -43,6 +43,12 @@ body, input, button, select, textarea {
 .score-cell[data-state="queued"] .cell-status, .score-cell[data-state="saving"] .cell-status { color: #98520d; }
 .unlock-score-form { margin-top: .5rem; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
+.progress-heading, .progress-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.progress-heading { margin-bottom: 1rem; }
+.progress-heading h2 { margin: 0 0 .35rem; }
+.progress-heading p, .progress-actions span { font-size: .85rem; }
+.progress-actions { justify-content: flex-start; margin-top: 1rem; }
+.event-progress progress { width: 100px; max-width: 100%; height: 8px; accent-color: #2f855a; }
 @media (max-width: 600px) {
     .scoring-toolbar, .finalize-scores { flex-direction: column; align-items: stretch; padding: 1rem; }
     .contestant-scorecard summary { padding: 1rem; gap: .75rem; }
