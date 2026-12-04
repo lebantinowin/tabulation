@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SaveScoreRequest;
 use App\Models\Score;
 use App\Models\Contestant;
 use App\Models\Criteria;
@@ -38,38 +39,23 @@ class ScoreController extends Controller
     // Show the form for creating a new resource.
     public function create(Request $request)
     {
-        $eventId = $request->get('event_id');
+        $eventId = $request->user()->event_id;
         
-        $contestants = $eventId ? Contestant::where('event_id', $eventId)->get() : Contestant::all();
-        $criterias = $eventId ? Criteria::where('event_id', $eventId)->get() : Criteria::all();
-        $events = Event::where('is_archived', false)->get();
+        $contestants = $eventId ? Contestant::where('event_id', $eventId)->get() : collect();
+        $criterias = $eventId ? Criteria::where('event_id', $eventId)->get() : collect();
+        $events = Event::whereKey($eventId)->where('is_archived', false)->get();
         
         return view('judge.scores.create', compact('contestants', 'criterias', 'events', 'eventId'));
     }
 
     // Store a newly created resource in storage (auto-save).
-    public function store(Request $request)
+    public function store(SaveScoreRequest $request)
     {
-        $request->validate([
-            'contestant_id' => 'required|exists:contestants,id',
-            'criteria_id' => 'required|exists:criteria,id',
-        ]);
-
-        $criteria = Criteria::findOrFail($request->criteria_id);
-
-        $request->validate([
-            'score' => 'required|numeric|min:0|max:' . ($criteria->max_points ?? 100),
-        ]);
-
-        $data = $request->all();
+        $data = $request->validated();
         $data['judge_id'] = Auth::id();
 
         $contestant = Contestant::find($request->contestant_id);
         $criteria = Criteria::find($request->criteria_id);
-
-        if ($contestant->event_id !== Auth::user()->event_id) {
-            return back()->with('error', 'Unauthorized: Contestant does not belong to your assigned event.');
-        }
 
         // Check if score already exists for this judge, contestant, and criteria
         $existingScore = Score::where('judge_id', Auth::id())
@@ -79,6 +65,9 @@ class ScoreController extends Controller
 
         if ($existingScore) {
             if ($existingScore->is_locked) {
+                if ($request->wantsJson()) {
+                    return response()->json(['success' => false, 'message' => 'Cannot update a locked score.'], 423);
+                }
                 return back()->with('error', 'Cannot update a locked score.');
             }
             $existingScore->update($data);
@@ -108,14 +97,20 @@ class ScoreController extends Controller
     // Lock scores - with "Are you sure?" validation
     public function lock(Request $request)
     {
-        $scoreIds = $request->input('score_ids', []);
-        
-        if (empty($scoreIds)) {
-            return back()->with('error', 'No scores selected to lock.');
-        }
+        $data = $request->validate([
+            'score_ids' => ['required', 'array', 'min:1'],
+            'score_ids.*' => ['required', 'integer', 'distinct'],
+        ]);
+        $scoreIds = $data['score_ids'];
 
         // Check if all selected scores have values
-        $scores = Score::whereIn('id', $scoreIds)->get();
+        $scores = Score::whereIn('id', $scoreIds)
+            ->where('judge_id', Auth::id())
+            ->whereHas('contestant', fn ($query) => $query->where('event_id', $request->user()->event_id))
+            ->whereHas('criteria', fn ($query) => $query->where('event_id', $request->user()->event_id))
+            ->get();
+
+        abort_unless($request->user()->event_id !== null && $scores->count() === count($scoreIds), 403);
         
         // Get all criteria for the event
         $criteriaIds = $scores->pluck('criteria_id')->unique();
@@ -198,7 +193,7 @@ class ScoreController extends Controller
     }
 
     // Update the specified resource in storage.
-    public function update(Request $request, Score $score)
+    public function update(SaveScoreRequest $request, Score $score)
     {
         if ($score->judge_id != Auth::id() && !Auth::user()->isAdmin()) {
             return back()->with('error', 'Unauthorized to update this score.');
@@ -208,24 +203,11 @@ class ScoreController extends Controller
             return back()->with('error', 'Cannot update a locked score.');
         }
 
-        $request->validate([
-            'contestant_id' => 'required|exists:contestants,id',
-            'criteria_id' => 'required|exists:criteria,id',
-        ]);
-
         $criteria = Criteria::findOrFail($request->criteria_id);
-
-        $request->validate([
-            'score' => 'required|numeric|min:0|max:' . ($criteria->max_points ?? 100),
-        ]);
 
         $contestant = Contestant::find($request->contestant_id);
 
-        if ($contestant->event_id !== Auth::user()->event_id) {
-            return back()->with('error', 'Unauthorized: Contestant does not belong to your assigned event.');
-        }
-
-        $score->update($request->all());
+        $score->update($request->validated());
 
         // Audit log for score update
         AuditLog::log('score_update', 'Updated score for contestant "' . $contestant->name . '" criteria "' . $criteria->name . '"');
