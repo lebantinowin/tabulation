@@ -11,8 +11,45 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
-* {
-    font-family: 'Poppins', sans-serif !important;
+body, input, button, select, textarea {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Judge score sheets keep touch controls readable on tablets and phones. */
+.scoring-toolbar, .finalize-scores { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: #fff; border: 1px solid #d6ddd8; border-radius: 12px; margin-bottom: 1.25rem; }
+.scoring-toolbar p, .finalize-scores p { margin: .35rem 0 0; font-size: .875rem; }
+.contestant-grid { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+.contestant-scorecard { background: #fff; border: 1px solid #d6ddd8; border-radius: 12px; overflow: hidden; }
+.contestant-scorecard.is-performing { border: 2px solid #2f855a; }
+.contestant-scorecard summary { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; min-height: 80px; }
+.contestant-scorecard summary::-webkit-details-marker { display: none; }
+.scoring-photo { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+.contestant-heading { display: grid; gap: .2rem; flex: 1; min-width: 0; }
+.contestant-heading small { font-size: .7rem; letter-spacing: .08em; color: #53665b; }
+.contestant-heading strong { overflow-wrap: anywhere; }
+.contestant-progress { font-size: .8rem; color: #53665b; white-space: nowrap; }
+.performing-label { font-size: .75rem; color: #22633e; font-weight: 600; }
+.criterion-list { padding: 0 1.25rem 1rem; }
+.criterion-row { border-top: 1px solid #e5ebe7; padding: 1rem 0; }
+.score-cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem 1rem; align-items: center; }
+.score-cell label { margin: 0; display: grid; gap: .3rem; }
+.score-cell label small { font-size: .8rem; color: #53665b; font-weight: 400; }
+.score-entry { display: flex; gap: .5rem; align-items: center; }
+.score-entry input { width: 100px; min-height: 46px; font-size: 1.1rem; text-align: center; margin: 0; }
+.score-entry button { min-height: 46px; min-width: 64px; }
+.cell-status { grid-column: 1 / -1; font-size: .8rem; color: #53665b; overflow-wrap: anywhere; }
+.score-cell[data-state="saved"] .cell-status { color: #22633e; }
+.score-cell[data-state="error"] .cell-status { color: #a32b25; }
+.score-cell[data-state="queued"] .cell-status, .score-cell[data-state="saving"] .cell-status { color: #98520d; }
+.unlock-score-form { margin-top: .5rem; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 600px) {
+    .scoring-toolbar, .finalize-scores { flex-direction: column; align-items: stretch; padding: 1rem; }
+    .contestant-scorecard summary { padding: 1rem; gap: .75rem; }
+    .criterion-list { padding: 0 1rem .5rem; }
+    .score-cell { grid-template-columns: 1fr; }
+    .score-entry input { flex: 1; width: 0; }
+    .score-entry button { min-width: 80px; }
 }
 
 /* Global Profile Image Styles */
