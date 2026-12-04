@@ -28,7 +28,7 @@ class ScoreSubmissionTest extends TestCase
 
         config(['app.key' => 'base64:'.base64_encode(str_repeat('a', 32))]);
         $this->event = Event::create(['name' => 'Talent show', 'date' => '2026-12-04']);
-        $this->judge = User::factory()->create(['role' => 'judge', 'event_id' => $this->event->id]);
+        $this->judge = User::factory()->create(['role' => 'judge', 'event_id' => $this->event->id, 'is_active' => true]);
         $this->contestant = Contestant::create([
             'event_id' => $this->event->id, 'name' => 'Contestant', 'number' => 1,
         ]);
@@ -138,7 +138,7 @@ class ScoreSubmissionTest extends TestCase
     {
         $score = $this->score(['is_locked' => true, 'locked_at' => now()]);
         $this->postJson(route('scores.store'), $this->payload(['score' => 45, 'is_locked' => false]))
-            ->assertStatus(423)->assertJson(['success' => false]);
+            ->assertStatus(423)->assertJsonPath('message', 'Cannot update a locked score.');
         $this->assertEquals(40, $score->fresh()->score);
         $this->assertTrue((bool) $score->fresh()->is_locked);
     }

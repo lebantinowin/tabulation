@@ -163,6 +163,7 @@ class EventController extends Controller
     // Store the assigned judges for an event
     public function storeAssignedJudges(Request $request, Event $event)
     {
+        abort_if($event->results_locked, 423, 'Reopen results before changing the judging panel.');
         $request->validate([
             'judges' => 'required|array',
             'judges.*' => [
@@ -211,6 +212,7 @@ class EventController extends Controller
 
     public function resetScores(Event $event)
     {
+        abort_if($event->results_locked, 423, 'Reopen results before resetting scores.');
         $contestantIds = \App\Models\Contestant::where('event_id', $event->id)->pluck('id');
         
         if ($contestantIds->isNotEmpty()) {
