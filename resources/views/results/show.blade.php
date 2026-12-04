@@ -81,64 +81,7 @@
 
     @auth
     @if(auth()->user()->isAdmin())
-    <!-- Judges Progress Table -->
-    <div class="mb-4">
-        <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;"><i class="fas fa-tasks text-muted"></i> Judges' Progress</h3>
-        <div class="table-responsive" style="padding-bottom: 0; box-shadow: none; border: 1px solid var(--color-border); background: var(--color-white); border-radius: 12px; overflow: hidden;">
-            <table style="box-shadow: none; border-radius: 0; margin-bottom: 0;">
-                <thead>
-                    <tr>
-                        <th>Judge</th>
-                        <th style="text-align: center;">Progress</th>
-                        <th style="text-align: center;">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @php
-                        $totalContestants = count($results);
-                        $totalCriteria = count($criterias);
-                    @endphp
-                    @foreach($judges as $judge)
-                        @php
-                            $completed = 0;
-                            if($totalCriteria > 0) {
-                                foreach($results as $result) {
-                                    $judgeScores = $result['scores']->where('judge_id', $judge->id)->count();
-                                    if($judgeScores >= $totalCriteria) {
-                                        $completed++;
-                                    }
-                                }
-                            }
-                            $percent = $totalContestants > 0 ? round(($completed / $totalContestants) * 100) : 0;
-                        @endphp
-                        <tr>
-                            <td>
-                                <strong>{{ $judge->judge_number ? 'Judge ' . $judge->judge_number . ' - ' : '' }}{{ $judge->name }}</strong>
-                            </td>
-                            <td style="text-align: center;">
-                                <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
-                                    <div style="flex-grow: 1; max-width: 200px; background: rgba(0,0,0,0.05); height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid rgba(0,0,0,0.05);">
-                                        <div style="width: {{ $percent }}%; height: 100%; background: {{ $percent == 100 ? 'var(--color-success)' : 'var(--color-warning)' }};"></div>
-                                    </div>
-                                    <span style="font-weight: 600; font-size: 0.9rem; min-width: 40px;">{{ $completed }} / {{ $totalContestants }}</span>
-                                </div>
-                            </td>
-                            <td style="text-align: center;">
-                                @if($completed == $totalContestants && $totalContestants > 0)
-                                    <span class="badge badge-success">Completed</span>
-                                @else
-                                    <span class="badge badge-warning">In Progress</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                    @if(count($judges) == 0)
-                        <tr><td colspan="3" class="text-center text-muted">No judges assigned to this event.</td></tr>
-                    @endif
-                </tbody>
-            </table>
-        </div>
-    </div>
+    <livewire:event-progress :event-id="$event->id" />
     @endif
     @endauth
 

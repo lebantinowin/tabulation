@@ -96,6 +96,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/tabulation/message', [TabulationController::class, 'message'])->name('tabulation.message');
 
     // PDF Export / Print
+    Route::get('/tabulation/results', [TabulationController::class, 'results'])->name('tabulation.results');
     Route::get('/tabulation/print', [TabulationController::class, 'print'])->name('tabulation.print');
     Route::get('/tabulation/print-category/{criteriaId}', [TabulationController::class, 'printCategory'])->name('tabulation.print-category');
     Route::get('/tabulation/print-judge/{eventId}/{judgeId}', [TabulationController::class, 'printJudge'])->name('tabulation.print-judge');
