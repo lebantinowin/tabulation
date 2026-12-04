@@ -28,6 +28,8 @@ return new class extends Migration
     public function down(): void
     {
         // Keep the wider numeric column so rollback cannot truncate existing scores.
+        // InnoDB may reuse the composite index for the judge foreign key.
+        Schema::table('scores', fn (Blueprint $table) => $table->index('judge_id', 'scores_judge_id_rollback_index'));
         Schema::table('events', fn (Blueprint $table) => $table->dropColumn('results_locked'));
         Schema::table('scores', fn (Blueprint $table) => $table->dropUnique('scores_judge_contestant_criteria_unique'));
     }

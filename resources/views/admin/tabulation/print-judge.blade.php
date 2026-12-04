@@ -209,7 +209,7 @@
                     </div>
                 </td>
                 @foreach($criterias as $criteria)
-                    <td style="text-align:center;">{{ number_format(($result['criteria_scores'][$criteria->id]['average'] ?? 0) * ($criteria->weight / 100), 2) }}%</td>
+                    <td style="text-align:center;">{{ number_format(($result['criteria_scores'][$criteria->id]['weighted'] ?? 0), 2) }}%</td>
                 @endforeach
                 <td style="text-align:right;">
                     <span class="score-total">{{ number_format($result['total_score'], 2) }}%</span>

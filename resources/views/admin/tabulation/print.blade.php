@@ -232,7 +232,7 @@
             foreach ($criterias as $crit) {
                 $max = 0;
                 foreach ($results as $r) {
-                    $weighted = ($r['criteria_scores'][$crit->id]['average'] ?? 0) * ($crit->weight / 100);
+                    $weighted = ($r['criteria_scores'][$crit->id]['weighted'] ?? 0);
                     if ($weighted > $max) $max = $weighted;
                 }
                 $criteriaMaxScores[$crit->id] = $max;
@@ -271,7 +271,7 @@
                 </td>
                 @foreach($criterias as $criteria)
                     @php
-                        $weighted = ($result['criteria_scores'][$criteria->id]['average'] ?? 0) * ($criteria->weight / 100);
+                        $weighted = ($result['criteria_scores'][$criteria->id]['weighted'] ?? 0);
                         $isTop    = $criteriaMaxScores[$criteria->id] > 0 && abs($weighted - $criteriaMaxScores[$criteria->id]) < 0.00001;
                     @endphp
                     <td style="text-align:center; {{ $isTop ? 'background:#fffde7; border: 1.5px solid #f59e0b; font-weight:bold; color:#92400e;' : '' }}">

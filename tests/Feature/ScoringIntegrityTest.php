@@ -137,6 +137,21 @@ class ScoringIntegrityTest extends TestCase
         $this->submit(['criteria_id' => $other->id, 'score' => 20]);
         [$results] = app(ResultsCalculator::class)->calculate($this->event);
         $this->assertEquals(80, $results[0]['total_score']);
+        $this->assertEquals(20, $results[0]['criteria_scores'][$this->criteria->id]['weighted']);
+        $this->assertEquals(60, $results[0]['criteria_scores'][$other->id]['weighted']);
+        $this->actingAs($this->admin())->get(route('results.show', $this->event))->assertOk()
+            ->assertSee('20.00%')->assertSee('60.00%');
+    }
+
+    public function test_changed_criteria_limits_cannot_finalize_invalid_existing_scores(): void
+    {
+        $this->submit();
+        $this->post(route('scores.finalize'));
+        $this->criteria->update(['max_points' => 30]);
+        $progress = app(ResultsCalculator::class)->progress($this->event);
+        $this->assertFalse($progress['scores_valid']);
+        $this->assertFalse($progress['ready']);
+        $this->actingAs($this->admin())->postJson(route('tabulation.lock'), ['event_id' => $this->event->id])->assertUnprocessable();
     }
 
     public function test_ties_use_competition_ranking_and_unscored_rows_have_no_rank(): void
@@ -149,6 +164,8 @@ class ScoringIntegrityTest extends TestCase
         $this->submit(['contestant_id' => $third->id, 'score' => 20]);
         [$results] = app(ResultsCalculator::class)->calculate($this->event);
         $this->assertSame([1, 1, 3, null], array_column($results, 'rank'));
+        $categories = app(ResultsCalculator::class)->categoryResults($results, $this->criteria);
+        $this->assertSame([1, 1, 3, null], array_column($categories, 'rank'));
         $this->assertSame(['First', 'Second', 'Third', 'Unscored'], array_map(fn ($r) => $r['contestant']->name, $results));
     }
 
