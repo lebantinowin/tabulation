@@ -32,8 +32,9 @@ class ResultsCalculator
             foreach ($criteria as $criterion) {
                 $cellScores = $ownScores->where('criteria_id', $criterion->id);
                 $average = $cellScores->avg('score') ?? 0;
-                $total += $criterionId ? $average : ($average / max(1, $criterion->max_points)) * $criterion->weight;
-                $breakdown[$criterion->id] = ['criteria' => $criterion, 'average' => $average, 'total' => $cellScores->sum('score'), 'scores' => $cellScores];
+                $weighted = ($average / max(1, $criterion->max_points)) * $criterion->weight;
+                $total += $criterionId ? $average : $weighted;
+                $breakdown[$criterion->id] = ['criteria' => $criterion, 'average' => $average, 'weighted' => $weighted, 'total' => $cellScores->sum('score'), 'scores' => $cellScores];
             }
             $override = $overrides->get($contestant->id);
             $overridden = ! $criterionId && ! $judgeId && $override?->total_score !== null;
@@ -46,26 +47,48 @@ class ResultsCalculator
                 'total_assigned_judges' => $judges->count(),
             ];
         }
+
+        return [$this->rank($results, 'total_score'), $criteria, $judges];
+    }
+
+    public function categoryResults(array $results, Criteria $criterion): array
+    {
+        $rows = array_map(function ($result) use ($criterion) {
+            $cell = $result['criteria_scores'][$criterion->id];
+
+            return ['contestant' => $result['contestant'], 'average' => $cell['average'], 'total' => $cell['total'],
+                'weighted' => round($cell['weighted'], 2), 'scores' => $cell['scores'], 'scores_count' => $cell['scores']->count(),
+                'weight' => $criterion->weight, 'max_points' => $criterion->max_points, 'has_scores' => $cell['scores']->isNotEmpty()];
+        }, $results);
+
+        return $this->rank($rows, 'weighted');
+    }
+
+    private function rank(array $results, string $field): array
+    {
         usort($results, fn ($a, $b) => ($b['has_scores'] <=> $a['has_scores'])
-            ?: ($b['total_score'] <=> $a['total_score']) ?: ($a['contestant']->number <=> $b['contestant']->number));
+            ?: ($b[$field] <=> $a[$field]) ?: ($a['contestant']->number <=> $b['contestant']->number));
         $previous = null;
         $rank = null;
         foreach ($results as $index => &$row) {
-            if ($row['has_scores'] && $row['total_score'] !== $previous) {
+            if ($row['has_scores'] && $row[$field] !== $previous) {
                 $rank = $index + 1;
-                $previous = $row['total_score'];
+                $previous = $row[$field];
             }
             $row['rank'] = $row['has_scores'] ? $rank : null;
         }
         unset($row);
 
-        return [$results, $criteria, $judges];
+        return $results;
     }
 
     public function progress(Event $event): array
     {
         [$results, $criteria, $judges] = $this->calculate($event);
         $expected = count($results) * $criteria->count();
+        $scoresValid = collect($results)->every(fn ($result) => collect($result['criteria_scores'])->every(
+            fn ($cell) => $cell['scores']->every(fn ($score) => $score->score >= 0 && $score->score <= $cell['criteria']->max_points)
+        ));
         $rows = $judges->map(function ($judge) use ($results, $expected) {
             $scores = collect($results)->flatMap(fn ($row) => $row['scores']->where('judge_id', $judge->id)->values());
 
@@ -77,7 +100,8 @@ class ResultsCalculator
 
         return ['judges' => $rows, 'expected' => $expected * $judges->count(),
             'submitted' => $rows->sum('submitted'), 'locked' => $rows->sum('locked'),
-            'ready' => $expected > 0 && $judges->isNotEmpty() && $rows->every(fn ($row) => $row['submitted'] === $expected && $row['locked'] === $expected),
-            'weights_valid' => abs($criteria->sum('weight') - 100) < 0.001];
+            'ready' => $scoresValid && $expected > 0 && $judges->isNotEmpty() && $rows->every(fn ($row) => $row['submitted'] === $expected && $row['locked'] === $expected),
+            'scores_valid' => $scoresValid,
+            'weights_valid' => abs($criteria->sum('weight') - 100) < 0.001 && $criteria->every(fn ($criterion) => $criterion->weight >= 0 && $criterion->max_points > 0)];
     }
 }

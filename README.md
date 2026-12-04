@@ -1,74 +1,126 @@
 # Tabulation System
 
-A Laravel-based system for managing events, contestants, and judging scores.
+An event judging application built with Laravel 13, PHP 8.3+, Blade, Livewire 4,
+Tailwind CSS 4, and Vite 8. SQLite and MySQL/MariaDB are supported.
 
-## Features
-- Admin dashboard for managing events, criteria, contestants, and judges.
-- Judge portal for entering scores (with isolated events and auto-save).
-- Public view for showing live or completed event results.
-- Automated score weighting and rank calculation.
-- Tabulation override functionality for tie-breakers and adjustments.
+## Requirements
 
-## Setup Requirements
-- PHP 8.2+
-- Composer
-- Node.js & npm
-- SQLite / MySQL / PostgreSQL (default is SQLite)
+- PHP 8.3 or newer, with Laravel's required extensions, `mbstring`, `fileinfo`, and
+  `gd` for PDF images and signatures.
+- `pdo_sqlite` for SQLite and the automated browser fixtures; `pdo_mysql` for MySQL/MariaDB.
+- Composer and Node.js 22.12+ or 24+ (Node 24 is used in CI).
+- Apache/XAMPP or Laravel's development server.
+
+Composer resolves dependencies against PHP 8.3 so the lockfile also works on the
+minimum supported PHP version.
 
 ## Installation
 
-1. **Clone the repository and install dependencies**
 ```bash
 git clone https://github.com/lebantinowin/tabulation.git
 cd tabulation
 composer install
 npm ci
-```
-
-2. **Environment Setup**
-Copy the `.env.example` file to `.env`:
-```bash
-cp .env.example .env
-```
-Update the `.env` file with your database credentials (by default it uses SQLite).
-Generate the application key:
-```bash
+php -r "file_exists('.env') || copy('.env.example', '.env');"
 php artisan key:generate
-```
-
-3. **Database Migration & Seeding**
-Run the database migrations:
-```bash
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
 php artisan migrate
-```
-*(Optional)* Run seeders if available:
-```bash
-php artisan db:seed
-```
-
-4. **Asset Compilation**
-Build frontend assets:
-```bash
-npm run dev
-# or for production: npm run build
-```
-
-5. **Start the application**
-```bash
+npm run build
 php artisan serve
 ```
 
-## Security Notice
-Please ensure your `.env` file is NOT committed to version control. If deploying to production, verify that `APP_DEBUG` is set to `false`.
+Use `npm run dev` while editing frontend assets. Rebuild assets after Composer
+updates to Livewire, since its JavaScript is bundled through Vite.
 
-## Testing
+For an XAMPP installation in `C:\xampp\htdocs\tabulation`, set
+`APP_URL=http://localhost/tabulation/public` in `.env`, enable Apache and the
+appropriate database service, and open that URL. For a virtual host, use the
+application's `public` directory as the document root.
 
-Enable PHP's `pdo_sqlite` extension, then run:
+## MySQL / MariaDB
+
+Create an empty database and a database-specific user, then configure `.env`:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=tabulation
+DB_USERNAME=your_database_user
+DB_PASSWORD=your_database_password
+```
+
+Run `php artisan config:clear` and `php artisan migrate`. This creates the schema;
+it does not transfer data from SQLite. Back up and transfer existing event data
+before changing an installation's database connection. Keep credentials in the
+ignored `.env` file.
+
+## Scoring behavior
+
+- Judges can submit scores only for contestants and criteria in their assigned event.
+- Scores accept up to two decimal places and must be within the criterion's limits.
+- A database constraint guarantees one score per judge, contestant, and criterion.
+  Repeated submissions update the same row, and deleted cells are reused on resubmission.
+- Offline edits are stored per application, judge, and event on the current browser.
+  A score leaves the queue only after the server confirms success. Rejections are
+  retained with their error message; newer edits cannot be erased by older acknowledgements.
+- Keep using the same device and browser to recover pending scores. Browser storage
+  errors are shown explicitly; clearing browser data removes local pending scores.
+- Older unscoped offline queues are preserved for administrator review and are never
+  automatically submitted under the current judge's account.
+
+The weighted contribution of a criterion is:
+
+```text
+average submitted score / maximum points * criterion weight
+```
+
+Overall totals are rounded to two decimal places before ranking. Ties use standard
+competition ranks (1, 2, 2, 4); unscored contestants have no rank. Results remain
+provisional while judges are still submitting. Individual judge reports show the
+judge's scores without administrator overrides.
+
+Judges finalize complete score sheets after all pending edits have synced.
+Administrators can finalize an event only when every judge's sheet is finalized
+and criterion weights total 100%. Finalized results block scoring, score unlocks,
+overrides, participant/criterion changes, and score resets. Administrators can
+explicitly reopen results. Progress panels refresh every five seconds and show
+saved, missing, and finalized counts separately.
+
+## Verification
 
 ```bash
 composer test
+npm test
 npm run build
+npx playwright install chromium
+npm run test:browser
 ```
 
-The feature tests use an in-memory SQLite database. They cover score validation,
-judge event isolation, protected score fields, and score locking.
+Browser tests create their own SQLite fixture database under
+`storage/framework/testing` and start and stop their own server. They never use
+the database configured for the application. The browser fixture seeder refuses
+to run outside `testing` or `e2e` environments.
+
+On Windows, an installed Chrome can be used from PowerShell:
+
+```powershell
+$env:PHP_BINARY = 'C:\xampp\php\php.exe'
+$env:E2E_BROWSER_CHANNEL = 'chrome'
+npm run test:browser
+```
+
+Set `E2E_PORT` if port 8010 is occupied. PHP tests default to in-memory SQLite;
+set `DB_CONNECTION`, `DB_DATABASE`, and connection credentials to run against a
+**dedicated, disposable** MySQL/MariaDB test database. The concurrency test starts
+ten PHP workers and runs only for MySQL/MariaDB. The test suite recreates that test
+schema, so never point it at an application's database.
+
+GitHub Actions checks PHP 8.3 and 8.5 with SQLite and MariaDB, JavaScript queue tests,
+the production build, browser workflows, and dependency advisories.
+
+## Deployment
+
+Keep `.env` out of version control and use `APP_DEBUG=false` in production. Back up
+the database before migrations. The score uniqueness migration stops if duplicate
+legacy rows exist, so they can be reviewed and reconciled without deleting scores.

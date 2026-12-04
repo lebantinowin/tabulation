@@ -3,17 +3,29 @@
 namespace App\Models\Concerns;
 
 use App\Models\Event;
-use Illuminate\Database\Eloquent\Model;
+use Closure;
+use Illuminate\Support\Facades\DB;
 
 trait ProtectsFinalizedEvent
 {
-    protected static function bootProtectsFinalizedEvent(): void
+    public function save(array $options = [])
     {
-        $guard = function (Model $model) {
-            $ids = array_filter([$model->event_id, $model->getOriginal('event_id')]);
-            abort_if(Event::whereIn('id', $ids)->where('results_locked', true)->exists(), 423, 'Reopen results before changing event participants or criteria.');
-        };
-        static::saving($guard);
-        static::deleting($guard);
+        return $this->withinUnlockedEvent(fn () => parent::save($options));
+    }
+
+    public function delete()
+    {
+        return $this->withinUnlockedEvent(fn () => parent::delete());
+    }
+
+    private function withinUnlockedEvent(Closure $change): mixed
+    {
+        return DB::transaction(function () use ($change) {
+            $ids = array_filter([$this->event_id, $this->getOriginal('event_id')]);
+            $events = Event::whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
+            abort_if($events->contains('results_locked', true), 423, 'Reopen results before changing event participants or criteria.');
+
+            return $change();
+        }, 3);
     }
 }
