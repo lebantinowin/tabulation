@@ -10,6 +10,11 @@ class Score extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected function casts(): array
+    {
+        return ['is_locked' => 'boolean', 'locked_at' => 'datetime', 'score' => 'decimal:2'];
+    }
+
     protected $fillable = [
         'contestant_id',
         'criteria_id',

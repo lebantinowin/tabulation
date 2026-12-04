@@ -142,6 +142,7 @@ Route::middleware(['auth', 'role:judge'])->group(function () {
     Route::get('/judge/current-performing', [JudgeController::class, 'currentPerforming'])->name('judge.currentPerforming');
 
     // Scoring
+    Route::post('/scores/finalize', [ScoreController::class, 'finalize'])->name('scores.finalize');
     Route::resource('scores', ScoreController::class);
 
     // Score Lock/Unlock

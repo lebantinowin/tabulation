@@ -29,7 +29,7 @@ class SaveScoreRequest extends FormRequest
             'criteria_id' => [
                 'required', 'integer', Rule::exists('criteria', 'id')->where('event_id', $eventId),
             ],
-            'score' => ['required', 'numeric', 'min:0', 'max:'.($criteria?->max_points ?? 100)],
+            'score' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:'.min($criteria?->max_points ?? 100, 99999999.99)],
             'remarks' => ['nullable', 'string'],
         ];
     }
