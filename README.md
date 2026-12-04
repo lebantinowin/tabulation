@@ -19,10 +19,10 @@ A Laravel-based system for managing events, contestants, and judging scores.
 
 1. **Clone the repository and install dependencies**
 ```bash
-git clone <repository-url>
+git clone https://github.com/lebantinowin/tabulation.git
 cd tabulation
 composer install
-npm install
+npm ci
 ```
 
 2. **Environment Setup**
@@ -60,3 +60,15 @@ php artisan serve
 
 ## Security Notice
 Please ensure your `.env` file is NOT committed to version control. If deploying to production, verify that `APP_DEBUG` is set to `false`.
+
+## Testing
+
+Enable PHP's `pdo_sqlite` extension, then run:
+
+```bash
+composer test
+npm run build
+```
+
+The feature tests use an in-memory SQLite database. They cover score validation,
+judge event isolation, protected score fields, and score locking.
