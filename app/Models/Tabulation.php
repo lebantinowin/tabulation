@@ -9,6 +9,11 @@ class Tabulation extends Model
 {
     use HasFactory;
 
+    protected function casts(): array
+    {
+        return ['is_locked' => 'boolean'];
+    }
+
     protected $fillable = [
         'event_id',
         'contestant_id',

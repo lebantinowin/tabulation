@@ -3,6 +3,7 @@
 @section('title', 'View Event - Admin')
 
 @section('content')
+<livewire:event-progress :event-id="$event->id" />
 <script id="instant-tab-injector">
 (function() {
     const savedTab = localStorage.getItem('active_event_tab_' + '{{ $event->id }}');

@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Tabulation System')</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
     <link rel="icon" type="image/svg+xml" href="{{ asset('ts_logo.svg') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -782,6 +784,13 @@
         
         /* Mobile responsiveness */
         @media (max-width: 768px) {
+            .sidebar .brand-text-full { display: none !important; }
+            .sidebar .brand { padding: 1rem .5rem; }
+            .sidebar .brand img { min-width: 28px; }
+            .sidebar .logout-form { padding: .75rem .5rem; }
+            .main-content { padding: 1rem; }
+            .page-header { flex-wrap: wrap; gap: .75rem; }
+            .page-header h1 { font-size: 1.7rem; }
             .sidebar {
                 width: var(--sidebar-collapsed);
             }
@@ -802,6 +811,7 @@
                 display: none;
             }
         }
+        body.role-judge:has(#judge-scoring) #request-assistance-container { display: none; }
     </style>
     @auth
     @if(auth()->user()->isAdmin())
@@ -1444,5 +1454,6 @@
     </script>
     @endif
     @endauth
+    @livewireScriptConfig
 </body>
 </html>

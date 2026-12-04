@@ -10,6 +10,16 @@ class Event extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected static function booted(): void
+    {
+        static::deleting(fn (Event $event) => abort_if($event->results_locked, 423, 'Reopen results before deleting this event.'));
+    }
+
+    protected function casts(): array
+    {
+        return ['results_locked' => 'boolean'];
+    }
+
     protected $fillable = [
         'name',
         'description',
