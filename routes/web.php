@@ -17,6 +17,7 @@ Route::get('/landing', function () {
 
 // Public Contestant View
 Route::get('/contestants', [ContestantController::class, 'publicIndex'])->name('contestants.public');
+Route::post('/eccentri-choice/vote', [ContestantController::class, 'voteEccentriChoice'])->name('eccentri-choice.vote');
 
 // Authentication - Judge Login (root URL is now the judge portal)
 Route::get('/', [AuthController::class, 'showJudgeLoginForm'])->name('login');
@@ -100,6 +101,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/tabulation/print', [TabulationController::class, 'print'])->name('tabulation.print');
     Route::get('/tabulation/print-category/{criteriaId}', [TabulationController::class, 'printCategory'])->name('tabulation.print-category');
     Route::get('/tabulation/print-judge/{eventId}/{judgeId}', [TabulationController::class, 'printJudge'])->name('tabulation.print-judge');
+    Route::get('/tabulation/eccentri-choice', [TabulationController::class, 'eccentriChoice'])->name('tabulation.eccentri-choice');
 
     // Documents
     Route::get('/documents', [App\Http\Controllers\DocumentsController::class, 'index'])->name('documents.index');
