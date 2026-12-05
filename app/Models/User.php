@@ -20,6 +20,7 @@ class User extends Authenticatable
         'image',
         'login_code',
         'is_active',
+        'password_changed',
         'event_id',
     ];
 
@@ -67,6 +68,8 @@ class User extends Authenticatable
         return [
             'password'           => 'hashed',
             'agreement_accepted' => 'boolean',
+            'is_active'          => 'boolean',
+            'password_changed'   => 'boolean',
         ];
     }
 
