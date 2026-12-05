@@ -41,6 +41,7 @@ class SystemAdminController extends Controller
             'email'            => $request->email,
             'password'         => bcrypt(\Illuminate\Support\Str::random(32)), // random unusable password
             'role'             => 'admin',
+            'is_active'        => true,
             'password_changed' => false, // flag: must set own password on first login
         ]);
 

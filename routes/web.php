@@ -156,4 +156,7 @@ Route::middleware(['auth', 'role:judge'])->group(function () {
     
     // Assistance request (Judge)
     Route::post('/assistance-requests', [App\Http\Controllers\AssistanceRequestController::class, 'store'])->name('assistance-requests.store');
+
+    // Judge Feedback
+    Route::post('/judge/feedback', [App\Http\Controllers\JudgeFeedbackController::class, 'store'])->name('judge.feedback.store');
 });

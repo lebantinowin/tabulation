@@ -31,13 +31,28 @@ class AuthController extends Controller
     // Verify Admin Email (AJAX — step 1 of admin login)
     public function verifyAdminEmail(Request $request)
     {
+        $request->merge(['email' => trim(strtolower((string) $request->input('email')))]);
         $request->validate(['email' => 'required|email']);
 
-        $user = User::where('email', $request->email)
+        $email = $request->email;
+
+        $user = User::whereRaw('LOWER(email) = ?', [$email])
                     ->where('role', 'admin')
                     ->first();
 
         if (!$user) {
+            $superadmin = User::withTrashed()
+                        ->whereRaw('LOWER(email) = ?', [$email])
+                        ->where('role', 'superadmin')
+                        ->first();
+
+            if ($superadmin) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This is a superadmin account. Please use the Superadmin Login page.',
+                ]);
+            }
+
             return response()->json(['success' => false, 'message' => 'No admin account found with this email.']);
         }
 
@@ -137,16 +152,26 @@ class AuthController extends Controller
     // Handle Admin Login (admin role ONLY — superadmins must use /superadmin)
     public function handleAdminLogin(Request $request)
     {
+        $request->merge(['email' => trim(strtolower((string) $request->input('email'))) ]);
         $request->validate([
             'email'    => 'required|email',
             'password' => 'required|string',
         ]);
 
-        $user = User::where('email', $request->email)
+        $user = User::whereRaw('LOWER(email) = ?', [$request->email])
                     ->where('role', 'admin')
                     ->first();
 
         if (!$user) {
+            $superadmin = User::withTrashed()
+                        ->whereRaw('LOWER(email) = ?', [$request->email])
+                        ->where('role', 'superadmin')
+                        ->first();
+
+            if ($superadmin) {
+                return back()->withErrors(['email' => 'This is a superadmin account. Please use the Superadmin Login page.'])->onlyInput('email');
+            }
+
             return back()->withErrors(['email' => 'No admin account found with this email.'])->onlyInput('email');
         }
 

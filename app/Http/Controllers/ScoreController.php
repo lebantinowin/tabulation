@@ -6,6 +6,7 @@ use App\Http\Requests\SaveScoreRequest;
 use App\Models\Contestant;
 use App\Models\Criteria;
 use App\Models\Event;
+use App\Models\JudgeFeedback;
 use App\Models\Score;
 use App\Services\ScoreService;
 use Illuminate\Http\Request;
@@ -57,6 +58,16 @@ class ScoreController extends Controller
     public function finalize(Request $request, ScoreService $service)
     {
         $service->lock($request->user());
+
+        $judge = $request->user();
+        $feedbackExists = JudgeFeedback::where('judge_id', $judge->id)
+            ->where('event_id', $judge->event_id)
+            ->exists();
+
+        if (!$feedbackExists) {
+            return back()->with('success', 'All your scores are finalized.')
+                ->with('show_feedback_modal', true);
+        }
 
         return back()->with('success', 'All your scores are finalized.');
     }
