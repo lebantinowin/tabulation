@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Contestant;
 use App\Models\Event;
 use App\Models\AuditLog;
+use App\Models\EccentriChoiceVote;
 use Illuminate\Http\Request;
 
 class ContestantController extends Controller
@@ -13,17 +14,41 @@ class ContestantController extends Controller
     public function publicIndex(Request $request)
     {
         $eventId = $request->get('event_id');
-        
+
         $contestants = Contestant::with('event');
-        
+
         if ($eventId) {
             $contestants = $contestants->where('event_id', $eventId);
         }
-        
+
         $contestants = $contestants->orderBy('number')->get();
         $events = Event::whereNull('parent_id')->where('is_archived', false)->get();
-        
-        return view('contestants.public', compact('contestants', 'events'));
+
+        $selectedEventId = $eventId ? (int) $eventId : null;
+        $selectedEvent = $selectedEventId ? Event::find($selectedEventId) : null;
+        $voterKey = hash('sha256', $request->session()->getId().'|eccentri-choice');
+
+        $voteCounts = collect();
+        $votedContestantId = null;
+        if ($selectedEvent) {
+            $voteCounts = EccentriChoiceVote::where('event_id', $selectedEvent->id)
+                ->selectRaw('contestant_id, COUNT(*) as vote_count')
+                ->groupBy('contestant_id')
+                ->pluck('vote_count', 'contestant_id');
+
+            $votedContestantId = EccentriChoiceVote::where('event_id', $selectedEvent->id)
+                ->where('voter_key', $voterKey)
+                ->value('contestant_id');
+        }
+
+        return view('contestants.public', compact(
+            'contestants',
+            'events',
+            'selectedEventId',
+            'selectedEvent',
+            'voteCounts',
+            'votedContestantId'
+        ));
     }
 
     // Display a listing of the resource.
@@ -189,5 +214,29 @@ class ContestantController extends Controller
 
         return redirect()->route('events.show', $contestant->event_id)
             ->with('success', 'Contestant deleted successfully.');
+    }
+
+    public function voteEccentriChoice(Request $request)
+    {
+        $data = $request->validate([
+            'event_id' => ['required', 'integer', 'exists:events,id'],
+            'contestant_id' => ['required', 'integer', 'exists:contestants,id'],
+        ]);
+
+        $event = Event::findOrFail($data['event_id']);
+        $contestant = Contestant::where('event_id', $event->id)->findOrFail($data['contestant_id']);
+        abort_if($event->is_archived, 423, 'Voting is closed for this event.');
+
+        $voterKey = hash('sha256', $request->session()->getId().'|eccentri-choice');
+
+        EccentriChoiceVote::updateOrCreate(
+            ['event_id' => $event->id, 'voter_key' => $voterKey],
+            ['contestant_id' => $contestant->id]
+        );
+
+        AuditLog::log('eccentri_choice_vote', "Voted in ECCENTRI Choice: {$contestant->name} ({$event->name})");
+
+        return redirect()->route('contestants.public', ['event_id' => $event->id])
+            ->with('success', 'Your ECCENTRI Choice vote has been recorded.');
     }
 }
