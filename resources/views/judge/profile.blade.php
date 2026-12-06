@@ -127,11 +127,11 @@
         </div>
 
 
-        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+        <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <a href="{{ route('judge.dashboard') }}" class="btn">Back to Dashboard</a>
             <button type="submit" class="btn btn-primary">
                 <i class="fas fa-save"></i> Save Changes
             </button>
-            <a href="{{ route('judge.dashboard') }}" class="btn">Back to Dashboard</a>
         </div>
     </form>
 </div>
