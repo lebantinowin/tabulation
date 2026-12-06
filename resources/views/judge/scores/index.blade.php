@@ -26,10 +26,10 @@
     @else
         <div class="contestant-grid">
         @foreach($contestants as $contestant)
-            <details class="contestant-scorecard" data-contestant="{{ $contestant->id }}" data-name="{{ $contestant->name }}" @if($loop->first) open @endif>
+            <details class="contestant-scorecard" data-contestant="{{ $contestant->id }}" data-number="{{ $contestant->number }}" data-name="{{ $contestant->name }}" @if($loop->first) open @endif>
                 <summary>
-                    <img src="{{ $contestant->image_url }}" alt="" class="scoring-photo">
-                    <span class="contestant-heading"><small>CONTESTANT {{ $contestant->number }}</small><strong>{{ $contestant->name }}</strong><span class="performing-label" hidden>Currently performing</span></span>
+                    <span class="scoring-photo-wrap"><img src="{{ $contestant->image_url }}" alt="" class="scoring-photo"></span>
+                    <span class="contestant-heading"><small>CONTESTANT {{ $contestant->number }}</small><strong>{{ $contestant->name }}</strong><span class="performing-label" hidden>Currently Performing · #{{ $contestant->number }}</span></span>
                     <span class="contestant-progress"></span>
                 </summary>
                 <div class="criterion-list">
@@ -39,13 +39,13 @@
                         $closed = $event?->results_locked || $event?->is_archived || $event?->status === 'completed';
                     @endphp
                     <div class="criterion-row">
-                        <form class="score-cell" data-contestant="{{ $contestant->id }}" data-criteria="{{ $criteria->id }}" data-saved="{{ $score?->score }}" data-locked="{{ $score?->is_locked ? '1' : '0' }}" data-closed="{{ $closed ? '1' : '0' }}">
+                        <form class="score-cell" data-contestant="{{ $contestant->id }}" data-criteria="{{ $criteria->id }}" data-saved="{{ $score?->score }}" data-original-saved="{{ $score?->score }}" data-locked="{{ $score?->is_locked ? '1' : '0' }}" data-closed="{{ $closed ? '1' : '0' }}">
                             <label for="score-{{ $contestant->id }}-{{ $criteria->id }}"><strong>{{ $criteria->name }}</strong><small>Maximum {{ $criteria->max_points }} · Weight {{ $criteria->weight }}%</small></label>
                             <div class="score-entry">
                                 <input id="score-{{ $contestant->id }}-{{ $criteria->id }}" name="score" type="number" inputmode="decimal" min="0" max="{{ $criteria->max_points }}" step="0.01" value="{{ $score?->score }}" required aria-describedby="status-{{ $contestant->id }}-{{ $criteria->id }}" @disabled($closed || $score?->is_locked)>
                                 <button type="submit" class="btn" @disabled($closed || $score?->is_locked)>Save</button>
                             </div>
-                            <span class="cell-status" id="status-{{ $contestant->id }}-{{ $criteria->id }}" role="status">{{ $score?->is_locked ? 'Finalized' : ($score ? 'Saved' : 'Not scored') }}</span>
+                            <span class="cell-status" id="status-{{ $contestant->id }}-{{ $criteria->id }}" role="status">{{ $score?->is_locked ? 'Finalized · locked' : ($score ? 'Saved · can be updated' : 'Not scored') }}</span>
                         </form>
                         @if($score?->is_locked && !$closed)
                             <form method="POST" action="{{ route('scores.unlock', $score) }}" class="unlock-score-form">@csrf<button class="btn" type="submit">Unlock to edit</button></form>
