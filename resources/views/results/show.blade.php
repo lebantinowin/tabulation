@@ -95,9 +95,6 @@
                 <button type="button" onclick="openPdfModal('{{ route('tabulation.print', ['event_id' => $event->id]) }}')" class="btn" style="background: var(--color-info);">
                     <i class="fas fa-file-pdf"></i> Export PDF
                 </button>
-                <a href="{{ route('tabulation.eccentri-choice', ['event_id' => $event->id]) }}" target="_blank" class="btn" style="background: #d9a520; color: #fff;">
-                    <i class="fas fa-award"></i> ECCENTRI Choice PDF
-                </a>
                 @if(count($judges) > 0)
                 <div style="position: relative; display: inline-block;" id="exportJudgeWrap">
                     <button type="button" onclick="toggleDropdown('exportJudgeMenu')" class="btn"
