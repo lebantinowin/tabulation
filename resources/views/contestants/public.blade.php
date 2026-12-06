@@ -14,23 +14,6 @@
         <div class="alert alert-danger text-center">{{ $errors->first() }}</div>
     @endif
 
-    <form method="GET" action="{{ route('contestants.public') }}" class="mb-4" style="max-width: 420px; margin: 0 auto;">
-        <label for="eccentri-event" style="font-weight: 700; display: block; margin-bottom: 0.5rem;">Select event</label>
-        <select id="eccentri-event" name="event_id" class="form-control" onchange="this.form.submit()">
-            <option value="">All events</option>
-            @foreach($events as $event)
-                <option value="{{ $event->id }}" @selected($selectedEventId === $event->id)>{{ $event->name }}</option>
-            @endforeach
-        </select>
-    </form>
-
-    @if($selectedEvent)
-        <div class="card mb-4 text-center" style="max-width: 700px; margin-left: auto; margin-right: auto;">
-            <h3 style="margin-bottom: 0.35rem;">ECCENTRI Choice Award</h3>
-            <p class="text-muted mb-3">Cast or change your audience choice for {{ $selectedEvent->name }}.</p>
-        </div>
-    @endif
-    
     <div class="row">
         @forelse($contestants as $contestant)
         <div class="col-md-4 mb-4">
@@ -85,21 +68,6 @@
                     <h5 class="card-title">{{ $contestant->name }}</h5>
                     @if($contestant->description)
                         <p class="card-text text-muted">{{ $contestant->description }}</p>
-                    @endif
-
-                    @if($selectedEvent && $contestant->event_id === $selectedEvent->id)
-                        @php
-                            $isSelected = (int) $votedContestantId === (int) $contestant->id;
-                            $voteCount = (int) ($voteCounts[$contestant->id] ?? 0);
-                        @endphp
-                        <form method="POST" action="{{ route('eccentri-choice.vote') }}" class="mt-3">
-                            @csrf
-                            <input type="hidden" name="event_id" value="{{ $selectedEvent->id }}">
-                            <input type="hidden" name="contestant_id" value="{{ $contestant->id }}">
-                            <button type="submit" class="btn {{ $isSelected ? 'btn-primary' : '' }}" style="{{ $isSelected ? '' : 'background: var(--color-secondary);' }}">
-                                <i class="fas fa-heart"></i> {{ $isSelected ? 'Your choice' : 'Choose' }} · {{ $voteCount }} {{ Str::plural('vote', $voteCount) }}
-                            </button>
-                        </form>
                     @endif
                 </div>
             </div>

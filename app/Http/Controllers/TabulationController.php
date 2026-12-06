@@ -6,7 +6,6 @@ use App\Models\AuditLog;
 use App\Models\Contestant;
 use App\Models\Criteria;
 use App\Models\Event;
-use App\Models\EccentriChoiceVote;
 use App\Models\Score;
 use App\Models\Tabulation;
 use App\Models\User;
@@ -319,35 +318,5 @@ class TabulationController extends Controller
         [$results, $criterias, $judges] = $this->computeResults($event);
 
         return view('results.show', compact('event', 'results', 'criterias', 'judges'));
-    }
-
-    // ECCENTRI Choice standings
-    public function eccentriChoice(Request $request)
-    {
-        $eventId = $request->get('event_id');
-        if (! $eventId) {
-            return back()->with('error', 'Please select an event.');
-        }
-
-        $event = Event::findOrFail($eventId);
-        $standings = EccentriChoiceVote::where('event_id', $event->id)
-            ->selectRaw('contestant_id, COUNT(*) as vote_count')
-            ->groupBy('contestant_id')
-            ->with('contestant')
-            ->get()
-            ->sortByDesc('vote_count')
-            ->values();
-
-        $winner = $standings->first();
-        $adminName = Auth::user()?->name;
-
-        $pdf = Pdf::loadView('admin.tabulation.print-eccentri-choice', compact('event', 'standings', 'winner', 'adminName'))
-            ->setPaper('a4', 'portrait');
-
-        $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', $event->name).'_ECCENTRI_Choice_Award.pdf';
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, $filename, ['Content-Type' => 'application/pdf']);
     }
 }
