@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ScoreQueue } from '../../resources/js/score-queue.js';
+import { ScoreQueue, createRevisionId } from '../../resources/js/score-queue.js';
 
 const cell = (score = 40) => ({ contestant_id: 1, criteria_id: 1, score });
 const confirmed = data => ({ success: true, score: { id: 1, ...data } });
@@ -11,6 +11,14 @@ function fixture(options = {}) {
     const queue = new ScoreQueue({ storage, key: 'judge:1:event:1', id: () => String(++revision), send: async data => confirmed(data), ...options });
     return { queue, storage, data };
 }
+
+test('revision IDs remain available when crypto.randomUUID is missing', () => {
+    const first = createRevisionId();
+    const second = createRevisionId();
+    assert.equal(typeof first, 'string');
+    assert.ok(first.length > 0);
+    assert.notEqual(first, second);
+});
 
 test('only confirmed successful submissions leave the queue', async () => {
     const { queue } = fixture();
