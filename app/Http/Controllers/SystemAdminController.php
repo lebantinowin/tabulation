@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Models\AuditLog;
 use App\Models\AdminReport;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class SystemAdminController extends Controller
 {

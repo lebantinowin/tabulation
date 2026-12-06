@@ -120,7 +120,7 @@
 </style>
 
 <div class="page-header">
-    <h1><i class="fas fa-tachometer-alt"></i> Judge Dashboard</h1>
+    <h1>Judge Dashboard</h1>
 </div>
 
 @if(session('success'))
@@ -192,12 +192,12 @@
 <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 1.5rem;">
     @if($bannerFound)
         <div style="position: relative;">
-            <img src="{{ $bannerSrc }}" alt="{{ $event->name }}"
+            <img id="judge-event-banner-image" src="{{ $bannerSrc }}" alt="{{ $event->name }}"
                  style="width: 100%; max-height: 240px; object-fit: cover; display: block;">
-            <div style="position: absolute; bottom: 0; left: 0; right: 0;
+            <div id="judge-event-banner-overlay" style="position: absolute; bottom: 0; left: 0; right: 0;
                         background: linear-gradient(transparent, rgba(0,0,0,0.72));
                         padding: 1.5rem 1.5rem 1rem; color: #fff;">
-                <h2 style="margin: 0 0 0.25rem; font-size: 1.5rem;">{{ $event->name }}</h2>
+                <h2 id="judge-event-banner-title" style="margin: 0 0 0.25rem; font-size: 1.5rem;">{{ $event->name }}</h2>
                 <p style="margin: 0; opacity: 0.8; font-size: 0.9rem;">
                     <i class="fas fa-calendar-alt"></i> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}
                 </p>
@@ -377,6 +377,57 @@
 @endif
 
 <script>
+function applyJudgeBannerContrast() {
+    const image = document.getElementById('judge-event-banner-image');
+    const title = document.getElementById('judge-event-banner-title');
+    const overlay = document.getElementById('judge-event-banner-overlay');
+    if (!image || !title || !overlay) return;
+
+    const adjust = () => {
+        try {
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d', { willReadFrequently: true });
+            canvas.width = 48;
+            canvas.height = 48;
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+            const pixels = context.getImageData(0, Math.floor(canvas.height * 0.55), canvas.width, Math.ceil(canvas.height * 0.45)).data;
+            let red = 0, green = 0, blue = 0, count = 0;
+
+            for (let i = 0; i < pixels.length; i += 16) {
+                const alpha = pixels[i + 3] / 255;
+                red += pixels[i] * alpha;
+                green += pixels[i + 1] * alpha;
+                blue += pixels[i + 2] * alpha;
+                count++;
+            }
+
+            if (!count) return;
+
+            const luminance = ((red / count) * 0.299) + ((green / count) * 0.587) + ((blue / count) * 0.114);
+            if (luminance < 145) {
+                title.style.color = '#ffffff';
+                title.style.textShadow = '0 2px 8px rgba(0, 0, 0, 0.95), 0 1px 2px rgba(0, 0, 0, 0.95)';
+                overlay.style.color = '#ffffff';
+                overlay.style.background = 'linear-gradient(transparent, rgba(0, 0, 0, 0.72))';
+            } else {
+                title.style.color = '#111111';
+                title.style.textShadow = '0 2px 8px rgba(255, 255, 255, 0.95), 0 1px 2px rgba(255, 255, 255, 0.95)';
+                overlay.style.color = '#111111';
+                overlay.style.background = 'linear-gradient(transparent, rgba(255, 255, 255, 0.72))';
+            }
+        } catch (error) {
+            title.style.color = '#ffffff';
+            title.style.textShadow = '0 2px 8px rgba(0, 0, 0, 0.95)';
+        }
+    };
+
+    if (image.complete) adjust();
+    else image.addEventListener('load', adjust, { once: true });
+}
+
+applyJudgeBannerContrast();
+
 function dismissWelcome() {
     const overlay = document.getElementById('judge-welcome-overlay');
     if (overlay) {
