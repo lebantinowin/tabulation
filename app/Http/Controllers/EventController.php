@@ -11,7 +11,10 @@ class EventController extends Controller
 {
     public function index()
     {
-        $events = Event::whereNull('parent_id')->paginate(7);
+        $events = Event::whereNull('parent_id')
+            ->orderByDesc('date')
+            ->orderByDesc('created_at')
+            ->paginate(7);
         return view('admin.events.index', compact('events'));
     }
 
