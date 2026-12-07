@@ -40,7 +40,7 @@ class ContestantController extends Controller
             $query->whereIn('event_id', $allEventIds);
         }
         
-        $contestants = $query->orderBy('number')->paginate(7);
+        $contestants = $query->orderByDesc('created_at')->orderByDesc('id')->paginate(7);
 
         // Keep the event_id in pagination links
         if ($selectedEventId) {

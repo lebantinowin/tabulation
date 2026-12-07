@@ -53,7 +53,7 @@ class JudgeController extends Controller
                   });
             });
         }
-        $judges = $judgesQuery->orderBy('judge_number')->orderBy('name')->paginate(7);
+        $judges = $judgesQuery->orderByDesc('created_at')->orderByDesc('id')->paginate(7);
 
         // Keep the event_id in pagination links
         if ($selectedEventId) {
