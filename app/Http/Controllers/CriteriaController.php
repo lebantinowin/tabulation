@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Criteria;
 use App\Models\Event;
 use App\Models\AuditLog;
+use App\Services\RecordDeletion;
 use Illuminate\Http\Request;
 
 class CriteriaController extends Controller
@@ -100,13 +101,10 @@ class CriteriaController extends Controller
     }
 
     // Remove the specified resource from storage.
-    public function destroy(Criteria $criteria)
+    public function destroy(Criteria $criteria, RecordDeletion $deletion)
     {
         $eventId = $criteria->event_id;
-        $name = $criteria->name;
-        $criteria->delete();
-        
-        AuditLog::log('criteria_deleted', "Deleted criteria: {$name}");
+        $deletion->delete($criteria);
 
         if ($eventId) {
             return redirect(route('events.show', $eventId) . '#criteria')

@@ -72,6 +72,41 @@ body, input, button, select, textarea {
 }
 @media (prefers-reduced-motion: reduce) { .contestant-scorecard.is-performing { animation: none; } }
 
+/* Shared selection controls for independently paginated lists. */
+.bulk-delete {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: .65rem 0 .65rem 1rem;
+    margin-bottom: .35rem;
+}
+.bulk-delete label, .score-selection label:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin: 0;
+    cursor: pointer;
+    font-size: .85rem;
+}
+.bulk-delete [data-selected-count] { margin-left: auto; color: var(--color-muted); font-size: .85rem; }
+.bulk-delete .btn { background: var(--color-danger); }
+.bulk-delete .btn:enabled:hover { background: #9b2727; }
+.bulk-delete .btn:disabled { background: var(--color-secondary); transform: none; }
+.bulk-delete .btn i { margin-right: .35rem; }
+.bulk-check { width: 1.1rem; height: 1.1rem; flex: none; vertical-align: middle; cursor: pointer; accent-color: var(--color-btn); }
+.bulk-check:disabled { cursor: not-allowed; }
+table .bulk-column { width: 1%; padding-right: 0; }
+table tbody tr:has(.bulk-check:checked) td { background: #f1f6fa; }
+#manage-scores summary { font-weight: 600; cursor: pointer; }
+#manage-scores p { margin: .5rem 0; }
+.score-selection label:not([hidden]) { padding: .8rem 1rem; border-top: 1px solid var(--color-border); }
+.score-selection strong { margin-left: auto; }
+@media (max-width: 600px) {
+    .bulk-delete .btn { width: 100%; min-height: 44px; }
+    .bulk-delete { padding-left: 0; }
+}
+
 /* Global Profile Image Styles */
 .profile-image {
     width: 50px;

@@ -3,6 +3,9 @@
 @section('title', 'View Event - Admin')
 
 @section('content')
+@if(session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
 <livewire:event-progress :event-id="$event->id" />
 <script id="instant-tab-injector">
 (function() {
@@ -199,9 +202,11 @@
     @endphp
     
     @if($assignedJudges && $assignedJudges->count() > 0)
+    <x-bulk-delete resource="judges" :event-id="$event->id" />
     <table>
         <thead>
             <tr>
+                <x-bulk-column resource="judges" />
                 <th>Image</th>
                 <th>Name</th>
                 <th style="text-align: center;">Judge #</th>
@@ -213,6 +218,7 @@
         <tbody>
             @foreach($assignedJudges as $judge)
             <tr>
+                <x-bulk-column resource="judges" :id="$judge->id" :label="$judge->name" :disabled="$event->results_locked || $judge->event_id != $event->id" />
                 <td>
                     @if($judge->image)
                         @php
@@ -316,9 +322,11 @@
     </div>
     
     @if($event->criteria && $event->criteria->count() > 0)
+    <x-bulk-delete resource="criteria" :event-id="$event->id" />
     <table>
         <thead>
             <tr>
+                <x-bulk-column resource="criteria" />
                 <th>Name</th>
                 <th>Weight</th>
                 <th>Description</th>
@@ -328,6 +336,7 @@
         <tbody>
             @foreach($event->criteria as $criteria)
             <tr>
+                <x-bulk-column resource="criteria" :id="$criteria->id" :label="$criteria->name" :disabled="$event->results_locked" />
                 <td>{{ $criteria->name }}</td>
                 <td>{{ $criteria->weight }}%</td>
                 <td>{{ $criteria->description ?? 'N/A' }}</td>
@@ -374,9 +383,11 @@
     @endphp
     
     @if($contestants && $contestants->count() > 0)
+    <x-bulk-delete resource="contestants" :event-id="$event->id" />
     <table>
         <thead>
             <tr>
+                <x-bulk-column resource="contestants" />
                 <th>Photo</th>
                 <th>Name</th>
                 <th>Number</th>
@@ -389,6 +400,7 @@
         <tbody>
             @foreach($contestants as $contestant)
             <tr>
+                <x-bulk-column resource="contestants" :id="$contestant->id" :label="$contestant->name" :disabled="$event->results_locked" />
                 <td>
                     @php
                     $imagePath = $contestant->image;

@@ -7,6 +7,8 @@ export function setupJudgeScoring(root) {
     const status = root.querySelector('#sync-status');
     const retry = root.querySelector('#retry-scores');
     const finalize = root.querySelector('#finalize-scores');
+    const manager = root.querySelector('#manage-scores');
+    const choices = manager?.querySelectorAll('.score-selection input');
     const timers = new Map();
     const sameScore = (a, b) => a !== '' && b !== '' && Number(a) === Number(b);
     const formFor = data => forms.find(form => form.dataset.contestant === String(data.contestant_id) && form.dataset.criteria === String(data.criteria_id));
@@ -15,6 +17,7 @@ export function setupJudgeScoring(root) {
         notice.textContent = `Unable to safely save scores: ${error.message} Keep this page open until resolved.`;
         notice.hidden = false;
         if (finalize) finalize.disabled = true;
+        if (manager) manager.hidden = true;
     };
 
     const queue = new ScoreQueue({
@@ -45,6 +48,7 @@ export function setupJudgeScoring(root) {
                 form.dataset.state = state;
                 if (state === 'saved') {
                     const wasSaved = form.dataset.originalSaved !== '' && form.dataset.originalSaved !== undefined;
+                    form.dataset.scoreId = String(score.id);
                     form.dataset.saved = String(score.score);
                     if (form.dataset.originalSaved === '') form.dataset.originalSaved = String(score.score);
                     message.textContent = sameScore(form.elements.score.value, form.dataset.saved)
@@ -72,6 +76,26 @@ export function setupJudgeScoring(root) {
         status.textContent = entries.length ? `${entries.length} pending score${entries.length === 1 ? '' : 's'}${errors ? ` · ${errors} need attention` : ''}`
             : dirty ? 'Score sheet is incomplete' : 'All scores saved';
         retry.disabled = entries.length === 0 || !navigator.onLine;
+        if (manager) {
+            const pending = !navigator.onLine || entries.length > 0 || forms.some(form =>
+                (form.elements.score.value !== '' || form.dataset.saved !== '') &&
+                !sameScore(form.elements.score.value, form.dataset.saved));
+            let available = false;
+            forms.forEach((form, index) => {
+                const choice = choices[index];
+                const saved = form.dataset.scoreId && form.dataset.locked !== '1';
+                choice.parentElement.hidden = !saved;
+                choice.disabled = !saved || pending;
+                if (choice.disabled) choice.checked = false;
+                if (saved) {
+                    available = true;
+                    choice.value = form.dataset.scoreId;
+                    choice.parentElement.querySelector('strong').textContent = form.dataset.saved;
+                }
+            });
+            manager.hidden = !available || !root.querySelector('#score-storage-error').hidden;
+            manager.querySelector('form').dispatchEvent(new Event('bulk:refresh'));
+        }
         if (finalize) finalize.disabled = entries.length > 0 || dirty || forms.length === 0 || forms.every(form => form.dataset.locked === '1');
         root.querySelectorAll('.contestant-scorecard').forEach(card => {
             const cells = [...card.querySelectorAll('.score-cell')];

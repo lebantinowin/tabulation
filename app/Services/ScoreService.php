@@ -92,11 +92,23 @@ class ScoreService
 
     public function delete(User $judge, Score $score): void
     {
-        $this->change($judge, function (Event $event) use ($judge, $score) {
-            $this->assertOwned($judge, $event, $score);
-            abort_if($score->is_locked, 423, 'Cannot delete a locked score.');
-            $score->delete();
-            AuditLog::log('score_deleted', 'Deleted score '.$score->id);
+        $this->deleteMany($judge, [$score->id]);
+    }
+
+    public function deleteMany(User $judge, array $ids): void
+    {
+        $this->change($judge, function (Event $event) use ($judge, $ids) {
+            $scores = Score::whereKey($ids)->where('judge_id', $judge->id)
+                ->whereHas('contestant', fn ($query) => $query->where('event_id', $event->id))
+                ->whereHas('criteria', fn ($query) => $query->where('event_id', $event->id))
+                ->orderBy('id')->lockForUpdate()->get();
+            abort_unless($scores->count() === count($ids), 403);
+            abort_if($scores->contains('is_locked', true), 423, 'Cannot delete a locked score.');
+
+            foreach ($scores as $score) {
+                $score->delete();
+                AuditLog::log('score_deleted', 'Deleted score '.$score->id);
+            }
         });
     }
 

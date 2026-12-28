@@ -19,7 +19,7 @@ test('tablet scoring saves automatically and survives reload without script erro
     const form = page.locator('.score-cell').first();
     await form.locator('input').fill('37.5');
     await expect(form).toHaveAttribute('data-saved', '37.50');
-    await expect(form.locator('.cell-status')).toHaveText('Saved');
+    await expect(form.locator('.cell-status')).toHaveText('Saved \u00b7 can be updated');
     await page.reload();
     await expect(page.locator('.score-cell').first().locator('input')).toHaveValue('37.50');
     await page.screenshot({ path: 'test-results/tablet-scoring.png', fullPage: true });

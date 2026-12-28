@@ -16,9 +16,13 @@
     <div class="alert alert-success">{{ session('success') }}</div>
 @endif
 
+@if($events->isNotEmpty())
+    <x-bulk-delete resource="events" />
+@endif
 <table>
     <thead>
         <tr>
+            <x-bulk-column resource="events" />
             <th>Name</th>
             <th>Date</th>
             <th>Status</th>
@@ -28,6 +32,7 @@
     <tbody>
         @forelse($events as $event)
         <tr>
+            <x-bulk-column resource="events" :id="$event->id" :label="$event->name" :disabled="$event->results_locked" />
             <td>
                 {{ $event->name }}
                 @if($event->children && $event->children->count() > 0)
@@ -103,7 +108,7 @@
         </tr>
         @empty
         <tr>
-            <td colspan="4" class="text-center">No events found.</td>
+            <td colspan="{{ auth()->user()->isSuperAdmin() ? 5 : 4 }}" class="text-center">No events found.</td>
         </tr>
         @endforelse
     </tbody>

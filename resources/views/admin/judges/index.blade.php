@@ -33,9 +33,13 @@
     </form>
 </div>
 
+@if($judges->isNotEmpty())
+    <x-bulk-delete resource="judges" :filter-event-id="$selectedEventId" />
+@endif
 <table>
     <thead>
         <tr>
+            <x-bulk-column resource="judges" />
             <th>Photo</th>
             <th>Name</th>
             <th style="text-align: center;">Judge #</th>
@@ -47,6 +51,7 @@
     <tbody>
         @forelse($judges as $judge)
         <tr>
+            <x-bulk-column resource="judges" :id="$judge->id" :label="$judge->name" :disabled="(bool) $judge->event?->results_locked" />
             <td>
                 <img src="{{ $judge->image_url }}" alt="{{ $judge->name }}" class="user-avatar" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
             </td>
@@ -64,7 +69,7 @@
                 @endif
             </td>
             <td>
-                @php $judgeEvent = \App\Models\Event::find($judge->event_id); @endphp
+                @php $judgeEvent = $judge->event; @endphp
                 @if($judgeEvent)
                     <span class="badge badge-info" style="font-size: 0.8rem;">{{ $judgeEvent->name }}</span>
                 @else
@@ -112,7 +117,7 @@
         </tr>
         @empty
         <tr>
-            <td colspan="6" class="text-center">No judges found{{ $selectedEventId ? ' for this event' : '' }}.</td>
+            <td colspan="{{ auth()->user()->isSuperAdmin() ? 7 : 6 }}" class="text-center">No judges found{{ $selectedEventId ? ' for this event' : '' }}.</td>
         </tr>
         @endforelse
     </tbody>

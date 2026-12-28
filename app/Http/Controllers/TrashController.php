@@ -7,6 +7,7 @@ use App\Models\Contestant;
 use App\Models\User;
 use App\Models\Score;
 use App\Models\AuditLog;
+use App\Services\RecordDeletion;
 use Illuminate\Http\Request;
 
 class TrashController extends Controller
@@ -15,7 +16,7 @@ class TrashController extends Controller
     {
         $deletedEvents      = Event::onlyTrashed()->paginate(7, ['*'], 'events_page');
         $deletedContestants = Contestant::onlyTrashed()->with('event')->paginate(7, ['*'], 'contestants_page');
-        $deletedJudges      = User::onlyTrashed()->where('role', 'judge')->paginate(7, ['*'], 'judges_page');
+        $deletedJudges      = User::onlyTrashed()->with('event')->where('role', 'judge')->paginate(7, ['*'], 'judges_page');
         $deletedScores      = Score::onlyTrashed()->with([
             'contestant' => function($q) { $q->withTrashed(); },
             'criteria',
@@ -38,12 +39,10 @@ class TrashController extends Controller
         return back()->with('success', 'Event restored successfully.');
     }
 
-    public function forceDeleteEvent($id)
+    public function forceDeleteEvent($id, RecordDeletion $deletion)
     {
         $event = Event::onlyTrashed()->findOrFail($id);
-        $name = $event->name;
-        $event->forceDelete();
-        AuditLog::log('event_force_deleted', "Permanently deleted event: {$name}");
+        $deletion->forceDelete($event);
         return back()->with('success', 'Event permanently deleted.');
     }
 
@@ -55,12 +54,10 @@ class TrashController extends Controller
         return back()->with('success', 'Contestant restored successfully.');
     }
 
-    public function forceDeleteContestant($id)
+    public function forceDeleteContestant($id, RecordDeletion $deletion)
     {
         $contestant = Contestant::onlyTrashed()->findOrFail($id);
-        $name = $contestant->name;
-        $contestant->forceDelete();
-        AuditLog::log('contestant_force_deleted', "Permanently deleted contestant: {$name}");
+        $deletion->forceDelete($contestant);
         return back()->with('success', 'Contestant permanently deleted.');
     }
 
@@ -72,12 +69,10 @@ class TrashController extends Controller
         return back()->with('success', 'Judge restored successfully.');
     }
 
-    public function forceDeleteJudge($id)
+    public function forceDeleteJudge($id, RecordDeletion $deletion)
     {
         $judge = User::onlyTrashed()->where('role', 'judge')->findOrFail($id);
-        $name = $judge->name;
-        $judge->forceDelete();
-        AuditLog::log('judge_force_deleted', "Permanently deleted judge: {$name}");
+        $deletion->forceDelete($judge);
         return back()->with('success', 'Judge permanently deleted.');
     }
 
@@ -89,12 +84,10 @@ class TrashController extends Controller
         return back()->with('success', 'Score restored successfully.');
     }
 
-    public function forceDeleteScore($id)
+    public function forceDeleteScore($id, RecordDeletion $deletion)
     {
         $score = Score::onlyTrashed()->findOrFail($id);
-        $scoreId = $score->id;
-        $score->forceDelete();
-        AuditLog::log('score_force_deleted', "Permanently deleted score ID: {$scoreId}");
+        $deletion->forceDelete($score);
         return back()->with('success', 'Score permanently deleted.');
     }
 }

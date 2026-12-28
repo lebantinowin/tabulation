@@ -9,6 +9,7 @@ use App\Http\Controllers\ScoreController;
 use App\Http\Controllers\TabulationController;
 use App\Http\Controllers\JudgeController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\BulkDeleteController;
 
 // Landing Page
 Route::get('/landing', function () {
@@ -110,6 +111,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 // Superadmin Management (superadmin only)
 Route::middleware(['auth', 'role:superadmin'])->group(function () {
+    Route::delete('/bulk/{resource}', BulkDeleteController::class)
+        ->whereIn('resource', ['events', 'judges', 'contestants', 'criteria', 'system-admins'])
+        ->name('bulk.destroy');
+    Route::delete('/trash/bulk/{resource}', BulkDeleteController::class)
+        ->whereIn('resource', ['events', 'judges', 'contestants', 'scores'])
+        ->name('trash.bulk-destroy');
+
     Route::resource('system-admins', App\Http\Controllers\SystemAdminController::class)
         ->except(['edit', 'update'])
         ->parameters(['system-admins' => 'id']);
@@ -144,6 +152,7 @@ Route::middleware(['auth', 'role:judge'])->group(function () {
 
     // Scoring
     Route::post('/scores/finalize', [ScoreController::class, 'finalize'])->name('scores.finalize');
+    Route::delete('/scores/bulk', BulkDeleteController::class)->name('scores.bulk-destroy');
     Route::resource('scores', ScoreController::class);
 
     // Score Lock/Unlock

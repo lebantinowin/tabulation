@@ -33,9 +33,13 @@
     </form>
 </div>
 
+@if($contestants->isNotEmpty())
+    <x-bulk-delete resource="contestants" :filter-event-id="$selectedEventId" />
+@endif
 <table>
     <thead>
         <tr>
+            <x-bulk-column resource="contestants" />
             <th>Photo</th>
             <th>Name</th>
             <th>Number</th>
@@ -46,6 +50,7 @@
     <tbody>
         @forelse($contestants as $contestant)
         <tr>
+            <x-bulk-column resource="contestants" :id="$contestant->id" :label="$contestant->name" :disabled="(bool) $contestant->event?->results_locked" />
             <td>
                 <img src="{{ $contestant->image_url }}" alt="{{ $contestant->name }}" class="profile-image">
             </td>
@@ -74,7 +79,7 @@
         </tr>
         @empty
         <tr>
-            <td colspan="5" class="text-center">No contestants found{{ $selectedEventId ? ' for this event' : '' }}.</td>
+            <td colspan="{{ auth()->user()->isSuperAdmin() ? 6 : 5 }}" class="text-center">No contestants found{{ $selectedEventId ? ' for this event' : '' }}.</td>
         </tr>
         @endforelse
     </tbody>

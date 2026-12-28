@@ -889,6 +889,9 @@
     
     <div class="@auth main-content @else full-content @endauth" id="main-content">
         <div class="container">
+            @if($errors->bulk->any())
+                <div class="alert alert-danger" role="alert">{{ $errors->bulk->first() }}</div>
+            @endif
             @yield('content')
         </div>
         
@@ -1035,7 +1038,10 @@
             const modal = document.getElementById('confirmModal');
             if (!modal.classList.contains('active')) return;
             if (e.key === 'Escape') closeConfirmModal();
-            if (e.key === 'Enter') confirmProceed();
+            if (e.key === 'Enter' && !modal.contains(e.target)) {
+                e.preventDefault();
+                confirmProceed();
+            }
         });
 
         // Helper: attach to a form's delete/dangerous button

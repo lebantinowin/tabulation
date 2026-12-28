@@ -14,9 +14,13 @@
     <div class="alert alert-success">{{ session('success') }}</div>
 @endif
 
+@if($admins->isNotEmpty())
+    <x-bulk-delete resource="system-admins" />
+@endif
 <table>
     <thead>
         <tr>
+            <x-bulk-column resource="system-admins" />
             <th>Name</th>
             <th>Email</th>
             <th>Created</th>
@@ -27,6 +31,7 @@
     <tbody>
         @forelse($admins as $admin)
         <tr>
+            <x-bulk-column resource="system-admins" :id="$admin->id" :label="$admin->name" />
             <td>
                 <div style="display: flex; align-items: center; gap: 0.75rem;">
                     <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--color-btn); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem; flex-shrink: 0;">
@@ -74,7 +79,7 @@
         </tr>
         @empty
         <tr>
-            <td colspan="5" class="text-center text-muted" style="padding: 2rem;">
+            <td colspan="{{ auth()->user()->isSuperAdmin() ? 6 : 5 }}" class="text-center text-muted" style="padding: 2rem;">
                 No admin accounts yet. <a href="{{ route('system-admins.create') }}">Create one</a>.
             </td>
         </tr>

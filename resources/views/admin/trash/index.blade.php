@@ -14,18 +14,20 @@
 
 <div class="card">
     <ul class="nav-tabs">
-        <li><button class="tab-btn active" onclick="openTab(event, 'events')">Events</button></li>
-        <li><button class="tab-btn" onclick="openTab(event, 'contestants')">Contestants</button></li>
-        <li><button class="tab-btn" onclick="openTab(event, 'judges')">Judges</button></li>
-        <li><button class="tab-btn" onclick="openTab(event, 'scores')">Scores</button></li>
+        <li><button class="tab-btn active" data-tab="events" onclick="openTab(event, 'events')">Events</button></li>
+        <li><button class="tab-btn" data-tab="contestants" onclick="openTab(event, 'contestants')">Contestants</button></li>
+        <li><button class="tab-btn" data-tab="judges" onclick="openTab(event, 'judges')">Judges</button></li>
+        <li><button class="tab-btn" data-tab="scores" onclick="openTab(event, 'scores')">Scores</button></li>
     </ul>
 
     <!-- Events Tab -->
     <div id="events" class="tab-content" style="display: block;">
         @if($deletedEvents->count() > 0)
+            <x-bulk-delete resource="events" permanent />
             <table>
                 <thead>
                     <tr>
+                        <x-bulk-column resource="events" />
                         <th>Name</th>
                         <th>Deleted At</th>
                         <th>Actions</th>
@@ -34,6 +36,7 @@
                 <tbody>
                     @foreach($deletedEvents as $event)
                     <tr>
+                        <x-bulk-column resource="events" :id="$event->id" :label="$event->name" :disabled="$event->results_locked" />
                         <td>{{ $event->name }}</td>
                         <td>{{ $event->deleted_at->format('M d, Y H:i') }}</td>
                         <td>
@@ -63,7 +66,7 @@
         @if($deletedEvents->hasPages())
         <div class="mt-4 flex justify-between items-center" style="flex-wrap: wrap; gap: 1rem;">
             <span style="font-size: 0.85rem; color: var(--color-muted);">Showing {{ $deletedEvents->firstItem() }} to {{ $deletedEvents->lastItem() }} of {{ $deletedEvents->total() }}</span>
-            {{ $deletedEvents->appends(request()->except('events_page') + [])->links('pagination::custom') }}
+            {{ $deletedEvents->appends(['tab' => 'events'] + request()->except('events_page'))->links('pagination::custom') }}
         </div>
         @endif
     </div>
@@ -71,9 +74,11 @@
     <!-- Contestants Tab -->
     <div id="contestants" class="tab-content" style="display: none;">
         @if($deletedContestants->count() > 0)
+            <x-bulk-delete resource="contestants" permanent />
             <table>
                 <thead>
                     <tr>
+                        <x-bulk-column resource="contestants" />
                         <th>Name</th>
                         <th>Event</th>
                         <th>Deleted At</th>
@@ -83,6 +88,7 @@
                 <tbody>
                     @foreach($deletedContestants as $contestant)
                     <tr>
+                        <x-bulk-column resource="contestants" :id="$contestant->id" :label="$contestant->name" :disabled="(bool) $contestant->event?->results_locked" />
                         <td>{{ $contestant->name }}</td>
                         <td>{{ $contestant->event ? $contestant->event->name : 'N/A' }}</td>
                         <td>{{ $contestant->deleted_at->format('M d, Y H:i') }}</td>
@@ -113,7 +119,7 @@
         @if($deletedContestants->hasPages())
         <div class="mt-4 flex justify-between items-center" style="flex-wrap: wrap; gap: 1rem;">
             <span style="font-size: 0.85rem; color: var(--color-muted);">Showing {{ $deletedContestants->firstItem() }} to {{ $deletedContestants->lastItem() }} of {{ $deletedContestants->total() }}</span>
-            {{ $deletedContestants->appends(request()->except('contestants_page') + [])->links('pagination::custom') }}
+            {{ $deletedContestants->appends(['tab' => 'contestants'] + request()->except('contestants_page'))->links('pagination::custom') }}
         </div>
         @endif
     </div>
@@ -121,9 +127,11 @@
     <!-- Judges Tab -->
     <div id="judges" class="tab-content" style="display: none;">
         @if($deletedJudges->count() > 0)
+            <x-bulk-delete resource="judges" permanent />
             <table>
                 <thead>
                     <tr>
+                        <x-bulk-column resource="judges" />
                         <th>Name</th>
                         <th>Email</th>
                         <th>Deleted At</th>
@@ -133,6 +141,7 @@
                 <tbody>
                     @foreach($deletedJudges as $judge)
                     <tr>
+                        <x-bulk-column resource="judges" :id="$judge->id" :label="$judge->name" :disabled="(bool) $judge->event?->results_locked" />
                         <td>{{ $judge->name }}</td>
                         <td>{{ $judge->email }}</td>
                         <td>{{ $judge->deleted_at->format('M d, Y H:i') }}</td>
@@ -163,7 +172,7 @@
         @if($deletedJudges->hasPages())
         <div class="mt-4 flex justify-between items-center" style="flex-wrap: wrap; gap: 1rem;">
             <span style="font-size: 0.85rem; color: var(--color-muted);">Showing {{ $deletedJudges->firstItem() }} to {{ $deletedJudges->lastItem() }} of {{ $deletedJudges->total() }}</span>
-            {{ $deletedJudges->appends(request()->except('judges_page') + [])->links('pagination::custom') }}
+            {{ $deletedJudges->appends(['tab' => 'judges'] + request()->except('judges_page'))->links('pagination::custom') }}
         </div>
         @endif
     </div>
@@ -171,9 +180,11 @@
     <!-- Scores Tab -->
     <div id="scores" class="tab-content" style="display: none;">
         @if($deletedScores->count() > 0)
+            <x-bulk-delete resource="scores" permanent />
             <table>
                 <thead>
                     <tr>
+                        <x-bulk-column resource="scores" />
                         <th>Judge</th>
                         <th>Contestant</th>
                         <th>Criteria</th>
@@ -185,6 +196,7 @@
                 <tbody>
                     @foreach($deletedScores as $score)
                     <tr>
+                        <x-bulk-column resource="scores" :id="$score->id" :label="'score #'.$score->id" />
                         <td>{{ $score->judge ? $score->judge->name : 'N/A' }}</td>
                         <td>{{ $score->contestant ? $score->contestant->name : 'N/A' }}</td>
                         <td>{{ $score->criteria ? $score->criteria->name : 'N/A' }}</td>
@@ -217,7 +229,7 @@
         @if($deletedScores->hasPages())
         <div class="mt-4 flex justify-between items-center" style="flex-wrap: wrap; gap: 1rem;">
             <span style="font-size: 0.85rem; color: var(--color-muted);">Showing {{ $deletedScores->firstItem() }} to {{ $deletedScores->lastItem() }} of {{ $deletedScores->total() }}</span>
-            {{ $deletedScores->appends(request()->except('scores_page') + [])->links('pagination::custom') }}
+            {{ $deletedScores->appends(['tab' => 'scores'] + request()->except('scores_page'))->links('pagination::custom') }}
         </div>
         @endif
     </div>
@@ -237,5 +249,9 @@ function openTab(evt, tabName) {
     document.getElementById(tabName).style.display = "block";
     evt.currentTarget.className += " active";
 }
+const activeTab = new URLSearchParams(window.location.search).get('tab');
+document.querySelectorAll('.nav-tabs [data-tab]').forEach(button => {
+    if (button.dataset.tab === activeTab) button.click();
+});
 </script>
 @endsection

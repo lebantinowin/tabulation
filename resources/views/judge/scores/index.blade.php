@@ -39,7 +39,7 @@
                         $closed = $event?->results_locked || $event?->is_archived || $event?->status === 'completed';
                     @endphp
                     <div class="criterion-row">
-                        <form class="score-cell" data-contestant="{{ $contestant->id }}" data-criteria="{{ $criteria->id }}" data-saved="{{ $score?->score }}" data-original-saved="{{ $score?->score }}" data-locked="{{ $score?->is_locked ? '1' : '0' }}" data-closed="{{ $closed ? '1' : '0' }}">
+                        <form class="score-cell" data-score-id="{{ $score?->id }}" data-contestant="{{ $contestant->id }}" data-criteria="{{ $criteria->id }}" data-saved="{{ $score?->score }}" data-original-saved="{{ $score?->score }}" data-locked="{{ $score?->is_locked ? '1' : '0' }}" data-closed="{{ $closed ? '1' : '0' }}">
                             <label for="score-{{ $contestant->id }}-{{ $criteria->id }}"><strong>{{ $criteria->name }}</strong><small>Maximum {{ $criteria->max_points }} · Weight {{ $criteria->weight }}%</small></label>
                             <div class="score-entry">
                                 <input id="score-{{ $contestant->id }}-{{ $criteria->id }}" name="score" type="number" inputmode="decimal" min="0" max="{{ $criteria->max_points }}" step="0.01" value="{{ $score?->score }}" required aria-describedby="status-{{ $contestant->id }}-{{ $criteria->id }}" @disabled($closed || $score?->is_locked)>
@@ -57,6 +57,22 @@
         @endforeach
         </div>
         @if(!$event?->results_locked && !$event?->is_archived && $event?->status !== 'completed')
+            <details id="manage-scores" class="card" hidden>
+                <summary>Manage saved scores</summary>
+                <p class="text-muted">Only saved, unlocked scores can be deleted. Wait for pending edits to sync first.</p>
+                <x-bulk-delete resource="scores" />
+                <div class="score-selection">
+                    @foreach($contestants as $contestant)
+                        @foreach($criterias as $criteria)
+                            <label hidden>
+                                <input class="bulk-check" type="checkbox" form="bulk-scores" name="ids[]" disabled>
+                                <span>{{ $contestant->number }}. {{ $contestant->name }} · {{ $criteria->name }}</span>
+                                <strong></strong>
+                            </label>
+                        @endforeach
+                    @endforeach
+                </div>
+            </details>
             <form method="POST" action="{{ route('scores.finalize') }}" id="finalize-scores-form" class="finalize-scores">
                 @csrf
                 <div><strong>Finalize your score sheet</strong><p class="text-muted">Save every score first. Finalized scores are protected from further edits.</p></div>

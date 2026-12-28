@@ -14,9 +14,13 @@
     <div class="alert alert-success">{{ session('success') }}</div>
 @endif
 
+@if($criterias->isNotEmpty())
+    <x-bulk-delete resource="criteria" />
+@endif
 <table>
     <thead>
         <tr>
+            <x-bulk-column resource="criteria" />
             <th>Name</th>
             <th>Weight</th>
             <th>Event</th>
@@ -26,6 +30,7 @@
     <tbody>
         @forelse($criterias as $criteria)
         <tr>
+            <x-bulk-column resource="criteria" :id="$criteria->id" :label="$criteria->name" :disabled="(bool) $criteria->event?->results_locked" />
             <td>{{ $criteria->name }}</td>
             <td>{{ $criteria->weight }}%</td>
             <td>{{ $criteria->event->name ?? 'N/A' }}</td>
@@ -49,7 +54,7 @@
         </tr>
         @empty
         <tr>
-            <td colspan="4" class="text-center">No criteria found.</td>
+            <td colspan="{{ auth()->user()->isSuperAdmin() ? 5 : 4 }}" class="text-center">No criteria found.</td>
         </tr>
         @endforelse
     </tbody>

@@ -28,5 +28,12 @@ class BrowserTestSeeder extends Seeder
         $admin = User::create(['name' => 'Test Admin', 'email' => 'admin@example.test', 'password' => 'browser-test-only',
             'role' => 'admin', 'is_active' => true, 'agreement_accepted' => true]);
         $admin->forceFill(['password_changed' => true])->save();
+
+        User::create(['name' => 'Test Superadmin', 'email' => 'superadmin@example.test',
+            'password' => 'browser-test-only', 'role' => 'superadmin', 'is_active' => true]);
+        foreach ([1, 2] as $number) {
+            User::create(['name' => 'Unassigned Judge '.$number, 'email' => 'unassigned'.$number.'@example.test',
+                'password' => 'browser-test-only', 'role' => 'judge']);
+        }
     }
 }

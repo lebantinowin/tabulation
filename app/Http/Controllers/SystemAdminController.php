@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\AuditLog;
 use App\Models\AdminReport;
+use App\Services\RecordDeletion;
 use Illuminate\Http\Request;
 
 class SystemAdminController extends Controller
@@ -59,13 +60,10 @@ class SystemAdminController extends Controller
         return view('admin.system-admins.show', compact('admin', 'reports'));
     }
 
-    public function destroy(string $id)
+    public function destroy(string $id, RecordDeletion $deletion)
     {
         $admin = User::where('role', 'admin')->findOrFail($id);
-        $name  = $admin->name;
-        $admin->delete();
-
-        AuditLog::log('admin_account_deleted', 'Deleted admin account: ' . $name);
+        $deletion->delete($admin);
 
         return redirect()->route('system-admins.index')->with('success', 'Admin account deleted.');
     }
