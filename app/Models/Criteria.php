@@ -19,12 +19,20 @@ class Criteria extends Model
         'description',
     ];
 
+    public function scaleLabel(Event $event): string
+    {
+        return $event->usesPoints() ? $this->max_points.' points' : $this->weight.'%';
+    }
+
+    public function contribution(float $score, Event $event): float
+    {
+        return $event->usesPoints() ? $score : ($score / max(1, $this->max_points)) * $this->weight;
+    }
+
     public function event()
     {
         return $this->belongsTo(Event::class);
     }
-
-
 
     public function scores()
     {

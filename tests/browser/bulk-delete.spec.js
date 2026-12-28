@@ -126,33 +126,3 @@ test('select all follows event filters, exclusions and pagination for deletion a
     await page.goto('/contestants');
     await expect(page.locator('tbody tr')).toHaveCount(2);
 });
-
-test('score selection tracks saved scores and stays disabled while an edit is pending', async ({ page, context }) => {
-    await page.goto('/');
-    for (const [i, char] of [...'E2E001'].entries()) await page.locator('#otp_' + i).fill(char);
-    await page.locator('#btnLogin').click();
-    await page.waitForURL('**/judge/dashboard');
-    await page.goto('/scores');
-    const cells = page.locator('.score-cell');
-    for (let i = 0; i < 2; i++) {
-        await cells.nth(i).locator('input').fill('35');
-        await expect(cells.nth(i)).toHaveAttribute('data-saved', '35.00');
-    }
-    await page.locator('#manage-scores summary').click();
-    const master = page.locator('#bulk-scores [data-select-all]');
-    await master.check();
-    await expect(page.locator('#bulk-scores [data-selected-count]')).toHaveText('2 selected');
-    await page.screenshot({ path: 'test-results/bulk-scores.png', fullPage: true });
-    await context.setOffline(true);
-    await cells.first().locator('input').fill('42');
-    await expect(master).toBeDisabled();
-    await expect(page.locator('#bulk-scores button')).toBeDisabled();
-    await context.setOffline(false);
-    await expect(cells.first()).toHaveAttribute('data-saved', '42.00');
-    await master.check();
-    await page.locator('#bulk-scores button').click();
-    await page.locator('#confirmOkBtn').click();
-    await expect(page.locator('.alert-success')).toContainText('2 scores deleted successfully.');
-    await expect(cells.first().locator('input')).toHaveValue('');
-    await expect(page.locator('#manage-scores')).toBeHidden();
-});

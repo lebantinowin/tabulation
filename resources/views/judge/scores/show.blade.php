@@ -6,7 +6,7 @@
 <div class="page-header">
     <h1>Score Details</h1>
     <a href="{{ route('scores.index') }}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> Back to List
+        <lucide-icon name="arrow-left"></lucide-icon> Back to List
     </a>
 </div>
 
@@ -43,11 +43,13 @@
             </div>
         </div>
         
+        @if(!$score->finalized_at && !auth()->user()->event?->results_locked)
         <div class="text-center">
             <a href="{{ route('scores.edit', $score->id) }}" class="btn btn-primary w-full">
-                <i class="fas fa-edit"></i> Edit Score
+                <lucide-icon name="square-pen"></lucide-icon> Edit Score
             </a>
         </div>
+        @endif
     </div>
 </div>
 @endsection

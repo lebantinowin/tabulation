@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\AuditLog;
 use App\Services\BulkSelection;
+use App\Services\RecordDeletion;
+use App\Services\ResultsCalculator;
+use App\Services\SantiagoRounds;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
@@ -132,19 +136,9 @@ class EventController extends Controller
             ->with('success', 'Event updated successfully.');
     }
 
-    // Remove the specified resource from storage.
-    public function destroy(Event $event)
+    public function destroy(Event $event, RecordDeletion $deletion)
     {
-        // Delete banner if exists
-        if ($event->banner) {
-            Storage::disk('public')->delete($event->banner);
-        }
-
-        $eventName = $event->name;
-        $event->delete();
-
-        // Log the event deletion
-        AuditLog::log('event_deleted', 'Deleted event: ' . $eventName);
+        $deletion->deleteMany('events', [$event->id], false, null);
 
         return redirect()->route('events.index')
             ->with('success', 'Event deleted successfully.');
@@ -242,11 +236,20 @@ class EventController extends Controller
         }
         return redirect()->back()->with('success', 'Performing contestant updated.');
     }
-    public function createPart2Form(Event $event)
+    public function createPart2Form(Event $event, ResultsCalculator $calculator)
     {
         $contestants = $event->contestants;
         $judges = \App\Models\User::where('event_id', $event->id)->where('role', 'judge')->get();
-        return view('admin.events.part2', compact('event', 'contestants', 'judges'));
+        $selection = null;
+        $ranked = collect();
+
+        if ($event->results_locked) {
+            [$results] = $calculator->calculate($event);
+            $selection = SantiagoRounds::topFive($results);
+            $ranked = collect($results)->keyBy(fn ($row) => $row['contestant']->id);
+        }
+
+        return view('admin.events.part2', compact('event', 'contestants', 'judges', 'selection', 'ranked'));
     }
 
     public function storePart2(Request $request, Event $event)
@@ -259,24 +262,32 @@ class EventController extends Controller
             'judges.*' => 'exists:users,id',
         ]);
 
-        $newEvent = $event->replicate(['is_archived', 'current_contestant_id']);
-        $newEvent->name = $request->name;
-        $newEvent->status = 'upcoming';
-        $newEvent->parent_id = $event->id;
-        $newEvent->save();
+        $newEvent = DB::transaction(function () use ($request, $event) {
+            $newEvent = $event->replicate(['is_archived', 'current_contestant_id']);
+            $newEvent->name = $request->name;
+            $newEvent->status = 'upcoming';
+            $newEvent->parent_id = $event->id;
+            // A follow-up round starts fresh even when its source results are locked.
+            $newEvent->results_locked = false;
+            $newEvent->score_revision = 0;
+            $newEvent->save();
 
-        $selectedContestants = \App\Models\Contestant::whereIn('id', $request->contestants)->get();
-        foreach ($selectedContestants as $contestant) {
-            $newContestant = $contestant->replicate();
-            $newContestant->event_id = $newEvent->id;
-            $newContestant->save();
-        }
+            $selectedContestants = \App\Models\Contestant::where('event_id', $event->id)
+                ->whereIn('id', $request->contestants)->get();
+            foreach ($selectedContestants as $contestant) {
+                $newContestant = $contestant->replicate();
+                $newContestant->event_id = $newEvent->id;
+                $newContestant->save();
+            }
 
-        if ($request->has('judges')) {
-            \App\Models\User::whereIn('id', $request->judges)->update(['event_id' => $newEvent->id]);
-        }
+            if ($request->has('judges')) {
+                \App\Models\User::whereIn('id', $request->judges)->update(['event_id' => $newEvent->id]);
+            }
 
-        AuditLog::log('event_part2_created', 'Created ' . $newEvent->name . ' from ' . $event->name);
+            AuditLog::log('event_part2_created', 'Created ' . $newEvent->name . ' from ' . $event->name);
+
+            return $newEvent;
+        }, 3);
 
         return redirect()->route('events.show', $newEvent->id)->with('success', 'Part 2 created successfully. You can now add criteria for the new round.');
     }

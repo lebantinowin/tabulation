@@ -22,6 +22,12 @@ class BulkSelection
             default => abort(404),
         };
 
+        // A finalized event still protects its records while in the Recycle Bin.
+        if (in_array($resource, ['judges', 'contestants', 'scores'], true)) {
+            $relation = $resource === 'scores' ? 'criteria.event' : 'event';
+            $query->with([$relation => fn ($event) => $event->withTrashed()]);
+        }
+
         if ($trash) {
             return $query->onlyTrashed();
         }
@@ -45,9 +51,8 @@ class BulkSelection
     public static function eligibleIds(string $resource, bool $trash, ?int $filterEventId): array
     {
         $query = self::listing($resource, $trash, $filterEventId);
-        $locked = fn ($event) => $event->where('results_locked', true);
+        $locked = fn ($event) => $event->withTrashed()->where('results_locked', true);
         match ($resource) {
-            'events' => $query->where('results_locked', false),
             'judges', 'contestants' => $query->whereDoesntHave('event', $locked),
             'scores' => $query->whereDoesntHave('criteria.event', $locked),
             default => null,

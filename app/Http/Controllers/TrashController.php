@@ -22,11 +22,10 @@ class TrashController extends Controller
     public function index(Request $request)
     {
         $deletedEvents      = BulkSelection::listing('events', true)->orderBy('id')->paginate(7, ['*'], 'events_page');
-        $deletedContestants = BulkSelection::listing('contestants', true)->with('event')->orderBy('id')->paginate(7, ['*'], 'contestants_page');
-        $deletedJudges      = BulkSelection::listing('judges', true)->with('event')->orderBy('id')->paginate(7, ['*'], 'judges_page');
+        $deletedContestants = BulkSelection::listing('contestants', true)->orderBy('id')->paginate(7, ['*'], 'contestants_page');
+        $deletedJudges      = BulkSelection::listing('judges', true)->orderBy('id')->paginate(7, ['*'], 'judges_page');
         $deletedScores      = BulkSelection::listing('scores', true)->orderBy('id')->with([
             'contestant' => function($q) { $q->withTrashed(); },
-            'criteria.event',
             'judge'      => function($q) { $q->withTrashed(); }
         ])->paginate(7, ['*'], 'scores_page');
 
@@ -57,16 +56,17 @@ class TrashController extends Controller
                 ])->errorBag('bulk');
             }
 
-            $eventIds = match ($resource) {
-                'events' => $records->modelKeys(),
-                'scores' => Criteria::whereKey($records->pluck('criteria_id'))->pluck('event_id')->all(),
-                default => $records->pluck('event_id')->filter()->all(),
-            };
-            $events = Event::withTrashed()->whereKey($eventIds)->orderBy('id')->lockForUpdate()->get();
-            if ($events->contains('results_locked', true)) {
-                throw ValidationException::withMessages([
-                    'ids' => 'Reopen finalized results before restoring these items. Nothing was restored.',
-                ])->errorBag('bulk');
+            // Restoring a whole event keeps its finalized results intact.
+            if ($resource !== 'events') {
+                $eventIds = $resource === 'scores'
+                    ? Criteria::whereKey($records->pluck('criteria_id'))->pluck('event_id')->all()
+                    : $records->pluck('event_id')->filter()->all();
+                $events = Event::withTrashed()->whereKey($eventIds)->orderBy('id')->lockForUpdate()->get();
+                if ($events->contains('results_locked', true)) {
+                    throw ValidationException::withMessages([
+                        'ids' => 'Reopen finalized results before restoring these items. Nothing was restored.',
+                    ])->errorBag('bulk');
+                }
             }
 
             foreach ($records as $record) {

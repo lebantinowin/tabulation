@@ -32,13 +32,18 @@ class ResultsCalculator
             foreach ($criteria as $criterion) {
                 $cellScores = $ownScores->where('criteria_id', $criterion->id);
                 $average = $cellScores->avg('score') ?? 0;
-                $weighted = ($average / max(1, $criterion->max_points)) * $criterion->weight;
+                // Keep unrounded contributions until the full panel total is calculated.
+                $weighted = $criterion->contribution($average, $event);
                 $total += $criterionId ? $average : $weighted;
                 $breakdown[$criterion->id] = ['criteria' => $criterion, 'average' => $average, 'weighted' => $weighted, 'total' => $cellScores->sum('score'), 'scores' => $cellScores];
             }
             $override = $overrides->get($contestant->id);
             $overridden = ! $criterionId && ! $judgeId && $override?->total_score !== null;
-            $complete = $criteria->isEmpty() ? 0 : $judges->filter(fn ($judge) => $ownScores->where('judge_id', $judge->id)->count() === $criteria->count())->count();
+            $complete = $criteria->isEmpty() ? 0 : $judges->filter(function ($judge) use ($ownScores, $criteria) {
+                $sheet = $ownScores->where('judge_id', $judge->id);
+
+                return $sheet->count() === $criteria->count() && $sheet->pluck('criteria_id')->unique()->count() === $criteria->count();
+            })->count();
             $results[] = [
                 'contestant' => $contestant, 'total_score' => round($overridden ? $override->total_score : $total, 2),
                 'average_score' => $ownScores->avg('score') ?? 0, 'criteria_scores' => $breakdown,
@@ -48,7 +53,17 @@ class ResultsCalculator
             ];
         }
 
-        return [$this->rank($results, 'total_score'), $criteria, $judges];
+        $results = $this->rank($results, 'total_score');
+        if (! $criterionId && ! $judgeId && $event->results_locked && $event->scoring_preset === SantiagoRounds::FINAL) {
+            foreach ($results as &$row) {
+                $row['rank'] = $overrides->get($row['contestant']->id)?->rank ?? $row['rank'];
+                $row['placement'] = SantiagoRounds::PLACEMENTS[$row['rank']] ?? null;
+            }
+            unset($row);
+            usort($results, fn ($a, $b) => $a['rank'] <=> $b['rank']);
+        }
+
+        return [$results, $criteria, $judges];
     }
 
     public function categoryResults(array $results, Criteria $criterion): array
@@ -86,22 +101,37 @@ class ResultsCalculator
     {
         [$results, $criteria, $judges] = $this->calculate($event);
         $expected = count($results) * $criteria->count();
-        $scoresValid = collect($results)->every(fn ($result) => collect($result['criteria_scores'])->every(
-            fn ($cell) => $cell['scores']->every(fn ($score) => $score->score >= 0 && $score->score <= $cell['criteria']->max_points)
-        ));
+        $maximum = $criteria->sum('max_points');
+        $scoresValid = collect($results)->every(fn ($result) =>
+            (! $event->usesPoints() || ($result['total_score'] >= 0 && $result['total_score'] <= $maximum))
+            && collect($result['criteria_scores'])->every(fn ($cell) =>
+                $cell['scores']->pluck('judge_id')->duplicates()->isEmpty()
+                && $cell['scores']->every(fn ($score) => $score->score >= 0 && $score->score <= $cell['criteria']->max_points)
+            )
+        );
         $rows = $judges->map(function ($judge) use ($results, $expected) {
-            $scores = collect($results)->flatMap(fn ($row) => $row['scores']->where('judge_id', $judge->id)->values());
+            $scores = collect($results)->flatMap(fn ($row) => $row['scores']->where('judge_id', $judge->id)->values())
+                ->unique(fn ($score) => $score->contestant_id.':'.$score->criteria_id);
 
-            return ['judge' => $judge, 'submitted' => $scores->count(), 'locked' => $scores->where('is_locked', true)->count(),
+            return ['judge' => $judge, 'submitted' => $scores->count(), 'finalized' => $scores->whereNotNull('finalized_at')->count(),
                 'expected' => $expected, 'missing' => max(0, $expected - $scores->count()),
                 'percent' => $expected ? (int) round($scores->count() / $expected * 100) : 0,
                 'last_saved_at' => $scores->max('updated_at')];
         });
 
         return ['judges' => $rows, 'expected' => $expected * $judges->count(),
-            'submitted' => $rows->sum('submitted'), 'locked' => $rows->sum('locked'),
-            'ready' => $scoresValid && $expected > 0 && $judges->isNotEmpty() && $rows->every(fn ($row) => $row['submitted'] === $expected && $row['locked'] === $expected),
+            'submitted' => $rows->sum('submitted'), 'finalized' => $rows->sum('finalized'),
+            'ready' => $scoresValid && $expected > 0 && $judges->isNotEmpty() && $rows->every(fn ($row) => $row['submitted'] === $expected && $row['finalized'] === $expected),
             'scores_valid' => $scoresValid,
-            'weights_valid' => abs($criteria->sum('weight') - 100) < 0.001 && $criteria->every(fn ($criterion) => $criterion->weight >= 0 && $criterion->max_points > 0)];
+            'setup_valid' => SantiagoRounds::validSetup($event, $criteria, count($results)),
+            'maximum' => $event->usesPoints() ? $maximum : 100,
+            'weights_valid' => $criteria->isNotEmpty()
+                && $criteria->every(fn ($criterion) => $criterion->max_points > 0)
+                && ($event->usesPoints() || (abs($criteria->sum('weight') - 100) < 0.001
+                    && $criteria->every(fn ($criterion) => $criterion->weight >= 0))),
+            'ties' => $event->scoring_preset === SantiagoRounds::FINAL && ! $event->results_locked
+                ? collect($results)->whereNotNull('rank')->groupBy('rank')->filter(fn ($group) => $group->count() > 1)
+                : collect(),
+        ];
     }
 }

@@ -8,7 +8,6 @@
         : match ($resource) {
             'criteria' => 'The selected criteria and their scores will be permanently deleted. This cannot be undone.',
             'system-admins' => 'These accounts will lose access. They cannot be restored from the Recycle Bin.',
-            'events' => 'These events will move to the Recycle Bin. Their banner files will be removed.',
             'judges' => 'These judge accounts will move to the Recycle Bin. Their photo files will be removed.',
             default => 'The selected records will move to the Recycle Bin.',
         };
@@ -36,11 +35,11 @@
         @if($permanent)
             <button type="submit" class="btn btn-sm" data-restore
                     formaction="{{ route('trash.bulk-restore', $resource) }}" disabled>
-                <i class="fas fa-undo" aria-hidden="true"></i> Restore selected
+                <lucide-icon name="undo-2" aria-hidden="true"></lucide-icon> Restore selected
             </button>
         @endif
         <button type="submit" class="btn btn-sm" name="_method" value="DELETE" disabled>
-            <i class="fas fa-trash" aria-hidden="true"></i>
+            <lucide-icon name="trash-2" aria-hidden="true"></lucide-icon>
             {{ $permanent ? 'Permanently delete selected' : 'Delete selected' }}
         </button>
     </form>

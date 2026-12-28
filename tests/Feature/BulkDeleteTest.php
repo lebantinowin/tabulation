@@ -7,6 +7,7 @@ use App\Models\Criteria;
 use App\Models\Event;
 use App\Models\Score;
 use App\Models\User;
+use App\Services\BulkSelection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -73,7 +74,7 @@ class BulkDeleteTest extends TestCase
         $this->assertDatabaseCount('audit_logs', 0);
     }
 
-    public function test_finalized_event_rolls_back_the_entire_selection_including_audit_and_files(): void
+    public function test_events_can_be_bulk_deleted_and_restored_without_changing_their_results_locks(): void
     {
         Storage::fake('public');
         Storage::disk('public')->put('banners/show.png', 'banner');
@@ -81,13 +82,45 @@ class BulkDeleteTest extends TestCase
         $locked = Event::create(['name' => 'Final', 'date' => '2026-10-12']);
         $locked->forceFill(['results_locked' => true])->save();
 
-        $this->deleteJson(route('bulk.destroy', 'events'), [
-            'ids' => [$this->event->id, $locked->id],
-        ])->assertStatus(423);
+        $selection = ['ids' => [$this->event->id, $locked->id]];
+        $this->delete(route('bulk.destroy', 'events'), $selection)
+            ->assertSessionHas('success', '2 events deleted successfully.');
+        $this->assertSoftDeleted($this->event);
+        $this->assertSoftDeleted($locked);
+        $this->assertTrue($locked->fresh()->results_locked);
+        $this->assertDatabaseCount('audit_logs', 2);
+        Storage::disk('public')->assertExists('banners/show.png');
+
+        $this->post(route('trash.bulk-restore', 'events'), $selection)
+            ->assertSessionHas('success', '2 events restored successfully.');
         $this->assertNotSoftDeleted($this->event);
         $this->assertNotSoftDeleted($locked);
-        $this->assertDatabaseCount('audit_logs', 0);
+        $this->assertFalse($this->event->fresh()->results_locked);
+        $this->assertTrue($locked->fresh()->results_locked);
+        $this->assertDatabaseCount('audit_logs', 4);
         Storage::disk('public')->assertExists('banners/show.png');
+    }
+
+    public function test_a_trashed_finalized_event_still_protects_its_participants_and_criteria(): void
+    {
+        $other = Event::create(['name' => 'Other', 'date' => '2026-10-12']);
+        $open = Contestant::create(['name' => 'Alex', 'event_id' => $other->id, 'number' => 1]);
+        $locked = Contestant::create(['name' => 'Ben', 'event_id' => $this->event->id, 'number' => 1]);
+        $judge = User::factory()->create(['role' => 'judge', 'event_id' => $this->event->id]);
+        $criteria = Criteria::create(['name' => 'Performance', 'event_id' => $this->event->id, 'weight' => 100]);
+        $this->event->forceFill(['results_locked' => true])->save();
+        $this->delete(route('events.destroy', $this->event))->assertSessionHas('success');
+
+        $this->assertSame([$open->id], BulkSelection::eligibleIds('contestants', false, null));
+        $this->assertSame([], BulkSelection::eligibleIds('judges', false, null));
+        $this->deleteJson(route('bulk.destroy', 'contestants'), ['ids' => [$open->id, $locked->id]])->assertStatus(423);
+        $this->deleteJson(route('bulk.destroy', 'judges'), ['ids' => [$judge->id]])->assertStatus(423);
+        $this->deleteJson(route('bulk.destroy', 'criteria'), ['ids' => [$criteria->id]])->assertStatus(423);
+        $this->assertNotSoftDeleted($open);
+        $this->assertNotSoftDeleted($locked);
+        $this->assertNotSoftDeleted($judge);
+        $this->assertModelExists($criteria);
+        $this->assertDatabaseCount('audit_logs', 1);
     }
 
     public function test_event_tabs_restrict_selection_to_the_current_event_and_protect_finalized_results(): void
@@ -157,7 +190,7 @@ class BulkDeleteTest extends TestCase
         }
     }
 
-    public function test_judge_can_only_bulk_delete_own_unlocked_scores(): void
+    public function test_judge_can_only_bulk_delete_own_unfinalized_scores(): void
     {
         $judges = User::factory(2)->create(['role' => 'judge', 'event_id' => $this->event->id, 'is_active' => true]);
         $contestant = Contestant::create(['name' => 'Alex', 'number' => 1, 'event_id' => $this->event->id]);
@@ -169,11 +202,11 @@ class BulkDeleteTest extends TestCase
         });
         $url = route('scores.bulk-destroy');
         $this->actingAs($judges[0])->deleteJson($url, ['ids' => [$scores[0]->id, $scores[2]->id]])->assertForbidden();
-        $scores[1]->update(['is_locked' => true]);
+        $scores[1]->update(['finalized_at' => now()]);
         $selection = ['ids' => [$scores[0]->id, $scores[1]->id]];
         $this->deleteJson($url, $selection)->assertStatus(423);
         $this->assertNotSoftDeleted($scores[0]);
-        $scores[1]->update(['is_locked' => false]);
+        $scores[1]->update(['finalized_at' => null]);
         $this->delete($url, $selection)->assertRedirectToRoute('scores.index');
         $this->assertSoftDeleted($scores[0]);
         $this->assertSoftDeleted($scores[1]);

@@ -91,7 +91,7 @@
 .wp-label { color: #aaa; }
 .wp-value { font-weight: 600; color: #1a1a1a; text-align: right; }
 .wp-code {
-    font-family: 'Courier New', monospace;
+    font-variant-numeric: tabular-nums;
     letter-spacing: 3px;
     background: #f5f5f0;
     padding: 0.2rem 0.6rem;
@@ -164,7 +164,7 @@
         {{-- Button --}}
         <div class="wp-footer">
             <button class="wp-btn" onclick="dismissWelcome()">
-                Let's Go! &nbsp;<i class="fas fa-arrow-right"></i>
+                Let's Go! &nbsp;<lucide-icon name="arrow-right"></lucide-icon>
             </button>
         </div>
     </div>
@@ -190,28 +190,18 @@
 @endphp
 
 <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 1.5rem;">
-    @if($bannerFound)
-        <div style="position: relative;">
-            <img id="judge-event-banner-image" src="{{ $bannerSrc }}" alt="{{ $event->name }}"
-                 style="width: 100%; max-height: 240px; object-fit: cover; display: block;">
-            <div id="judge-event-banner-overlay" style="position: absolute; bottom: 0; left: 0; right: 0;
-                        background: linear-gradient(transparent, rgba(0,0,0,0.72));
-                        padding: 1.5rem 1.5rem 1rem; color: #fff;">
-                <h2 id="judge-event-banner-title" style="margin: 0 0 0.25rem; font-size: 1.5rem;">{{ $event->name }}</h2>
-                <p style="margin: 0; opacity: 0.8; font-size: 0.9rem;">
-                    <i class="fas fa-calendar-alt"></i> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}
-                </p>
+    <div class="judge-event-banner">
+        @if($bannerFound)
+            <img id="judge-event-banner-image" src="{{ $bannerSrc }}" alt="">
+        @endif
+        <div id="judge-event-banner-overlay" class="judge-event-heading">
+            <div>
+                <h2 id="judge-event-banner-title">{{ $event->name }}</h2>
+                <p><lucide-icon name="calendar-days" aria-hidden="true"></lucide-icon> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}</p>
             </div>
+            <x-scoring-summary :event="$event" />
         </div>
-    @else
-        <div style="background: linear-gradient(135deg, var(--color-btn) 0%, #1a2634 100%);
-                    padding: 2rem 1.5rem; color: #fff;">
-            <h2 style="margin: 0 0 0.25rem;">{{ $event->name }}</h2>
-            <p style="margin: 0; opacity: 0.7; font-size: 0.9rem;">
-                <i class="fas fa-calendar-alt"></i> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}
-            </p>
-        </div>
-    @endif
+    </div>
     @if($event->description)
         <div style="padding: 0.75rem 1.25rem; font-size: 0.9rem; color: var(--color-muted);">
             {{ $event->description }}
@@ -222,7 +212,7 @@
 {{-- ─── Contestants Grid ─── --}}
 <div class="card">
     <div class="flex justify-between items-center mb-3">
-        <h2 class="mb-0"><i class="fas fa-users"></i> Contestants</h2>
+        <h2 class="mb-0"><lucide-icon name="users"></lucide-icon> Contestants</h2>
         <span class="badge badge-secondary">{{ $contestants->count() }}</span>
     </div>
 
@@ -290,7 +280,7 @@
             {{-- Close button --}}
             <button type="button" class="modal-close" onclick="closeContestantModal({{ $contestant->id }})"
                     style="top: 0.75rem; right: 0.75rem; position: absolute;">
-                <i class="fas fa-times"></i>
+                <lucide-icon name="x"></lucide-icon>
             </button>
         </div>
 
@@ -369,7 +359,7 @@
             </div>
             
             <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; border-radius: 12px;">
-                <i class="fas fa-check-circle" style="margin-right: 0.5rem;"></i> Accept Agreement
+                <lucide-icon name="circle-check" style="margin-right: 0.5rem;"></lucide-icon> Accept Agreement
             </button>
         </form>
     </div>

@@ -6,14 +6,14 @@
 <div class="page-header">
     <h1>Assign Judges to Event</h1>
     <a href="{{ route('events.show', $event->id) }}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> Back to Event
+        <lucide-icon name="arrow-left"></lucide-icon> Back to Event
     </a>
 </div>
 
 <div class="card">
     <h2>{{ $event->name }}</h2>
     <p style="color: #666;">
-        <i class="fas fa-calendar"></i> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}
+        <lucide-icon name="calendar"></lucide-icon> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}
     </p>
     
     <p style="margin-top: 1rem;">Select the judges that will be assigned to this event. Assigned judges will only be able to see and score this event in their dashboard.</p>
@@ -50,10 +50,10 @@
         
         <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
             <button type="submit" class="btn-icon" style="background: #D4A574;" title="Save">
-                <i class="fas fa-save"></i>
+                <lucide-icon name="save"></lucide-icon>
             </button>
             <a href="{{ route('events.show', $event->id) }}" class="btn-icon" style="background: #6c757d;" title="Cancel">
-                <i class="fas fa-times"></i>
+                <lucide-icon name="x"></lucide-icon>
             </a>
         </div>
     </form>

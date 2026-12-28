@@ -38,7 +38,7 @@ class JudgeController extends Controller
     {
         $events = Event::whereNull('parent_id')->orderBy('date', 'desc')->get();
         $selectedEventId = $request->integer('event_id') ?: null;
-        $judgesQuery = BulkSelection::listing('judges', filterEventId: $selectedEventId)->with('event');
+        $judgesQuery = BulkSelection::listing('judges', filterEventId: $selectedEventId);
         $judges = $judgesQuery->orderByDesc('created_at')->orderByDesc('id')->paginate(7);
 
         // Keep the event_id in pagination links

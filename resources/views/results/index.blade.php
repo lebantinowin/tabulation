@@ -144,7 +144,7 @@
                     @else
                         <div class="event-banner-container">
                             <div class="fallback-banner">
-                                <i class="fas fa-trophy" style="font-size: 3.5rem; color: rgba(255,255,255,0.2);"></i>
+                                <lucide-icon name="trophy" style="font-size: 3.5rem; color: rgba(255,255,255,0.2);"></lucide-icon>
                             </div>
                         </div>
                     @endif
@@ -153,7 +153,7 @@
                         <h3>{{ $event->name }}</h3>
                         
                         <p class="event-date">
-                            <i class="fas fa-calendar-day"></i> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}
+                            <lucide-icon name="calendar-1"></lucide-icon> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}
                         </p>
                         
                         @php
@@ -178,7 +178,7 @@
                         <div class="event-footer">
                             <span class="badge {{ $eventStatusClass }}">{{ $eventStatusText }}</span>
                             <div class="view-btn">
-                                View Results <i class="fas fa-arrow-right"></i>
+                                View Results <lucide-icon name="arrow-right"></lucide-icon>
                             </div>
                         </div>
                     </div>

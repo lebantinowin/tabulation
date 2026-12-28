@@ -7,6 +7,8 @@ use App\Models\Event;
 use App\Models\AuditLog;
 use App\Services\RecordDeletion;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CriteriaController extends Controller
 {
@@ -28,27 +30,40 @@ class CriteriaController extends Controller
             if ($specificEvent) $events->push($specificEvent);
         }
         
-        $eventWeights = [];
-        foreach ($events as $event) {
-            $currentWeight = Criteria::where('event_id', $event->id)->sum('weight');
-            $eventWeights[$event->id] = max(0, 100 - $currentWeight);
-        }
+        $events->loadSum('criteria', 'weight')->loadSum('criteria', 'max_points');
 
-        return view('admin.criteria.create', compact('events', 'selectedEventId', 'eventWeights'));
+        return view('admin.criteria.create', compact('events', 'selectedEventId'));
+    }
+
+    private function saveCriteria(Request $request, Criteria $criteria): Criteria
+    {
+        $data = $request->validate([
+            'event_id' => 'required|integer|exists:events,id',
+            'name' => 'required|string|max:255',
+            'max_points' => 'required|integer|min:1|max:99999999',
+            'description' => 'nullable|string',
+        ]);
+
+        return DB::transaction(function () use ($data, $criteria, $request) {
+            $event = Event::whereKey($data['event_id'])->lockForUpdate()->firstOrFail();
+            if ($criteria->exists && $criteria->event_id != $event->id && $criteria->scores()->withTrashed()->exists()) {
+                throw ValidationException::withMessages(['event_id' => 'A scored criterion must stay in its original event.']);
+            }
+            if ($event->usesPoints()) {
+                $data['weight'] = 0;
+            } else {
+                $data += $request->validate(['weight' => 'required|numeric|min:0|max:100']);
+            }
+            $criteria->fill($data)->save();
+
+            return $criteria;
+        }, 3);
     }
 
     // Store a newly created resource in storage.
     public function store(Request $request)
     {
-        $request->validate([
-            'event_id' => 'required|exists:events,id',
-            'name' => 'required|string|max:255',
-            'weight' => 'required|numeric|min:0|max:100',
-            'max_points' => 'required|integer|min:1',
-            'description' => 'nullable|string',
-        ]);
-
-        $criteria = Criteria::create($request->all());
+        $criteria = $this->saveCriteria($request, new Criteria());
 
         AuditLog::log('criteria_created', "Created criteria: {$criteria->name}");
 
@@ -78,21 +93,15 @@ class CriteriaController extends Controller
             if ($specificEvent) $events->push($specificEvent);
         }
         
+        $events->loadSum('criteria', 'weight')->loadSum('criteria', 'max_points');
+
         return view('admin.criteria.edit', compact('criteria', 'events'));
     }
 
     // Update the specified resource in storage.
     public function update(Request $request, Criteria $criteria)
     {
-        $request->validate([
-            'event_id' => 'required|exists:events,id',
-            'name' => 'required|string|max:255',
-            'weight' => 'required|numeric|min:0|max:100',
-            'max_points' => 'required|integer|min:1',
-            'description' => 'nullable|string',
-        ]);
-
-        $criteria->update($request->all());
+        $this->saveCriteria($request, $criteria);
 
         AuditLog::log('criteria_updated', "Updated criteria: {$criteria->name}");
 

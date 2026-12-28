@@ -1,4 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import '@fontsource/poppins/300.css';
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -11,31 +15,165 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
-body, input, button, select, textarea {
-    font-family: 'Poppins', sans-serif;
+body, input, button, select, textarea, option, code, kbd, pre, samp {
+    font-family: var(--font-sans);
+}
+
+lucide-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -.2em;
+    line-height: 1;
+}
+lucide-icon svg { pointer-events: none; }
+.btn-icon lucide-icon { width: 17px; height: 17px; }
+@media (prefers-reduced-motion: no-preference) {
+    .icon-spin svg { animation: icon-spin 1.25s linear infinite; }
+}
+@keyframes icon-spin { to { transform: rotate(360deg); } }
+
+/* Scoring method and maximum, shared by event, score sheet and results headers. */
+.scoring-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    max-width: 100%;
+    padding: .55rem .9rem;
+    border: 1px solid #e8d7b3;
+    border-radius: 10px;
+    background: #fff9ed;
+    color: #17232b;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.scoring-summary lucide-icon { width: 26px; height: 26px; color: #986719; }
+.scoring-summary span {
+    display: block;
+    color: #79541d;
+    font-size: max(.68rem, 10px);
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+.scoring-summary strong { display: block; margin-top: .12rem; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.scoring-heading, .score-sheet-header, .judge-event-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem .9rem;
+    overflow-wrap: anywhere;
+}
+.scoring-heading h2, .judge-event-heading h2 { margin: 0; }
+.criteria-total { font-size: .9rem; color: #53616c; }
+.criteria-total strong { color: var(--color-btn); }
+.score-sheet-header .scoring-heading { column-gap: 1.5rem; }
+.score-sheet-header p { color: #53616c; }
+
+/* Let the heading set the minimum banner height when the event name wraps. */
+.judge-event-banner { display: grid; background: linear-gradient(135deg, var(--color-btn), #1a2634); }
+.judge-event-banner > * { grid-area: 1 / 1; min-width: 0; }
+.judge-event-banner img { width: 100%; height: 100%; max-height: 240px; object-fit: cover; }
+.judge-event-heading { justify-content: space-between; align-self: end; padding: 2rem 1.5rem; color: white; }
+.judge-event-heading h2 { color: inherit; line-height: 1.3; }
+.judge-event-heading p { margin-top: .35rem; font-size: .9rem; }
+.judge-event-banner img + .judge-event-heading { padding-bottom: 1.25rem; background: linear-gradient(transparent, rgb(0 0 0 / 72%)); }
+@media (max-width: 600px) {
+    .judge-event-heading { padding: 1.25rem 1rem; gap: 1rem; }
+    .scoring-summary { padding: .5rem .7rem; }
+    .scoring-summary strong { font-size: .925rem; }
+}
+
+/* Keep long names inside the contestant column while score cells stay on one line. */
+.ranking-table { container: rankings / inline-size; }
+.ranking-table td.sticky-col-left-2 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+}
+.ranking-contestant {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .85rem;
+}
+/* Pinned columns would cover the scores when the table has little room. */
+@container rankings (max-width: 700px) {
+    .ranking-table :is(.sticky-col-left-1, .sticky-col-left-2, .sticky-col-right-only, .sticky-col-right-1, .sticky-col-right-2) {
+        position: static;
+        box-shadow: none;
+    }
+}
+
+@container rankings (max-width: 330px) {
+    .ranking-table .sticky-col-left-1 {
+        width: 54px;
+        min-width: 54px;
+        max-width: 54px;
+        padding-inline: .25rem;
+    }
+    .ranking-table .sticky-col-left-2 {
+        --name-width: calc(100cqi - 54px);
+        width: var(--name-width);
+        min-width: var(--name-width);
+        max-width: var(--name-width);
+        padding-inline: .5rem;
+    }
+    .ranking-contestant { gap: .5rem; }
+    .ranking-contestant :is(img, .user-avatar) { width: 36px; height: 36px; }
+}
+@container rankings (max-width: 215px) {
+    .ranking-contestant { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Judge score sheets keep touch controls readable on tablets and phones. */
 .scoring-toolbar, .finalize-scores { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: #fff; border: 1px solid #d6ddd8; border-radius: 12px; margin-bottom: 1.25rem; }
-.scoring-toolbar p, .finalize-scores p { margin: .35rem 0 0; font-size: .875rem; }
-.contestant-grid { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+.scoring-toolbar p, .finalize-scores p { margin: .35rem 0 0; font-size: .875rem; overflow-wrap: anywhere; }
+.contestant-grid { display: grid; gap: 1rem; margin-bottom: 1.5rem; container: scorecards / inline-size; }
 .contestant-scorecard { background: #fff; border: 1px solid #d6ddd8; border-radius: 12px; overflow: hidden; }
 .contestant-scorecard.is-performing {
     background: #f2fbf5;
     border: 2px solid #2f855a;
     animation: pulse-performing-card 2s infinite;
 }
-.contestant-scorecard summary { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; min-height: 80px; }
+.contestant-scorecard summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; min-height: 80px; }
 .contestant-scorecard summary::-webkit-details-marker { display: none; }
 .scoring-photo { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
 .scoring-photo-wrap { position: relative; display: inline-flex; width: 48px; height: 48px; flex-shrink: 0; }
-.contestant-heading { display: grid; gap: .2rem; flex: 1; min-width: 0; }
+.contestant-heading { display: grid; gap: .2rem; line-height: 1.4; overflow-wrap: anywhere; }
 .contestant-heading small { font-size: .7rem; letter-spacing: .08em; color: #53665b; }
-.contestant-heading strong { overflow-wrap: anywhere; }
-.contestant-progress { font-size: .8rem; color: #53665b; white-space: nowrap; border-radius: 999px; padding: .32rem .55rem; background: #eef2ef; font-weight: 700; }
-.contestant-scorecard.is-scored .contestant-progress { background: #e8f5ec; color: #22633e; }
-.contestant-scorecard.is-complete .contestant-progress { background: #22633e; color: #fff; }
-.contestant-scorecard.has-update .contestant-progress { background: #fff1d6; color: #98520d; }
+.scorecard-status {
+    display: inline-grid;
+    justify-items: center;
+    gap: .25rem;
+    padding: .4rem .75rem;
+    border-radius: .65rem;
+    background: #eef2ef;
+    color: #53665b;
+    font-weight: 600;
+    font-size: .8rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+}
+.contestant-scorecard.is-scored .scorecard-status { color: #22633e; background: #e8f5ec; }
+.contestant-scorecard.is-complete .scorecard-status {
+    background: #effaf3;
+    color: #19643e;
+    box-shadow: inset 0 0 0 1px #c5e6d0;
+    padding: .5rem .9rem;
+}
+.scorecard-state { display: inline-flex; align-items: center; gap: .4rem; }
+.contestant-scorecard:not(.is-complete) .scorecard-state lucide-icon { display: none; }
+.saved-points { color: #496859; font-size: .86rem; font-weight: 500; white-space: nowrap; }
+.saved-points strong { color: #103c29; font-size: 1.2rem; font-weight: 700; line-height: 1.1; }
+.contestant-scorecard.has-update .scorecard-status { background: #fff1d6; color: #884609; }
+@container scorecards (max-width: 420px) {
+    .contestant-scorecard summary { grid-template-columns: auto minmax(0, 1fr); }
+    .scorecard-status { grid-column: 2; justify-self: start; }
+}
 .performing-label { font-size: .75rem; color: #22633e; font-weight: 700; }
 .criterion-list { padding: 0 1.25rem 1rem; }
 .criterion-row { border-top: 1px solid #e5ebe7; padding: 1rem 0; }
@@ -44,16 +182,20 @@ body, input, button, select, textarea {
 .score-cell label small { font-size: .8rem; color: #53665b; font-weight: 400; }
 .score-entry { display: flex; gap: .5rem; align-items: center; }
 .score-entry input { width: 100px; min-height: 46px; font-size: 1.1rem; text-align: center; margin: 0; }
-.score-entry button { min-height: 46px; min-width: 64px; }
+
 .cell-status { grid-column: 1 / -1; font-size: .8rem; color: #53665b; overflow-wrap: anywhere; }
 .score-cell[data-state="saved"] .cell-status { color: #22633e; }
 .score-cell[data-state="error"] .cell-status { color: #a32b25; }
 .score-cell[data-state="queued"] .cell-status, .score-cell[data-state="saving"] .cell-status { color: #98520d; }
-.unlock-score-form { margin-top: .5rem; }
+
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .progress-heading, .progress-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .progress-heading { margin-bottom: 1rem; }
-.progress-heading h2 { margin: 0 0 .35rem; }
+.progress-heading p { margin-top: .35rem; color: #53616c; }
+.event-progress .table-responsive + .alert { margin-top: 1rem; }
+@media (max-width: 960px) {
+    .event-progress .table-responsive { overflow-x: auto; }
+}
 .progress-heading p, .progress-actions span { font-size: .85rem; }
 .progress-actions { justify-content: flex-start; margin-top: 1rem; }
 .event-progress progress { width: 100px; max-width: 100%; height: 8px; accent-color: #2f855a; }
@@ -63,7 +205,7 @@ body, input, button, select, textarea {
     .criterion-list { padding: 0 1rem .5rem; }
     .score-cell { grid-template-columns: 1fr; }
     .score-entry input { flex: 1; width: 0; }
-    .score-entry button { min-width: 80px; }
+
 }
 @keyframes pulse-performing-card {
     0% { box-shadow: 0 0 0 0 rgba(47, 133, 90, 0.55); }
@@ -81,7 +223,7 @@ body, input, button, select, textarea {
     padding: .65rem 0 .65rem 1rem;
     margin-bottom: .35rem;
 }
-.bulk-delete label, .score-selection label:not([hidden]) {
+.bulk-delete label {
     display: flex;
     align-items: center;
     gap: .65rem;
@@ -95,15 +237,11 @@ body, input, button, select, textarea {
 .bulk-delete [data-restore] { background: var(--color-success); }
 .bulk-delete [data-restore]:enabled:hover { background: #22633e; }
 .bulk-delete .btn:disabled { background: var(--color-secondary); transform: none; }
-.bulk-delete .btn i { margin-right: .35rem; }
+.bulk-delete .btn lucide-icon { margin-right: .35rem; }
 .bulk-check { width: 1.1rem; height: 1.1rem; flex: none; vertical-align: middle; cursor: pointer; accent-color: var(--color-btn); }
 .bulk-check:disabled { cursor: not-allowed; }
 table .bulk-column { width: 1%; padding-right: 0; }
 table tbody tr:has(.bulk-check:checked) td { background: #f1f6fa; }
-#manage-scores summary { font-weight: 600; cursor: pointer; }
-#manage-scores p { margin: .5rem 0; }
-.score-selection label:not([hidden]) { padding: .8rem 1rem; border-top: 1px solid var(--color-border); }
-.score-selection strong { margin-left: auto; }
 @media (max-width: 600px) {
     .bulk-delete .btn { width: 100%; min-height: 44px; }
     .bulk-delete { padding-left: 0; }

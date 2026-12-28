@@ -211,9 +211,9 @@
                 <th class="center" style="width: 50px;">Rank</th>
                 <th>Contestant Name</th>
                 @foreach($criterias as $criteria)
-                    <th class="center" style="width: 80px; max-width: 80px; overflow-wrap: break-word; word-wrap: break-word; white-space: normal;">{{ $criteria->name }}<br><span style="font-weight:400; font-size:8pt;">({{ $criteria->weight }}%)</span></th>
+                    <th class="center" style="width: 80px; max-width: 80px; overflow-wrap: break-word; word-wrap: break-word; white-space: normal;">{{ $criteria->name }}<br><span style="font-weight:400; font-size:8pt;">({{ $criteria->scaleLabel($event) }})</span></th>
                 @endforeach
-                <th class="right">OVERALL<br>WEIGHTED<br>SCORE</th>
+                <th class="right">@if($event->usesPoints()) TOTAL<br>POINTS @else OVERALL<br>WEIGHTED<br>SCORE @endif</th>
             </tr>
         </thead>
         <tbody>
@@ -261,6 +261,7 @@
                 <td>
                     <div class="contestant-name">
                         {{ $result['contestant']->name }}
+                        @isset($result['placement'])<br><strong>{{ $result['placement'] }}</strong>@endisset
                         @if($result['contestant']->number)
                             <span style="font-weight: normal; color: #555; font-size: 8pt;">(#{{ $result['contestant']->number }})</span>
                         @endif
@@ -275,14 +276,14 @@
                         $isTop    = $criteriaMaxScores[$criteria->id] > 0 && abs($weighted - $criteriaMaxScores[$criteria->id]) < 0.00001;
                     @endphp
                     <td style="text-align:center; {{ $isTop ? 'background:#fffde7; border: 1.5px solid #f59e0b; font-weight:bold; color:#92400e;' : '' }}">
-                        {{ number_format($weighted, 2) }}%
+                        {{ $event->formatScore($weighted, $criteria->max_points) }}
                         @if($isTop)
                             <span style="display:block; font-size:6pt; color:#b45309; margin-top:1px;">&#9733; TOP</span>
                         @endif
                     </td>
                 @endforeach
                 <td style="text-align:right;">
-                    <span class="score-total">{{ number_format($result['total_score'], 2) }}%</span>
+                    <span class="score-total">{{ $event->formatScore($result['total_score']) }}</span>
                     @if($result['is_overridden'])
                         <br><span class="overridden-badge">&#9733; Overridden</span>
                     @endif

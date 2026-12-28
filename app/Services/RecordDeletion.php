@@ -40,7 +40,7 @@ class RecordDeletion
             }
 
             if ($resource === 'judges') {
-                $events = Event::whereKey($records->pluck('event_id')->filter()->unique()->all())
+                $events = Event::withTrashed()->whereKey($records->pluck('event_id')->filter()->unique()->all())
                     ->orderBy('id')->lockForUpdate()->get();
                 abort_if($events->contains('results_locked', true), 423, 'Reopen results before deleting judges.');
             }
@@ -58,7 +58,7 @@ class RecordDeletion
     public function delete(Event|Contestant|Criteria|User $record): void
     {
         [$action, $label, $file] = match (true) {
-            $record instanceof Event => ['event_deleted', 'event', $record->banner],
+            $record instanceof Event => ['event_deleted', 'event', null],
             $record instanceof Contestant => ['contestant_deleted', 'contestant', null],
             $record instanceof Criteria => ['criteria_deleted', 'criteria', null],
             $record->isJudge() => ['judge_deleted', 'judge', $record->image],
@@ -88,5 +88,15 @@ class RecordDeletion
 
         $record->forceDelete();
         AuditLog::log($action, "Permanently deleted {$description}");
+
+        // Restorable events and later rounds can share the same banner.
+        if ($record instanceof Event && $record->banner) {
+            $banner = $record->banner;
+            DB::afterCommit(function () use ($banner) {
+                if (! Event::withTrashed()->where('banner', $banner)->exists()) {
+                    Storage::disk('public')->delete($banner);
+                }
+            });
+        }
     }
 }

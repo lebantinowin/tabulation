@@ -10,6 +10,7 @@ use App\Models\Score;
 use App\Models\Tabulation;
 use App\Models\User;
 use App\Services\ResultsCalculator;
+use App\Services\SantiagoRounds;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -115,105 +116,60 @@ class TabulationController extends Controller
         }, $filename, ['Content-Type' => 'application/pdf']);
     }
 
-    // Export all results (overall) to CSV
     public function export(Request $request)
     {
-        $eventId = $request->get('event_id');
-        if (! $eventId) {
-            return back()->with('error', 'Please select an event.');
-        }
-
-        $event = Event::findOrFail($eventId);
-        [$results, $criterias, $eventJudges] = $this->computeResults($event);
-
-        $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', $event->name).'_Overall_Results.csv';
-        $headers = [
-            'Content-type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ];
-
+        $event = Event::findOrFail($request->integer('event_id'));
+        [$results, $criteria] = $this->computeResults($event);
         $columns = ['Rank', 'Contestant Number', 'Contestant Name'];
-        foreach ($criterias as $criteria) {
-            $columns[] = $criteria->name.' ('.$criteria->weight.'%)';
+        foreach ($criteria as $criterion) {
+            $columns[] = $criterion->name.' ('.$criterion->scaleLabel($event).')';
         }
-        $columns[] = 'Total Score';
+        $columns[] = $event->usesPoints() ? 'Total Score / '.$event->maximumScore() : 'Total Score (%)';
         $columns[] = 'Remarks';
 
-        $callback = function () use ($results, $criterias, $columns) {
-            $file = fopen('php://output', 'w');
-            fputcsv($file, $columns);
-
-            foreach ($results as $result) {
-                $row = [
-                    $result['rank'] ?? 'N/A',
-                    $result['contestant']->number ?? '',
-                    $result['contestant']->name,
-                ];
-                foreach ($criterias as $criteria) {
-                    $row[] = number_format($result['criteria_scores'][$criteria->id]['average'] ?? 0, 2);
-                }
-                $row[] = number_format($result['total_score'], 2);
-                $row[] = $result['is_overridden'] ? 'Overridden' : '';
-
-                fputcsv($file, $row);
+        $rows = [];
+        foreach ($results as $result) {
+            $row = [$result['rank'] ?? 'N/A', $result['contestant']->number, $result['contestant']->name];
+            foreach ($result['criteria_scores'] as $cell) {
+                $row[] = number_format($cell['weighted'], 2, '.', '');
             }
-            fclose($file);
-        };
+            $row[] = number_format($result['total_score'], 2, '.', '');
+            $row[] = $result['placement'] ?? ($result['is_overridden'] ? 'Overridden' : '');
+            $rows[] = $row;
+        }
 
-        return response()->stream($callback, 200, $headers);
+        return $this->csv($event->name.'_Overall_Results', $columns, $rows);
     }
 
-    // Export results by category to CSV
-    public function exportCategory(Request $request, $criteriaId)
+    public function exportCategory(int $criteriaId, ResultsCalculator $calculator)
     {
-        $criteria = Criteria::findOrFail($criteriaId);
-        $event = Event::findOrFail($criteria->event_id);
+        $criterion = Criteria::findOrFail($criteriaId);
+        $event = Event::findOrFail($criterion->event_id);
+        [$results] = $this->computeResults($event, $criterion->id);
+        $columns = ['Rank', 'Contestant Number', 'Contestant Name', $criterion->name.' ('.$criterion->scaleLabel($event).')'];
+        $rows = [];
+        foreach ($calculator->categoryResults($results, $criterion) as $row) {
+            $rows[] = [$row['rank'] ?? 'N/A', $row['contestant']->number, $row['contestant']->name,
+                number_format($row['weighted'], 2, '.', '')];
+        }
 
-        [$results, $criterias, $eventJudges] = $this->computeResults($event, $criteria->id);
+        return $this->csv($event->name.'_'.$criterion->name.'_Results', $columns, $rows);
+    }
 
-        $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', $event->name).'_'.preg_replace('/[^A-Za-z0-9_\-]/', '_', $criteria->name).'_Results.csv';
-        $headers = [
-            'Content-type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-            'Pragma' => 'no-cache',
-            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires' => '0',
-        ];
+    private function csv(string $name, array $columns, array $rows)
+    {
+        $filename = preg_replace('/[^A-Za-z0-9_-]/', '_', $name).'.csv';
 
-        $columns = ['Rank', 'Contestant Number', 'Contestant Name', 'Score'];
-
-        $callback = function () use ($results, $criteria, $columns) {
+        return response()->streamDownload(function () use ($columns, $rows) {
             $file = fopen('php://output', 'w');
-            fputcsv($file, $columns);
-
-            $criteriaResults = [];
-            foreach ($results as $result) {
-                $criteriaResults[] = [
-                    'contestant' => $result['contestant'],
-                    'average' => $result['criteria_scores'][$criteria->id]['average'] ?? 0,
-                ];
-            }
-            usort($criteriaResults, function ($a, $b) {
-                return $b['average'] <=> $a['average'];
-            });
-
-            $rank = 1;
-            foreach ($criteriaResults as $cr) {
-                $row = [
-                    $rank++,
-                    $cr['contestant']->number ?? '',
-                    $cr['contestant']->name,
-                    number_format($cr['average'], 2),
-                ];
-                fputcsv($file, $row);
+            // Prevent spreadsheet programs from evaluating participant names as formulas.
+            $safe = static fn ($value) => is_string($value) && preg_match('/^\s*[=+@-]/', $value) ? "'".$value : $value;
+            fputcsv($file, array_map($safe, $columns), escape: '');
+            foreach ($rows as $row) {
+                fputcsv($file, array_map($safe, $row), escape: '');
             }
             fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     // Override a contestant's score
@@ -228,6 +184,10 @@ class TabulationController extends Controller
             $contestant = Contestant::findOrFail($request->contestant_id);
             $event = Event::whereKey($contestant->event_id)->lockForUpdate()->firstOrFail();
             abort_if($event->results_locked, 423, 'Finalized results cannot be overridden.');
+            abort_if($event->scoring_preset, 423, 'Miss Santiago totals come directly from the judges.');
+            if ($event->usesPoints()) {
+                $request->validate(['total_score' => 'decimal:0,2|max:'.$event->maximumScore().'|numeric']);
+            }
             Tabulation::updateOrCreate(['contestant_id' => $contestant->id], ['event_id' => $event->id, 'total_score' => $request->total_score]);
             AuditLog::log('score_override', 'Overridden total for contestant '.$contestant->name.' to '.$request->total_score);
         }, 3);
@@ -235,20 +195,32 @@ class TabulationController extends Controller
         return back()->with('success', 'Score overridden successfully.');
     }
 
-    // Finalize only complete, correctly weighted score sheets.
+    // Finalize only complete, valid score sheets.
     public function lock(Request $request)
     {
         $request->validate(['event_id' => 'required|exists:events,id']);
         DB::transaction(function () use ($request) {
             $event = Event::whereKey($request->event_id)->lockForUpdate()->firstOrFail();
+            abort_if($event->results_locked, 423, 'Results are already finalized.');
             $progress = app(ResultsCalculator::class)->progress($event);
-            if (! $progress['ready'] || ! $progress['weights_valid']) {
-                throw ValidationException::withMessages(['event_id' => 'Every judge must finalize all scores and criteria weights must total 100% before results can be locked.']);
+            if (! $progress['ready'] || ! $progress['weights_valid'] || ! $progress['setup_valid']) {
+                throw ValidationException::withMessages(['event_id' => $event->usesPoints()
+                    ? 'Check the round setup and have every judge finalize all scores within the point limits.'
+                    : 'Every judge must finalize all scores and criteria weights must total 100% before results can be locked.']);
             }
+            $request->validate(['placements' => 'sometimes|array', 'placements.*' => 'required|integer|min:1|max:5']);
+            $ranks = SantiagoRounds::tieRanks($progress['ties'], $request->input('placements', []));
             $event->results_locked = true;
             $event->save();
             foreach ($event->contestants as $contestant) {
-                Tabulation::updateOrCreate(['contestant_id' => $contestant->id], ['event_id' => $event->id, 'is_locked' => true]);
+                $values = ['event_id' => $event->id, 'is_locked' => true];
+                if ($event->scoring_preset === SantiagoRounds::FINAL) {
+                    $values['rank'] = $ranks[$contestant->id] ?? null;
+                }
+                Tabulation::updateOrCreate(['contestant_id' => $contestant->id], $values);
+            }
+            if ($ranks) {
+                AuditLog::log('tie_resolved', 'Official placements for event '.$event->id.' by contestant ID '.json_encode($ranks));
             }
             AuditLog::log('results_locked', 'Finalized results for event '.$event->name);
         }, 3);
@@ -267,7 +239,7 @@ class TabulationController extends Controller
             AuditLog::log('results_unlocked', 'Reopened results for event '.$event->name);
         }, 3);
 
-        return back()->with('success', 'Results reopened. Judges may unlock their score sheets.');
+        return back()->with('success', 'Results reopened.');
     }
 
     // Set message

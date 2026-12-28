@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="page-header">
-    <h1><i class="fas fa-hands-helping" style="margin-right: 10px;"></i> Assistance Requests</h1>
+    <h1><lucide-icon name="hand-helping" style="margin-right: 10px;"></lucide-icon> Assistance Requests</h1>
 </div>
 
 @if(session('success'))
@@ -56,7 +56,7 @@
                             <span style="color: var(--color-muted);">(deleted)</span>
                         @endif
                         <div style="font-size: 0.75rem; color: var(--color-muted);">
-                            <i class="far fa-calendar-alt"></i> {{ \Carbon\Carbon::parse($request->event->date)->format('M d, Y') }}
+                            <lucide-icon name="calendar-days"></lucide-icon> {{ \Carbon\Carbon::parse($request->event->date)->format('M d, Y') }}
                         </div>
                     @else
                         <span style="color: var(--color-muted);">N/A</span>
@@ -70,20 +70,20 @@
                 <td style="padding: 1rem; border-bottom: 1px solid var(--color-border); vertical-align: middle; font-size: 0.85rem; color: var(--color-muted);">
                     <div>{{ $request->created_at->format('M d, Y h:i A') }}</div>
                     <div style="font-size: 0.78rem; font-weight: 500; color: {{ $request->is_confirmed ? 'var(--color-muted)' : '#cc0000' }}; margin-top: 2px;">
-                        <i class="far fa-clock"></i> {{ $request->created_at->diffForHumans() }}
+                        <lucide-icon name="clock"></lucide-icon> {{ $request->created_at->diffForHumans() }}
                     </div>
                 </td>
                 <td style="padding: 1rem; border-bottom: 1px solid var(--color-border); vertical-align: middle; text-align: center;">
                     @if($request->is_confirmed)
                         <span class="badge badge-success" style="background-color: var(--color-success); color: white; display: inline-flex; align-items: center; gap: 4px; padding: 0.4rem 0.8rem; border-radius: 20px; font-weight: 600; font-size: 0.78rem;">
-                            <i class="fas fa-check-circle"></i> Resolved
+                            <lucide-icon name="circle-check"></lucide-icon> Resolved
                         </span>
                         <div style="font-size: 0.72rem; color: var(--color-muted); margin-top: 4px;">
                             At {{ $request->confirmed_at ? $request->confirmed_at->format('h:i A') : 'N/A' }}
                         </div>
                     @else
                         <span class="badge badge-danger animate-pulse" style="background-color: #cc0000; color: white; display: inline-flex; align-items: center; gap: 4px; padding: 0.4rem 0.8rem; border-radius: 20px; font-weight: 600; font-size: 0.78rem;">
-                            <i class="fas fa-exclamation-circle"></i> Pending Help
+                            <lucide-icon name="circle-alert"></lucide-icon> Pending Help
                         </span>
                     @endif
                 </td>
@@ -92,12 +92,12 @@
                         <form action="{{ route('superadmin.assistance-requests.resolve', $request->id) }}" method="POST" style="display: inline-block;">
                             @csrf
                             <button type="submit" class="btn btn-sm" style="background: #2e7d32; color: white; display: inline-flex; align-items: center; gap: 6px; padding: 0.5rem 0.9rem; font-size: 0.8rem; border-radius: 6px;">
-                                <i class="fas fa-check"></i> Mark Resolved
+                                <lucide-icon name="check"></lucide-icon> Mark Resolved
                             </button>
                         </form>
                     @else
                         <button class="btn btn-sm" style="background: var(--color-muted); color: white; opacity: 0.6; cursor: not-allowed; display: inline-flex; align-items: center; gap: 6px; padding: 0.5rem 0.9rem; font-size: 0.8rem; border-radius: 6px;" disabled>
-                            <i class="fas fa-check"></i> Resolved
+                            <lucide-icon name="check"></lucide-icon> Resolved
                         </button>
                     @endif
                 </td>
@@ -106,7 +106,7 @@
             <tr>
                 <td colspan="6" class="text-center text-muted" style="padding: 4rem 2rem; background: var(--color-white);">
                     <div style="background: rgba(40, 167, 69, 0.1); width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
-                        <i class="fas fa-check-circle" style="color: #28a745; font-size: 2.2rem;"></i>
+                        <lucide-icon name="circle-check" style="color: #28a745; font-size: 2.2rem;"></lucide-icon>
                     </div>
                     <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--color-text);">All Clear!</h3>
                     <p style="color: var(--color-muted); font-size: 0.88rem; margin: 0;">No assistance requests have been submitted yet.</p>

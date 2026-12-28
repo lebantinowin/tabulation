@@ -58,7 +58,11 @@ export class ScoreQueue {
                 let response;
                 try {
                     response = await this.send(entry.data);
-                    if (response?.success !== true || !response.score) throw new Error('The server did not confirm this score.');
+                    const saved = response?.score;
+                    if (response?.success !== true || !saved?.id || this.cell(saved) !== this.cell(entry.data)
+                        || saved.score == null || saved.score === '' || Number(saved.score) !== Number(entry.data.score)) {
+                        throw new Error('The server did not confirm this score.');
+                    }
                 } catch (error) {
                     const entries = this.entries();
                     const current = entries.find(item => item.revision === entry.revision);

@@ -83,7 +83,6 @@ export function setupBulkDelete(form) {
         refresh();
     });
     for (const item of items) item.addEventListener('change', refresh);
-    form.addEventListener('bulk:refresh', refresh);
     window.addEventListener('pageshow', refresh);
     refresh();
 

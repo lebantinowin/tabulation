@@ -12,7 +12,7 @@ class Score extends Model
 
     protected function casts(): array
     {
-        return ['is_locked' => 'boolean', 'locked_at' => 'datetime', 'score' => 'decimal:2'];
+        return ['is_locked' => 'boolean', 'locked_at' => 'datetime', 'finalized_at' => 'datetime', 'score' => 'decimal:2'];
     }
 
     protected $fillable = [
@@ -23,6 +23,7 @@ class Score extends Model
         'remarks',
         'is_locked',
         'locked_at',
+        'finalized_at',
     ];
 
     public function contestant()

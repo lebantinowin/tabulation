@@ -13,18 +13,20 @@ use Illuminate\Http\Request;
 
 class ScoreController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, ScoreService $service)
     {
         $judge = $request->user();
-        $eventId = $judge->event_id;
-        $scores = Score::with(['contestant', 'criteria'])->where('judge_id', $judge->id)
-            ->whereHas('contestant', fn ($q) => $q->where('event_id', $eventId))
-            ->whereHas('criteria', fn ($q) => $q->where('event_id', $eventId))->get();
-        $criterias = $eventId ? Criteria::where('event_id', $eventId)->get() : collect();
-        $contestants = $eventId ? Contestant::where('event_id', $eventId)->orderBy('number')->get() : collect();
         $event = $judge->event;
+        $eventId = $event?->id;
+        $criterias = $event?->criteria ?? collect();
+        $contestants = $event?->contestants ?? collect();
+        $scores = $event ? Score::where('judge_id', $judge->id)
+            ->whereIn('criteria_id', $criterias->modelKeys())
+            ->whereIn('contestant_id', $contestants->modelKeys())->get() : collect();
+        $finalized = $event && $service->isFinalized($judge, $event, $scores);
+        $feedback = $finalized ? JudgeFeedback::where('judge_id', $judge->id)->where('event_id', $eventId)->first() : null;
 
-        return view('judge.scores.index', compact('scores', 'criterias', 'contestants', 'eventId', 'event'));
+        return view('judge.scores.index', compact('scores', 'criterias', 'contestants', 'eventId', 'event', 'finalized', 'feedback'));
     }
 
     public function create(Request $request)
@@ -47,36 +49,18 @@ class ScoreController extends Controller
         return redirect()->route('scores.index')->with('success', 'Score saved successfully.');
     }
 
-    public function lock(Request $request, ScoreService $service)
-    {
-        $data = $request->validate(['score_ids' => ['required', 'array', 'min:1'], 'score_ids.*' => ['required', 'integer', 'distinct']]);
-        $service->lock($request->user(), $data['score_ids']);
-
-        return back()->with('success', 'Scores locked successfully.');
-    }
-
     public function finalize(Request $request, ScoreService $service)
     {
-        $service->lock($request->user());
-
         $judge = $request->user();
-        $feedbackExists = JudgeFeedback::where('judge_id', $judge->id)
-            ->where('event_id', $judge->event_id)
-            ->exists();
+        $data = $request->validate([
+            'event_id' => ['sometimes', 'integer', 'in:'.$judge->event_id],
+            'score_revision' => ['sometimes', 'integer', 'min:0'],
+            'score_ids' => 'prohibited',
+        ]);
+        $service->finalize($judge, $data['score_revision'] ?? null);
 
-        if (!$feedbackExists) {
-            return back()->with('success', 'All your scores are finalized.')
-                ->with('show_feedback_modal', true);
-        }
-
-        return back()->with('success', 'All your scores are finalized.');
-    }
-
-    public function unlock(Request $request, Score $score, ScoreService $service)
-    {
-        $service->unlock($request->user(), $score);
-
-        return back()->with('success', 'Score unlocked successfully.');
+        return redirect()->route('scores.index')->with('success', 'All your scores are finalized.')
+            ->with('show_feedback_modal', true);
     }
 
     public function show(Request $request, Score $score)
@@ -89,7 +73,7 @@ class ScoreController extends Controller
     public function edit(Request $request, Score $score)
     {
         $this->assertOwned($request, $score);
-        abort_if($score->is_locked, 423, 'Cannot edit a locked score.');
+        abort_if($score->finalized_at || $request->user()->event?->results_locked, 423, 'Cannot edit a finalized score.');
         $contestants = collect([$score->contestant]);
         $criterias = collect([$score->criteria]);
 

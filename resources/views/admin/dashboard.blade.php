@@ -200,7 +200,7 @@
         </div>
         <div class="adm-footer">
             <button class="adm-btn" onclick="dismissAdminWelcome()">
-                Go to Dashboard &nbsp;<i class="fas fa-arrow-right"></i>
+                Go to Dashboard &nbsp;<lucide-icon name="arrow-right"></lucide-icon>
             </button>
         </div>
     </div>
@@ -220,28 +220,28 @@ function dismissAdminWelcome() {
 <div class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
     <a href="{{ route('events.index') }}" class="card-clickable">
         <div class="card mb-0">
-            <h3><i class="fas fa-calendar-alt"></i> Events</h3>
+            <h3><lucide-icon name="calendar-days"></lucide-icon> Events</h3>
             <p style="font-size: 2rem; font-weight: bold; color: var(--color-text);">{{ $eventCount }}</p>
         </div>
     </a>
     
     <a href="{{ route('contestants.index') }}" class="card-clickable">
         <div class="card mb-0">
-            <h3><i class="fas fa-users"></i> Contestants</h3>
+            <h3><lucide-icon name="users"></lucide-icon> Contestants</h3>
             <p style="font-size: 2rem; font-weight: bold; color: var(--color-text);">{{ $contestantCount }}</p>
         </div>
     </a>
     
     <a href="{{ route('judges.index') }}" class="card-clickable">
         <div class="card mb-0">
-            <h3><i class="fas fa-user-tie"></i> Judges</h3>
+            <h3><lucide-icon name="gavel"></lucide-icon> Judges</h3>
             <p style="font-size: 2rem; font-weight: bold; color: var(--color-text);">{{ $judgeCount }}</p>
         </div>
     </a>
     
     <a href="{{ route('documents.index') }}" class="card-clickable">
         <div class="card mb-0">
-            <h3><i class="fas fa-folder-open"></i> Documents</h3>
+            <h3><lucide-icon name="folder-open"></lucide-icon> Documents</h3>
             <p style="font-size: 2rem; font-weight: bold; color: var(--color-text);">{{ $eventCount }}</p>
         </div>
     </a>
@@ -251,7 +251,7 @@ function dismissAdminWelcome() {
 <div class="heatmap-container">
     <div class="heatmap-header">
         <h2>
-            <i class="fas fa-chart-area text-muted"></i> 
+            <lucide-icon name="chart-area" class="text-muted"></lucide-icon>
             {{ auth()->user()->isSuperAdmin() ? 'Tabulation Activity' : 'Contribution Activity' }}
             @if(count($availableYears) > 1)
                 <form action="{{ url()->current() }}" method="GET" style="display: inline-block; margin-left: 8px;">

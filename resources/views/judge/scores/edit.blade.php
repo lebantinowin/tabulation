@@ -6,13 +6,14 @@
 <div class="page-header">
     <h1>Edit Score</h1>
     <a href="{{ route('scores.index') }}" class="btn" title="Back to Scores">
-        <i class="fas fa-arrow-left"></i> Back
+        <lucide-icon name="arrow-left"></lucide-icon> Back
     </a>
 </div>
 
 <div class="card">
     <form method="POST" action="{{ route('scores.update', $score->id) }}">
         @csrf
+        <input type="hidden" name="score_revision" value="{{ auth()->user()->event?->score_revision ?? 0 }}">
         @method('PUT')
         
         <div class="form-group">
@@ -31,7 +32,7 @@
             <select id="criteria_id" name="criteria_id" required>
                 @foreach($criterias as $criteria)
                     <option value="{{ $criteria->id }}" data-max="{{ $criteria->max_points ?? 100 }}" {{ $score->criteria_id == $criteria->id ? 'selected' : '' }}>
-                        {{ $criteria->name }} ({{ $criteria->weight }}%)
+                        {{ $criteria->name }} ({{ $criteria->scaleLabel(auth()->user()->event) }})
                     </option>
                 @endforeach
             </select>
@@ -39,7 +40,7 @@
         
         <div class="form-group">
             <label for="score">Score (0-<span id="score-max-label">100</span>)</label>
-            <input type="number" id="score" name="score" value="{{ $score->score }}" min="0" max="100" step="0.01" required>
+            <input type="number" id="score" data-criterion-score name="score" value="{{ $score->score }}" min="0" max="100" step="0.01" required>
         </div>
         
         <div class="form-group">
@@ -54,26 +55,4 @@
     </form>
 </div>
 
-<script>
-function updateMaxScore() {
-    var select = document.getElementById('criteria_id');
-    if (!select || select.selectedIndex < 0) return;
-    
-    var selectedOption = select.options[select.selectedIndex];
-    var maxPoints = selectedOption.getAttribute('data-max') || 100;
-    var scoreInput = document.getElementById('score');
-    var maxLabel = document.getElementById('score-max-label');
-    
-    scoreInput.max = maxPoints;
-    maxLabel.innerText = maxPoints;
-    
-    if (parseFloat(scoreInput.value) > maxPoints) {
-        scoreInput.value = maxPoints;
-    }
-}
-
-document.getElementById('criteria_id').addEventListener('change', updateMaxScore);
-// Run on load
-updateMaxScore();
-</script>
 @endsection

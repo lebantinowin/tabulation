@@ -181,9 +181,9 @@
                 <th class="center" style="width: 50px;">Rank</th>
                 <th>Contestant Name</th>
                 @foreach($criterias as $criteria)
-                    <th class="center">{{ $criteria->name }}<br><span style="font-weight:400; font-size:8pt;">({{ $criteria->weight }}%)</span></th>
+                    <th class="center">{{ $criteria->name }}<br><span style="font-weight:400; font-size:8pt;">({{ $criteria->scaleLabel($event) }})</span></th>
                 @endforeach
-                <th class="right">WEIGHTED<br>SCORE</th>
+                <th class="right">@if($event->usesPoints()) TOTAL<br>POINTS @else WEIGHTED<br>SCORE @endif</th>
             </tr>
         </thead>
         <tbody>
@@ -209,10 +209,10 @@
                     </div>
                 </td>
                 @foreach($criterias as $criteria)
-                    <td style="text-align:center;">{{ number_format(($result['criteria_scores'][$criteria->id]['weighted'] ?? 0), 2) }}%</td>
+                    <td style="text-align:center;">{{ $event->formatScore($result['criteria_scores'][$criteria->id]['weighted'] ?? 0, $criteria->max_points) }}</td>
                 @endforeach
                 <td style="text-align:right;">
-                    <span class="score-total">{{ number_format($result['total_score'], 2) }}%</span>
+                    <span class="score-total">{{ $event->formatScore($result['total_score']) }}</span>
                 </td>
             </tr>
             @endforeach

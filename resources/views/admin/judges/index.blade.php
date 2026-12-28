@@ -7,7 +7,7 @@
     <h1>Judges Management</h1>
     @if(auth()->user()->isSuperAdmin())
     <a href="{{ route('judges.create', $selectedEventId ? ['event_id' => $selectedEventId] : []) }}" class="btn btn-primary" title="Add New Judge">
-        <i class="fas fa-plus"></i> Add Judge
+        <lucide-icon name="plus"></lucide-icon> Add Judge
     </a>
     @endif
 </div>
@@ -18,7 +18,7 @@
 
 <div class="card" style="padding: 1rem 1.5rem; margin-bottom: 1rem;">
     <form method="GET" action="{{ route('judges.index') }}" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-        <label style="font-weight: 600; white-space: nowrap;"><i class="fas fa-calendar-alt" style="margin-right: 6px;"></i> Filter by Event:</label>
+        <label style="font-weight: 600; white-space: nowrap;"><lucide-icon name="calendar-days" style="margin-right: 6px;"></lucide-icon> Filter by Event:</label>
         <select name="event_id" onchange="this.form.submit()" style="flex: 1; min-width: 220px; max-width: 400px;">
             <option value="">— All Events —</option>
             @foreach($events as $event)
@@ -90,25 +90,25 @@
                             class="btn-icon {{ $judge->is_active ? 'btn-icon-delete' : 'btn-icon-view' }}"
                             onclick="confirmForm(this.closest('form'), 'Are you sure you want to {{ $judge->is_active ? 'deactivate' : 'activate' }} this judge?', {title: '{{ $judge->is_active ? 'Deactivate' : 'Activate' }} Judge?', danger: '{{ $judge->is_active ? 'high' : 'medium' }}'})"
                             title="{{ $judge->is_active ? 'Deactivate' : 'Activate' }} Judge">
-                            <i class="fas fa-{{ $judge->is_active ? 'ban' : 'check' }}"></i>
+                            <lucide-icon name="{{ $judge->is_active ? 'ban' : 'check' }}"></lucide-icon>
                         </button>
                     </form>
                     @endif
                     <a href="{{ route('judges.show', $judge->id) }}" class="btn-icon btn-icon-view" title="View Judge Details">
-                        <i class="fas fa-eye"></i>
+                        <lucide-icon name="eye"></lucide-icon>
                     </a>
                     @if(auth()->user()->isSuperAdmin())
                     <a href="{{ route('judges.exportPdf', $judge->id) }}" class="btn-icon" target="_blank" title="Print Credentials" style="background-color: var(--color-success); color: white;">
-                        <i class="fas fa-print"></i>
+                        <lucide-icon name="printer"></lucide-icon>
                     </a>
                     <a href="{{ route('judges.edit', $judge->id) }}" class="btn-icon btn-icon-edit" title="Edit Judge">
-                        <i class="fas fa-edit"></i>
+                        <lucide-icon name="square-pen"></lucide-icon>
                     </a>
                     <form action="{{ route('judges.destroy', $judge->id) }}" method="POST" style="display: inline;">
                         @csrf
                         @method('DELETE')
                         <button type="button" class="btn-icon btn-icon-delete" onclick="confirmForm(this.closest('form'), 'This judge will be deleted. This action cannot be undone.', {title: 'Delete Judge?'})" title="Delete Judge">
-                            <i class="fas fa-trash"></i>
+                            <lucide-icon name="trash-2"></lucide-icon>
                         </button>
                     </form>
                     @endif

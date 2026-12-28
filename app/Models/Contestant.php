@@ -10,6 +10,8 @@ class Contestant extends Model
 {
     use HasFactory, SoftDeletes, \App\Models\Concerns\ProtectsFinalizedEvent;
 
+    public const PHOTO_LIMIT_KB = 2048;
+
     protected $table = 'contestants';
 
     protected $fillable = [

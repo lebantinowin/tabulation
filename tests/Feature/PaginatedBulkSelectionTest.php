@@ -33,21 +33,27 @@ class PaginatedBulkSelectionTest extends TestCase
         ];
     }
 
-    public function test_all_pages_of_events_exclude_child_rounds_finalized_events_and_unchecked_rows(): void
+    public function test_all_pages_include_finalized_events_and_exclude_child_rounds_and_unchecked_rows(): void
     {
         $events = collect(range(1, 10))->map(fn ($n) => Event::create(['name' => "Show $n", 'date' => '2026-12-04']));
         $child = Event::create(['parent_id' => $events[0]->id, 'name' => 'Part 2', 'date' => '2026-12-05']);
         $events[1]->forceFill(['results_locked' => true])->save();
-        $eligible = $events->except(1)->pluck('id')->all();
+        $eligible = $events->pluck('id')->all();
 
         $this->get(route('events.index', ['page' => 2]))->assertOk()
-            ->assertSee('Select all across all pages')->assertSee('data-total="9"', false);
+            ->assertSee('Select all across all pages')->assertSee('data-total="10"', false);
         $this->delete(route('bulk.destroy', 'events'), $this->selection($eligible, [$events[0]->id]))
-            ->assertSessionHas('success', '8 events deleted successfully.');
+            ->assertSessionHas('success', '9 events deleted successfully.');
         $this->assertNotSoftDeleted($child);
         $this->assertNotSoftDeleted($events[0]);
-        $this->assertNotSoftDeleted($events[1]);
-        $this->assertSame(8, Event::onlyTrashed()->count());
+        $this->assertSoftDeleted($events[1]);
+        $this->assertSame(9, Event::onlyTrashed()->count());
+
+        $trashed = $events->except(0)->pluck('id')->all();
+        $this->post(route('trash.bulk-restore', 'events'), $this->selection($trashed))
+            ->assertSessionHas('success', '9 events restored successfully.');
+        $this->assertSame(0, Event::onlyTrashed()->count());
+        $this->assertTrue($events[1]->fresh()->results_locked);
     }
 
     public function test_filtered_judges_include_later_rounds_and_historical_judges_only_within_the_filter(): void

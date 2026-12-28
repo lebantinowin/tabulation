@@ -258,10 +258,10 @@
             <!-- Judge Login Form -->
             <div class="login-form" id="judge-form">
                 <div class="floating-group">
-                    <input type="password" id="login_code" name="login_code" placeholder=" " maxlength="6" style="letter-spacing: 8px; text-align: left; font-size: 1.2rem; padding-top: 1.5rem; padding-bottom: 0.5rem; font-family: monospace;">
+                    <input type="password" id="login_code" name="login_code" placeholder=" " maxlength="6" style="letter-spacing: 8px; text-align: left; font-size: 1.2rem; padding-top: 1.5rem; padding-bottom: 0.5rem; font-variant-numeric: tabular-nums;">
                     <label for="login_code">Login Code</label>
                     <button type="button" tabindex="-1" onclick="toggleLoginCode()" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #718096; font-size: 1.1rem;">
-                        <i class="fas fa-eye" id="toggleCodeIcon"></i>
+                        <lucide-icon name="eye" id="toggleCodeIcon"></lucide-icon>
                     </button>
                 </div>
                 
@@ -303,12 +303,10 @@ function toggleLoginCode() {
     const icon = document.getElementById('toggleCodeIcon');
     if (input.type === 'password') {
         input.type = 'text';
-        icon.classList.remove('fa-eye');
-        icon.classList.add('fa-eye-slash');
+        icon.setAttribute('name', 'eye-off');
     } else {
         input.type = 'password';
-        icon.classList.remove('fa-eye-slash');
-        icon.classList.add('fa-eye');
+        icon.setAttribute('name', 'eye');
     }
 }
 

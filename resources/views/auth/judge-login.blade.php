@@ -55,7 +55,7 @@
         margin-bottom: 0.4rem;
         letter-spacing: -.3px;
     }
-    .login-header h2 i {
+    .login-header h2 lucide-icon {
         margin-right: .35rem;
         color: #040D12;
     }
@@ -140,7 +140,7 @@
         cursor: pointer;
         user-select: none;
     }
-    .reveal-row i {
+    .reveal-row lucide-icon {
         font-size: .95rem;
     }
     .reveal-row:hover { color: #040D12; }
@@ -213,7 +213,7 @@
 
         {{-- Header --}}
         <div class="login-header">
-            <h2><i class="fas fa-user-tie"></i> Judge Login</h2>
+            <h2><lucide-icon name="gavel"></lucide-icon> Judge Login</h2>
             <p>Enter your 6-character login code below</p>
         </div>
 
@@ -246,12 +246,12 @@
 
             {{-- Reveal toggle --}}
             <div class="reveal-row" id="revealToggle" title="Hold to reveal code">
-                <i class="fas fa-eye" id="revealIcon"></i>
+                <lucide-icon name="eye" id="revealIcon"></lucide-icon>
                 <span id="revealLabel">Hold to reveal</span>
             </div>
 
             <button type="submit" class="btn-login" id="btnLogin">
-                <i class="fas fa-sign-in-alt"></i> Login
+                <lucide-icon name="log-in"></lucide-icon> Login
             </button>
         </form>
 
@@ -283,7 +283,7 @@
     const setReveal = reveal => {
         isRevealed = reveal;
         boxes.forEach(b => b.classList.toggle('hidden-char', !reveal));
-        revealIcon.className  = reveal ? 'fas fa-eye-slash' : 'fas fa-eye';
+        revealIcon.setAttribute('name', reveal ? 'eye-off' : 'eye');
         revealLabel.textContent = reveal ? 'Hide code' : 'Hold to reveal';
     };
 
@@ -375,7 +375,7 @@
         /* Write assembled code into the hidden field */
         hiddenInput.value = code;
 
-        btnLogin.innerHTML  = '<i class="fas fa-spinner fa-spin"></i> Logging in…';
+        btnLogin.innerHTML  = '<lucide-icon name="loader-circle" class="icon-spin"></lucide-icon> Logging in…';
         btnLogin.disabled   = true;
     });
 })();

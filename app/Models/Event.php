@@ -10,17 +10,18 @@ class Event extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected static function booted(): void
-    {
-        static::deleting(fn (Event $event) => abort_if($event->results_locked, 423, 'Reopen results before deleting this event.'));
-    }
-
     protected function casts(): array
     {
         return ['results_locked' => 'boolean'];
     }
 
+    protected $attributes = [
+        'scoring_method' => 'percentage',
+    ];
+
     protected $fillable = [
+        'scoring_method',
+        'scoring_preset',
         'name',
         'description',
         'banner',
@@ -30,6 +31,40 @@ class Event extends Model
         'current_contestant_id',
         'parent_id',
     ];
+
+    public function usesPoints(): bool
+    {
+        return $this->scoring_method === 'points';
+    }
+
+    public function maximumScore(): int
+    {
+        return $this->usesPoints() ? $this->criteria->sum('max_points') : 100;
+    }
+
+    public function formatScore(float $value, ?int $maximum = null): string
+    {
+        return number_format($value, 2).($this->usesPoints() ? ' / '.($maximum ?? $this->maximumScore()) : '%');
+    }
+
+    public function hasStartedScoring(): bool
+    {
+        $contestants = $this->contestants()->withTrashed()->reorder()->select('id');
+
+        return $this->results_locked
+            || Score::withTrashed()->whereIn('contestant_id', $contestants)->exists()
+            || Tabulation::whereIn('contestant_id', $contestants)->whereNotNull('total_score')->exists();
+    }
+
+    public function criteriaAreLocked(): bool
+    {
+        return $this->results_locked || ($this->scoring_preset && $this->hasFinalizedScores());
+    }
+
+    public function hasFinalizedScores(): bool
+    {
+        return Score::whereIn('criteria_id', $this->criteria()->select('id'))->whereNotNull('finalized_at')->exists();
+    }
 
     public function criteria()
     {

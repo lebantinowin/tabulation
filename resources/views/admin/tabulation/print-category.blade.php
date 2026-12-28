@@ -196,7 +196,7 @@
 <div class="page-header">
     <h1>{{ $event->name }}</h1>
     <p>Category Results</p>
-    <div class="criteria-badge">{{ $criteria->name }} &nbsp;·&nbsp; Weight: {{ $criteria->weight }}%</div><br>
+    <div class="criteria-badge">{{ $criteria->name }} &nbsp;·&nbsp; {{ $event->usesPoints() ? 'Maximum' : 'Weight' }} {{ $criteria->scaleLabel($event) }}</div><br>
     @if($event->date)
         <p>Event Date: {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}</p>
     @endif
@@ -233,7 +233,7 @@
                         <th class="center">{{ $j->judge_number ? 'Judge ' . $j->judge_number : $j->name }}</th>
                     @endforeach
                 @endif
-                <th class="right">WEIGHTED<br>SCORE</th>
+                <th class="right">@if($event->usesPoints()) AVERAGE<br>POINTS @else WEIGHTED<br>SCORE @endif</th>
             </tr>
         </thead>
         <tbody>
@@ -268,7 +268,9 @@
                         <td style="text-align:center;">
                             @if($js)
                                 <div>{{ number_format($js->score, 2) }}</div>
-                                <div style="color:#888; font-size:7pt; margin-top:2px;">{{ number_format(($js->score / max(1, $criteria->max_points)) * $criteria->weight, 2) }}%</div>
+                                @unless($event->usesPoints())
+                                    <div style="color:#888; font-size:7pt; margin-top:2px;">{{ $event->formatScore($criteria->contribution($js->score, $event)) }}</div>
+                                @endunless
                             @else
                                 <span style="color:#ccc;">—</span>
                             @endif
@@ -276,7 +278,7 @@
                     @endforeach
                 @endif
                 <td style="text-align:right;">
-                    <span class="score-value">{{ number_format($row['weighted'], 2) }}%</span>
+                    <span class="score-value">{{ $event->formatScore($row['weighted'], $criteria->max_points) }}</span>
                 </td>
             </tr>
             @endforeach

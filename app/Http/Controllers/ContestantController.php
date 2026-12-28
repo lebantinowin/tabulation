@@ -32,7 +32,7 @@ class ContestantController extends Controller
     {
         $events = Event::whereNull('parent_id')->orderBy('date', 'desc')->get();
         $selectedEventId = $request->integer('event_id') ?: null;
-        $query = BulkSelection::listing('contestants', filterEventId: $selectedEventId)->with('event');
+        $query = BulkSelection::listing('contestants', filterEventId: $selectedEventId);
         $contestants = $query->orderByDesc('created_at')->orderByDesc('id')->paginate(7);
 
         // Keep the event_id in pagination links

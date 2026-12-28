@@ -96,7 +96,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/tabulation/unlock', [TabulationController::class, 'unlock'])->name('tabulation.unlock');
     Route::post('/tabulation/message', [TabulationController::class, 'message'])->name('tabulation.message');
 
-    // PDF Export / Print
+    // Export / Print
+    Route::get('/tabulation/export', [TabulationController::class, 'export'])->name('tabulation.export');
+    Route::get('/tabulation/export-category/{criteriaId}', [TabulationController::class, 'exportCategory'])->name('tabulation.export-category');
     Route::get('/tabulation/results', [TabulationController::class, 'results'])->name('tabulation.results');
     Route::get('/tabulation/print', [TabulationController::class, 'print'])->name('tabulation.print');
     Route::get('/tabulation/print-category/{criteriaId}', [TabulationController::class, 'printCategory'])->name('tabulation.print-category');
@@ -157,10 +159,6 @@ Route::middleware(['auth', 'role:judge'])->group(function () {
     Route::post('/scores/finalize', [ScoreController::class, 'finalize'])->name('scores.finalize');
     Route::delete('/scores/bulk', BulkDeleteController::class)->name('scores.bulk-destroy');
     Route::resource('scores', ScoreController::class);
-
-    // Score Lock/Unlock
-    Route::post('/scores/{score}/lock', [ScoreController::class, 'lock'])->name('scores.lock');
-    Route::post('/scores/{score}/unlock', [ScoreController::class, 'unlock'])->name('scores.unlock');
 
     // Profile Management
     Route::get('/judge/profile', [AuthController::class, 'profile'])->name('judge.profile');

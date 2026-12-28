@@ -59,7 +59,7 @@
                         <img src="{{ asset($fullPath) }}" alt="{{ $contestant->name }}" class="card-img-top">
                     @else
                         <div class="no-image">
-                            <i class="fas fa-user"></i>
+                            <lucide-icon name="user"></lucide-icon>
                         </div>
                     @endif
                 </div>

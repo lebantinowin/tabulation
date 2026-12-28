@@ -197,7 +197,7 @@
         {{-- STEP 1: Enter Email --}}
         <div id="step1" class="step-container active">
             <div class="login-header">
-                <h2><i class="fas fa-shield-alt"></i> Admin Login</h2>
+                <h2><lucide-icon name="shield-check"></lucide-icon> Admin Login</h2>
                 <p>Enter your admin email to continue</p>
             </div>
 
@@ -216,7 +216,7 @@
                 </div>
 
                 <button type="submit" class="btn" id="btnStep1">
-                    Next <i class="fas fa-arrow-right"></i>
+                    Next <lucide-icon name="arrow-right"></lucide-icon>
                 </button>
             </form>
         </div>
@@ -224,7 +224,7 @@
         {{-- STEP 2: Enter / Create Password --}}
         <div id="step2" class="step-container">
             <div class="login-header">
-                <h2><i class="fas fa-lock"></i> <span id="step2-title">Secure Login</span></h2>
+                <h2><lucide-icon name="lock"></lucide-icon> <span id="step2-title">Secure Login</span></h2>
                 <p id="step2-greeting"></p>
             </div>
 
@@ -245,16 +245,16 @@
                             autocomplete="current-password"
                         >
                         <label for="admin_password" id="password-label">Password</label>
-                        <i class="fas fa-eye eye-icon" id="togglePwd"></i>
+                        <lucide-icon name="eye" class="eye-icon" id="togglePwd"></lucide-icon>
                     </div>
                 </div>
 
                 <button type="submit" class="btn" id="btnStep2">
-                    <i class="fas fa-sign-in-alt"></i> Login
+                    <lucide-icon name="log-in"></lucide-icon> Login
                 </button>
                 <button type="button" class="btn btn-secondary" onclick="goBack()"
                     style="background:#e0e0e0; color:#333; margin-top:0.5rem;">
-                    <i class="fas fa-arrow-left"></i> Back
+                    <lucide-icon name="arrow-left"></lucide-icon> Back
                 </button>
             </form>
         </div>
@@ -271,10 +271,10 @@
     togglePwd.addEventListener('click', function () {
         if (pwdInput.type === 'password') {
             pwdInput.type = 'text';
-            this.classList.replace('fa-eye', 'fa-eye-slash');
+            this.setAttribute('name', 'eye-off');
         } else {
             pwdInput.type = 'password';
-            this.classList.replace('fa-eye-slash', 'fa-eye');
+            this.setAttribute('name', 'eye');
         }
     });
 
@@ -304,7 +304,7 @@
 
         const btn = document.getElementById('btnStep1');
         const orig = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+        btn.innerHTML = '<lucide-icon name="loader-circle" class="icon-spin"></lucide-icon> Checking...';
         btn.disabled = true;
 
         fetch('{{ route("admin.verifyEmail") }}', {
@@ -363,7 +363,7 @@
     // ── Step 2: Submit animation ──
     document.getElementById('step2Form').addEventListener('submit', function () {
         const btn = document.getElementById('btnStep2');
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+        btn.innerHTML = '<lucide-icon name="loader-circle" class="icon-spin"></lucide-icon> Logging in...';
         btn.disabled = true;
     });
 </script>

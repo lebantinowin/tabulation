@@ -23,7 +23,7 @@
             @endif
             
             <p style="color: #666; margin-top: 0.2rem;">
-                <i class="fas fa-calendar"></i> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}
+                <lucide-icon name="calendar"></lucide-icon> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}
 
             @php
                 $statusClass = '';
@@ -58,12 +58,12 @@
         @auth
         @if(auth()->user()->isAdmin())
         <span id="autoRefreshTimer" class="badge badge-secondary" style="font-size: 0.8rem; font-weight: normal;">
-            <i class="fas fa-sync-alt fa-spin"></i> Refreshing in 60s
+            <lucide-icon name="refresh-cw" class="icon-spin"></lucide-icon> Refreshing in 60s
         </span>
         @endif
         @endauth
         <a href="{{ auth()->check() && auth()->user()->isJudge() ? route('judge.dashboard') : route('results.index') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> {{ auth()->check() && auth()->user()->isJudge() ? 'Back to Dashboard' : 'Back to Events' }}
+            <lucide-icon name="arrow-left"></lucide-icon> {{ auth()->check() && auth()->user()->isJudge() ? 'Back to Dashboard' : 'Back to Events' }}
         </a>
     </div>
 </div>
@@ -79,28 +79,34 @@
         </div>
     @endif
 
-    @auth
-    @if(auth()->user()->isAdmin())
-    <livewire:event-progress :event-id="$event->id" />
+    @php
+        $showProgress = auth()->user()?->isAdmin();
+    @endphp
+    @if($showProgress)
+        @if($errors->any())<div role="alert" class="alert alert-danger">{{ $errors->first() }}</div>@endif
+        <livewire:event-progress :event-id="$event->id" />
     @endif
-    @endauth
 
     <div class="card">
         <div class="flex justify-between items-center mb-4" style="flex-wrap: wrap; gap: 1rem;">
-            <h2 style="margin-bottom: 0;">Overall Rankings</h2>
-
-            @auth
-            @if(auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')
+            <div class="scoring-heading">
+                <h2>Overall Rankings</h2>
+                @unless($showProgress)
+                    <span class="badge {{ $event->results_locked ? 'badge-success' : 'badge-warning' }}">{{ $event->results_locked ? 'Results finalized' : 'Provisional results' }}</span>
+                @endunless
+            </div>
+            @if($showProgress)
             <div class="flex gap-2" style="flex-wrap: wrap; align-items: center;">
+                <a class="btn" href="{{ route('tabulation.export', ['event_id' => $event->id]) }}">Export CSV</a>
                 <button type="button" onclick="openPdfModal('{{ route('tabulation.print', ['event_id' => $event->id]) }}')" class="btn" style="background: var(--color-info);">
-                    <i class="fas fa-file-pdf"></i> Export PDF
+                    <lucide-icon name="file-down"></lucide-icon> Export PDF
                 </button>
                 @if(count($judges) > 0)
                 <div style="position: relative; display: inline-block;" id="exportJudgeWrap">
                     <button type="button" onclick="toggleDropdown('exportJudgeMenu')" class="btn"
                             style="background: var(--color-primary); display:flex; align-items:center; gap:0.4rem;">
-                        <i class="fas fa-print"></i> Export Judge
-                        <i class="fas fa-chevron-down" style="font-size:0.7rem;"></i>
+                        <lucide-icon name="printer"></lucide-icon> Export Judge
+                        <lucide-icon name="chevron-down" style="font-size:0.7rem;"></lucide-icon>
                     </button>
                     <div id="exportJudgeMenu"
                          style="display:none; position:absolute; top:110%; right:0; background:#fff; border:1px solid #ddd; border-radius:8px; box-shadow:0 4px 16px rgba(0,0,0,0.12); min-width:180px; z-index:999; overflow:hidden;">
@@ -109,24 +115,25 @@
                                target="_blank"
                                style="display:block; padding:0.6rem 1rem; font-size:0.85rem; color:#333; text-decoration:none; border-bottom:1px solid #f0f0f0;"
                                onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background='#fff'">
-                                <i class="fas fa-user" style="margin-right:6px; color:var(--color-primary);"></i>
+                                <lucide-icon name="user" style="margin-right:6px; color:var(--color-primary);"></lucide-icon>
                                 {{ $j->judge_number ? 'Judge ' . $j->judge_number : $j->name }}
                             </a>
                         @endforeach
                     </div>
                 </div>
                 @endif
-                @if(auth()->user()->isSuperAdmin())
+                @if(auth()->user()->isSuperAdmin() && !$event->results_locked)
                 <form action="{{ route('events.resetScores', $event->id) }}" method="POST" style="margin:0;" id="resetScoresForm">
                     @csrf
                     <button type="button" onclick="startResetScoresCountdown(document.getElementById('resetScoresForm'))" class="btn" style="background: var(--color-danger); color: white;">
-                        <i class="fas fa-trash-alt"></i> Reset Scores
+                        <lucide-icon name="trash-2"></lucide-icon> Reset Scores
                     </button>
                 </form>
                 @endif
             </div>
+            @else
+                <x-scoring-summary :event="$event" />
             @endif
-            @endauth
         </div>
 
         <style>
@@ -204,14 +211,14 @@
 
         <div class="scroll-btns-container">
             <button type="button" class="scroll-btn" onclick="document.getElementById('overallTableWrapper').scrollBy({left: -200, behavior: 'smooth'})">
-                <i class="fas fa-chevron-left"></i> Scroll Left
+                <lucide-icon name="chevron-left"></lucide-icon> Scroll Left
             </button>
             <button type="button" class="scroll-btn" onclick="document.getElementById('overallTableWrapper').scrollBy({left: 200, behavior: 'smooth'})">
-                Scroll Right <i class="fas fa-chevron-right"></i>
+                Scroll Right <lucide-icon name="chevron-right"></lucide-icon>
             </button>
         </div>
 
-        <div class="table-responsive" id="overallTableWrapper">
+        <div class="table-responsive ranking-table" id="overallTableWrapper">
             <table>
                 <thead>
                     <tr>
@@ -219,18 +226,12 @@
                         <th class="sticky-col-left-2">Contestant</th>
                         @if(count($criterias) > 0)
                             @foreach($criterias as $criteria)
-                                <th style="text-align: center; min-width: 120px;">C{{ $loop->iteration }}<br><small style="font-weight: 400; opacity: 0.75;">{{ $criteria->name }}<br>({{ $criteria->weight }}%)</small></th>
+                                <th style="text-align: center; min-width: 120px;">C{{ $loop->iteration }}<br><small style="font-weight: 400; opacity: 0.75;">{{ $criteria->name }}<br>({{ $criteria->scaleLabel($event) }})</small></th>
                             @endforeach
                         @endif
-                        @auth
-                        @if(auth()->user()->isSuperAdmin())
-                            <th class="sticky-col-right-only" style="text-align: center; line-height: 1.2;">Overall<br>Weighted<br>Score</th>
-                        @else
-                            <th class="sticky-col-right-only" style="text-align: center; line-height: 1.2;">Overall<br>Weighted<br>Score</th>
-                        @endif
-                        @else
-                            <th class="sticky-col-right-only" style="text-align: center; line-height: 1.2;">Overall<br>Weighted<br>Score</th>
-                        @endauth
+                        <th class="sticky-col-right-only" style="text-align: center; line-height: 1.2;">
+                            @if($event->usesPoints()) Total<br>Points @else Overall<br>Weighted<br>Score @endif
+                        </th>
                     </tr>
                 </thead>
                 <tbody id="resultsTableBody">
@@ -262,7 +263,7 @@
                                 @endif
                             </td>
                             <td class="sticky-col-left-2" style="background-color: inherit;">
-                                <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div class="ranking-contestant">
                                     @if($result['contestant']->image_url)
                                         <img src="{{ $result['contestant']->image_url }}" alt="{{ $result['contestant']->name }}" class="profile-image">
                                     @else
@@ -272,6 +273,7 @@
                                     @endif
                                     <div>
                                         <strong>{{ $result['contestant']->name }}</strong>
+                                        @isset($result['placement'])<br><strong>{{ $result['placement'] }}</strong>@endisset
                                         @if($result['contestant']->number)
                                             <br><small style="color: #666;">#{{ $result['contestant']->number }}</small>
                                         @endif
@@ -284,20 +286,14 @@
                                         @if(count($result['criteria_scores'][$criteria->id]['scores'] ?? []) == 0)
                                             <span class="badge badge-warning" style="background: #f39c12; color: #fff; font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px;" title="Not yet scored by any judge">Pending</span>
                                         @else
-                                            {{ number_format(($result['criteria_scores'][$criteria->id]['weighted'] ?? 0), 2) }}%
+                                            {{ $event->formatScore($result['criteria_scores'][$criteria->id]['weighted'] ?? 0, $criteria->max_points) }}
                                         @endif
                                     </td>
                                 @endforeach
                             @endif
-                            @auth
                             <td class="sticky-col-right-only" style="background-color: inherit; text-align: center;">
-                                <strong style="font-size: 1.1rem;">{{ number_format($result['total_score'], 2) }}%</strong>
+                                <strong style="font-size: 1.1rem;">{{ $event->formatScore($result['total_score']) }}</strong>
                             </td>
-                            @else
-                            <td class="sticky-col-right-only" style="background-color: inherit; text-align: center;">
-                                <strong style="font-size: 1.1rem;">{{ number_format($result['total_score'], 2) }}%</strong>
-                            </td>
-                            @endauth
                         </tr>
                     @endforeach
                 </tbody>
@@ -322,12 +318,13 @@
             <div id="criteria_{{ $criteria->id }}" class="tab-content {{ $index == 0 ? 'active' : '' }}">
                 <div class="card">
                     <div class="flex justify-between items-center mb-4" style="flex-wrap: wrap; gap: 1rem;">
-                        <h3 style="margin-bottom: 0;">{{ $criteria->name }} - Breakdown (Weight: {{ $criteria->weight }}%)</h3>
+                        <h3 style="margin-bottom: 0;">{{ $criteria->name }} - Breakdown ({{ $event->usesPoints() ? 'Maximum' : 'Weight' }} {{ $criteria->scaleLabel($event) }})</h3>
 
                         @auth
                         @if(auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')
+                        <a class="btn btn-sm" href="{{ route('tabulation.export-category', $criteria) }}">Export CSV</a>
                         <button type="button" onclick="openPdfModal('{{ route('tabulation.print-category', ['criteriaId' => $criteria->id]) }}')" class="btn btn-sm" style="background: var(--color-info); padding: 0.4rem 0.8rem; font-size: 0.85rem;">
-                            <i class="fas fa-file-pdf"></i> Export PDF
+                            <lucide-icon name="file-down"></lucide-icon> Export PDF
                         </button>
                         @endif
                         @endauth
@@ -335,14 +332,14 @@
 
                     <div class="scroll-btns-container">
                         <button type="button" class="scroll-btn" onclick="document.getElementById('criteriaTableWrapper_{{ $criteria->id }}').scrollBy({left: -200, behavior: 'smooth'})">
-                            <i class="fas fa-chevron-left"></i> Scroll Left
+                            <lucide-icon name="chevron-left"></lucide-icon> Scroll Left
                         </button>
                         <button type="button" class="scroll-btn" onclick="document.getElementById('criteriaTableWrapper_{{ $criteria->id }}').scrollBy({left: 200, behavior: 'smooth'})">
-                            Scroll Right <i class="fas fa-chevron-right"></i>
+                            Scroll Right <lucide-icon name="chevron-right"></lucide-icon>
                         </button>
                     </div>
 
-                    <div class="table-responsive" id="criteriaTableWrapper_{{ $criteria->id }}">
+                    <div class="table-responsive ranking-table" id="criteriaTableWrapper_{{ $criteria->id }}">
                         <table>
                             <thead>
                                 <tr>
@@ -355,7 +352,7 @@
                                         @endforeach
                                     @endif
                                     @endauth
-                                    <th class="sticky-col-right-only" style="text-align: center; line-height: 1.2;">Weighted<br>Score</th>
+                                    <th class="sticky-col-right-only" style="text-align: center; line-height: 1.2;">@if($event->usesPoints()) Average<br>Points @else Weighted<br>Score @endif</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -381,7 +378,7 @@
                                             @endif
                                         </td>
                                         <td class="sticky-col-left-2" style="background-color: inherit;">
-                                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                            <div class="ranking-contestant">
                                                 @if($cr['contestant']->image_url)
                                                     <img src="{{ $cr['contestant']->image_url }}" alt="{{ $cr['contestant']->name }}" class="profile-image-sm">
                                                 @else
@@ -407,7 +404,9 @@
                                                     @endphp
                                                     @if($judgeScore)
                                                         <div>{{ number_format($judgeScore->score, 2) }}</div>
-                                                        <small style="color: var(--color-muted); font-size: 0.75rem;">{{ number_format(($judgeScore->score / max(1, $cr['max_points'])) * $cr['weight'], 2) }}%</small>
+                                                        @unless($event->usesPoints())
+                                                            <small class="text-muted">{{ $event->formatScore($criteria->contribution($judgeScore->score, $event)) }}</small>
+                                                        @endunless
                                                     @else
                                                         <span style="color: #ccc;">-</span>
                                                     @endif
@@ -420,7 +419,7 @@
                                             @if($cr['scores_count'] == 0)
                                                 <span class="badge badge-warning" style="background: #f39c12; color: #fff; font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px;">Pending</span>
                                             @else
-                                                <strong style="font-size: 1.05rem;">{{ number_format($cr['weighted'], 2) }}%</strong>
+                                                <strong style="font-size: 1.05rem;">{{ $event->formatScore($cr['weighted'], $criteria->max_points) }}</strong>
                                             @endif
                                         </td>
                                     </tr>
@@ -434,7 +433,9 @@
     @endif
 @endif
 
-@include('partials.pdf_signature_modal')
+@if(auth()->user()?->isAdmin())
+    @include('partials.pdf_signature_modal')
+@endif
 
 <script>
 function switchCriteriaTab(tabId, btnEl) {
@@ -467,47 +468,13 @@ document.addEventListener('click', function(e) {
 });
 
 function startResetScoresCountdown(formEl) {
-    confirmAction('Are you sure you want to reset ALL scores to zero? This action cannot be undone.', function() {
-        
-        // The confirmProceed() function closes the modal, so we must re-open it for the countdown
-        document.getElementById('confirmModal').classList.add('active');
-        
-        // Start countdown
-        const titleEl = document.getElementById('confirmTitle');
-        const messageEl = document.getElementById('confirmMessage');
-        const okBtn = document.getElementById('confirmOkBtn');
-        const cancelBtn = document.getElementById('confirmCancelBtn');
-        const iconEl = document.getElementById('confirmIcon');
-
-        titleEl.innerText = 'Resetting Scores';
-        iconEl.innerHTML = '<i class="fas fa-exclamation-triangle" style="color: var(--color-danger);"></i>';
-        
-        // Hide Confirm button, only show Cancel
-        okBtn.style.display = 'none';
-        cancelBtn.style.display = 'inline-flex';
-        cancelBtn.style.alignItems = 'center';
-        cancelBtn.style.justifyContent = 'center';
-        cancelBtn.innerHTML = '<i class="fas fa-times" style="margin-right: 6px;"></i> Cancel Reset';
-        
-        let seconds = 5;
-        messageEl.innerHTML = `All scores will be permanently deleted in <br><strong style="font-size: 3rem; color: var(--color-danger); display: block; margin: 1rem 0;">${seconds}</strong>`;
-
-        // Reuse _logoutTimer from app.blade.php so closeConfirmModal automatically clears it
-        if (typeof _logoutTimer !== 'undefined' && _logoutTimer) {
-            clearInterval(_logoutTimer);
-        }
-
-        window._logoutTimer = setInterval(() => {
-            seconds--;
-            if (seconds <= 0) {
-                clearInterval(window._logoutTimer);
-                formEl.submit();
-            } else {
-                messageEl.innerHTML = `All scores will be permanently deleted in <br><strong style="font-size: 3rem; color: var(--color-danger); display: block; margin: 1rem 0;">${seconds}</strong>`;
-            }
-        }, 1000);
-        
-    }, {title: 'Reset All Scores?'});
+    confirmAction('Clear all scores, judge finalizations and overrides for this event? Judges will need to score again.', () => {
+        startActionCountdown({
+            title: 'Resetting Scores', message: 'All scores will be cleared in',
+            cancel: 'Cancel Reset', icon: 'triangle-alert',
+            onComplete: () => formEl.submit(),
+        });
+    }, { title: 'Reset All Scores?' });
 }
 
 function setPerforming(contestantId, isActive) {
@@ -598,7 +565,7 @@ function updateScrollButtonsVisibility() {
                 const leftSticky = wrapper.querySelector('.sticky-col-left-2');
                 const rightSticky = wrapper.querySelector('.sticky-col-right-2') || wrapper.querySelector('.sticky-col-right-only');
                 
-                if (wrapper.offsetWidth > 600) {
+                if (leftSticky && getComputedStyle(leftSticky).position === 'sticky') {
                     if (leftSticky) {
                         const leftWidth = leftSticky.getBoundingClientRect().right - wrapper.getBoundingClientRect().left;
                         btnsContainer.style.paddingLeft = Math.max(0, leftWidth) + 'px';
@@ -635,7 +602,7 @@ setInterval(() => {
     secondsLeft--;
     const timerEl = document.getElementById('autoRefreshTimer');
     if (timerEl) {
-        timerEl.innerHTML = `<i class="fas fa-sync-alt fa-spin"></i> Refreshing in ${secondsLeft}s`;
+        timerEl.innerHTML = `<lucide-icon name="refresh-cw" class="icon-spin"></lucide-icon> Refreshing in ${secondsLeft}s`;
     }
     
     if (secondsLeft <= 0) {

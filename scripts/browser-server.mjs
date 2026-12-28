@@ -22,9 +22,15 @@ mkdirSync(folder, { recursive: true });
 const database = path.join(folder, `browser-tests-${port}.sqlite`);
 // Only this dedicated fixture database is reset. The application's configured database is never used.
 writeFileSync(database, '');
+// Upload tests must never write contestant photos into the application's public storage.
+const storage = path.join(folder, 'browser-storage-' + port);
+for (const dir of ['app/public', 'framework/views', 'framework/sessions', 'framework/cache/data', 'logs']) {
+    mkdirSync(path.join(storage, dir), { recursive: true });
+}
 const env = {
     ...process.env, APP_ENV: 'e2e', APP_URL: `http://127.0.0.1:${port}`, APP_DEBUG: 'true',
     APP_KEY: `base64:${Buffer.alloc(32, 't').toString('base64')}`,
+    LARAVEL_STORAGE_PATH: storage,
     DB_URL: '', DB_CONNECTION: 'sqlite', DB_DATABASE: database,
     SESSION_DRIVER: 'file', CACHE_STORE: 'array', QUEUE_CONNECTION: 'sync',
 };

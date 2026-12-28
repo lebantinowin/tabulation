@@ -6,7 +6,7 @@
 <div class="page-header">
     <h1>Criteria Management</h1>
     <a href="{{ route('criteria.create') }}" class="btn btn-primary" title="Create New Criteria">
-        <i class="fas fa-plus"></i> Create Criteria
+        <lucide-icon name="plus"></lucide-icon> Create Criteria
     </a>
 </div>
 
@@ -22,7 +22,7 @@
         <tr>
             <x-bulk-column resource="criteria" />
             <th>Name</th>
-            <th>Weight</th>
+            <th>Weight or points</th>
             <th>Event</th>
             <th>Actions</th>
         </tr>
@@ -32,21 +32,21 @@
         <tr>
             <x-bulk-column resource="criteria" :id="$criteria->id" :label="$criteria->name" :disabled="(bool) $criteria->event?->results_locked" />
             <td>{{ $criteria->name }}</td>
-            <td>{{ $criteria->weight }}%</td>
+            <td>{{ $criteria->scaleLabel($criteria->event) }}</td>
             <td>{{ $criteria->event->name ?? 'N/A' }}</td>
             <td>
                 <div class="actions" style="display: flex; gap: 0.5rem;">
                     <a href="{{ route('criteria.show', $criteria->id) }}" class="btn-icon btn-icon-view" title="View Criteria Details">
-                        <i class="fas fa-eye"></i>
+                        <lucide-icon name="eye"></lucide-icon>
                     </a>
                     <a href="{{ route('criteria.edit', $criteria->id) }}" class="btn-icon btn-icon-edit" title="Edit Criteria">
-                        <i class="fas fa-edit"></i>
+                        <lucide-icon name="square-pen"></lucide-icon>
                     </a>
                     <form action="{{ route('criteria.destroy', $criteria->id) }}" method="POST" style="display: inline;" id="deleteCriteriaForm{{ $criteria->id }}">
                         @csrf
                         @method('DELETE')
                         <button type="button" class="btn-icon btn-icon-delete" onclick="confirmForm(document.getElementById('deleteCriteriaForm{{ $criteria->id }}'), 'This criteria will be removed from all events.', {title: 'Delete Criteria?'})" title="Delete Criteria">
-                            <i class="fas fa-trash"></i>
+                            <lucide-icon name="trash-2"></lucide-icon>
                         </button>
                     </form>
                 </div>

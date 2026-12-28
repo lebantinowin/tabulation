@@ -6,7 +6,7 @@
 <div class="page-header">
     <h1>Contestant Details</h1>
     <a href="{{ route('contestants.index') }}" class="btn" title="Back to Contestants List">
-        <i class="fas fa-arrow-left"></i> Back
+        <lucide-icon name="arrow-left"></lucide-icon> Back
     </a>
 </div>
 
@@ -67,7 +67,7 @@
                  style="position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.5rem;">
                 <a href="{{ route('contestants.edit', $contestant->id) }}"
                    class="btn-icon btn-icon-edit" title="Edit Contestant">
-                    <i class="fas fa-edit"></i>
+                    <lucide-icon name="square-pen"></lucide-icon>
                 </a>
                 <form action="{{ route('contestants.destroy', $contestant->id) }}"
                       method="POST" style="display: inline;">
@@ -76,7 +76,7 @@
                     <button type="button" class="btn-icon btn-icon-delete"
                             onclick="confirmForm(this.closest('form'), 'This contestant and all their scores will be deleted.', {title: 'Delete Contestant?'})"
                             title="Delete Contestant">
-                        <i class="fas fa-trash"></i>
+                        <lucide-icon name="trash-2"></lucide-icon>
                     </button>
                 </form>
             </div>

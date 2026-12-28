@@ -6,7 +6,7 @@
 <div class="page-header">
     <h1>Judge Details</h1>
     <a href="{{ route('judges.index') }}" class="btn" title="Back to Judges List">
-        <i class="fas fa-arrow-left"></i> Back
+        <lucide-icon name="arrow-left"></lucide-icon> Back
     </a>
 </div>
 
@@ -68,7 +68,7 @@
                  style="position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.5rem;">
                 <a href="{{ route('judges.edit', $judge->id) }}"
                    class="btn-icon btn-icon-edit" title="Edit Judge">
-                    <i class="fas fa-edit"></i>
+                    <lucide-icon name="square-pen"></lucide-icon>
                 </a>
                 <form action="{{ route('judges.destroy', $judge->id) }}"
                       method="POST" style="display: inline;">
@@ -77,7 +77,7 @@
                     <button type="button" class="btn-icon btn-icon-delete"
                             onclick="confirmForm(this.closest('form'), 'This judge will be permanently deleted.', {title: 'Delete Judge?'})"
                             title="Delete Judge">
-                        <i class="fas fa-trash"></i>
+                        <lucide-icon name="trash-2"></lucide-icon>
                     </button>
                 </form>
             </div>
@@ -95,11 +95,11 @@
                         {{ $judge->login_code ?? 'N/A' }}
                     </span>
                     <button type="button" class="btn-icon" id="copyBtn" onclick="copyLoginCode()" title="Copy Login Code">
-                        <i class="fas fa-copy"></i>
+                        <lucide-icon name="copy"></lucide-icon>
                     </button>
                     @if(auth()->user()->isSuperAdmin())
                     <a href="{{ route('judges.edit', $judge->id) }}" class="btn-icon" title="Regenerate Login Code">
-                        <i class="fas fa-sync-alt"></i>
+                        <lucide-icon name="refresh-cw"></lucide-icon>
                     </a>
                     @endif
                 </div>
@@ -119,7 +119,7 @@
                                 class="btn-icon {{ $judge->is_active ? 'btn-icon-delete' : 'btn-icon-view' }}"
                                 onclick="confirmForm(document.getElementById('toggleActiveForm'), 'Are you sure you want to {{ $judge->is_active ? 'deactivate' : 'activate' }} this judge?', {title: '{{ $judge->is_active ? 'Deactivate' : 'Activate' }} Judge?', danger: '{{ $judge->is_active ? 'high' : 'medium' }}'})"
                                 title="{{ $judge->is_active ? 'Deactivate' : 'Activate' }} Judge">
-                            <i class="fas fa-{{ $judge->is_active ? 'ban' : 'check' }}"></i>
+                            <lucide-icon name="{{ $judge->is_active ? 'ban' : 'check' }}"></lucide-icon>
                         </button>
                     </form>
                     @endif
@@ -202,10 +202,10 @@ function copyLoginCode() {
     function onSuccess() {
         // Change icon to checkmark briefly
         var btn = document.getElementById('copyBtn');
-        btn.innerHTML = '<i class="fas fa-check"></i>';
-        setTimeout(function () { btn.innerHTML = '<i class="fas fa-copy"></i>'; }, 2000);
+        btn.innerHTML = '<lucide-icon name="check"></lucide-icon>';
+        setTimeout(function () { btn.innerHTML = '<lucide-icon name="copy"></lucide-icon>'; }, 2000);
 
-        showBanner('<i class="fas fa-check-circle"></i> Login code <strong>' + loginCode + '</strong> copied to clipboard!');
+        showBanner('<lucide-icon name="circle-check"></lucide-icon> Login code <strong>' + loginCode + '</strong> copied to clipboard!');
     }
 
     // Modern clipboard API (works on HTTPS or localhost)
@@ -227,7 +227,7 @@ function copyLoginCode() {
             document.execCommand('copy');
             onSuccess();
         } catch (e) {
-            showBanner('<i class="fas fa-exclamation-circle"></i> Could not copy. Please copy manually: <strong>' + loginCode + '</strong>');
+            showBanner('<lucide-icon name="circle-alert"></lucide-icon> Could not copy. Please copy manually: <strong>' + loginCode + '</strong>');
         }
         document.body.removeChild(temp);
     }

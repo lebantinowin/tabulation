@@ -140,3 +140,20 @@ test('a rejected cell does not prevent other valid cells from syncing', async ()
     assert.equal(queue.entries().length, 1);
     assert.equal(queue.entries()[0].data.criteria_id, 1);
 });
+
+test('a mismatched acknowledgement cannot remove the queued score', async () => {
+    for (const wrong of [{ criteria_id: 3 }, { contestant_id: 2 }, { score: 0 }, { id: null }]) {
+        const { queue } = fixture({ send: async data => confirmed({ ...data, ...wrong }) });
+        const pending = queue.enqueue(cell());
+        await queue.flush();
+        assert.equal(queue.entries()[0].revision, pending.revision);
+        assert.match(queue.entries()[0].error, /did not confirm/);
+    }
+});
+
+test('a saved zero matches a decimal-formatted acknowledgement', async () => {
+    const { queue } = fixture({ send: async data => confirmed({ ...data, score: '0.00' }) });
+    queue.enqueue(cell('0'));
+    await queue.flush();
+    assert.deepEqual(queue.entries(), []);
+});

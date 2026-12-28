@@ -68,7 +68,7 @@ class ScoringIntegrityTest extends TestCase
         $replacement = $this->submit(['score' => 45]);
         $this->assertSame($score->id, $replacement->id);
         $this->assertSame(1, Score::withTrashed()->count());
-        $this->assertFalse($replacement->is_locked);
+        $this->assertNull($replacement->finalized_at);
     }
 
     public function test_inactive_judges_cannot_write(): void
@@ -88,8 +88,7 @@ class ScoringIntegrityTest extends TestCase
         $score = $this->submit();
         Criteria::create(['event_id' => $this->event->id, 'name' => 'Missing', 'weight' => 0]);
         $this->postJson(route('scores.finalize'))->assertUnprocessable();
-        $this->postJson(route('scores.lock', $score), ['score_ids' => [$score->id]])->assertUnprocessable();
-        $this->assertFalse($score->fresh()->is_locked);
+        $this->assertNull($score->fresh()->finalized_at);
     }
 
     public function test_results_require_all_judges_and_criteria_before_finalization(): void
@@ -113,12 +112,20 @@ class ScoringIntegrityTest extends TestCase
         $this->actingAs($this->judge);
         $this->postJson(route('scores.store'), $this->payload(['score' => 45]))->assertStatus(423);
         $this->putJson(route('scores.update', $score), $this->payload(['score' => 45]))->assertStatus(423);
-        $this->postJson(route('scores.unlock', $score))->assertStatus(423);
         $this->deleteJson(route('scores.destroy', $score))->assertStatus(423);
         $this->assertEquals(40, $score->fresh()->score);
         $this->actingAs($admin)->post(route('tabulation.unlock'), ['event_id' => $this->event->id])->assertSessionHas('success');
-        $this->actingAs($this->judge)->post(route('scores.unlock', $score))->assertSessionHas('success');
-        $this->submit(['score' => 45]);
+        $this->actingAs($this->judge)->postJson(route('scores.store'), $this->payload())->assertStatus(423);
+        $this->actingAs($admin)->post(route('events.resetScores', $this->event))->assertSessionHas('success');
+        $this->assertNull(Score::withTrashed()->findOrFail($score->id)->finalized_at);
+        $this->assertSoftDeleted($score);
+        $this->actingAs($this->judge)->postJson(route('scores.store'), $this->payload(['score_revision' => 0]))
+            ->assertJsonValidationErrors('score');
+        $this->assertDatabaseMissing('scores', ['id' => $score->id, 'deleted_at' => null]);
+        $replacement = $this->submit(['score' => 45, 'score_revision' => 1]);
+        $this->assertNull($replacement->finalized_at);
+        $this->postJson(route('scores.finalize'), ['score_revision' => 0])->assertJsonValidationErrors('score');
+        $this->post(route('scores.finalize'), ['score_revision' => 1])->assertSessionHas('success');
     }
 
     public function test_weights_must_total_100_before_finalization(): void

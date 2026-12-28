@@ -37,12 +37,12 @@
             {{-- Server-side error --}}
             @error('judge_number')
                 <small style="color: #e53e3e; display: block; margin-top: 4px;">
-                    <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                    <lucide-icon name="circle-alert"></lucide-icon> {{ $message }}
                 </small>
             @enderror
             {{-- JS live warning --}}
             <div id="judgeNumberWarning" style="display:none; margin-top: 6px; padding: 6px 10px; background: #fff3cd; border: 1px solid #f39c12; border-radius: 6px; color: #856404; font-size: 0.85rem;">
-                <i class="fas fa-exclamation-triangle"></i> <span id="judgeNumberWarningText"></span>
+                <lucide-icon name="triangle-alert"></lucide-icon> <span id="judgeNumberWarningText"></span>
             </div>
             <small style="color: var(--color-muted);">Numbers are per-event — Judge 1 in one event is separate from Judge 1 in another.</small>
             <div id="takenNumbersHint" style="margin-top: 4px; font-size: 0.82rem; color: var(--color-muted);"></div>
@@ -69,7 +69,7 @@ function updateTakenNumbers() {
     const taken = takenNumbers[eventId] || [];
 
     if (taken.length > 0) {
-        hint.innerHTML = '<i class="fas fa-info-circle"></i> Taken numbers for this event: <strong>' + taken.sort((a,b)=>a-b).map(n => 'J' + n).join(', ') + '</strong>';
+        hint.innerHTML = '<lucide-icon name="info"></lucide-icon> Taken numbers for this event: <strong>' + taken.sort((a,b)=>a-b).map(n => 'J' + n).join(', ') + '</strong>';
     } else {
         hint.innerHTML = '';
     }

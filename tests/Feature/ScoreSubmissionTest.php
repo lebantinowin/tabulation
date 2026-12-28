@@ -119,13 +119,14 @@ class ScoreSubmissionTest extends TestCase
     {
         $otherJudge = User::factory()->create(['role' => 'judge', 'event_id' => $this->event->id]);
         $payload = $this->payload([
-            'judge_id' => $otherJudge->id, 'is_locked' => true, 'locked_at' => now()->toDateTimeString(),
+            'judge_id' => $otherJudge->id, 'is_locked' => true, 'locked_at' => now()->toDateTimeString(), 'finalized_at' => now(),
         ]);
         $this->postJson(route('scores.store'), $payload)->assertOk();
         $score = Score::sole();
         $this->assertEquals($this->judge->id, $score->judge_id);
         $this->assertFalse((bool) $score->is_locked);
         $this->assertNull($score->locked_at);
+        $this->assertNull($score->finalized_at);
 
         $this->putJson(route('scores.update', $score), $payload)->assertRedirect(route('scores.index'));
         $score->refresh();
@@ -134,42 +135,65 @@ class ScoreSubmissionTest extends TestCase
         $this->assertNull($score->locked_at);
     }
 
-    public function test_locked_autosave_returns_json_and_preserves_the_score(): void
+    public function test_finalized_score_cannot_be_updated_or_deleted_and_old_endpoints_are_gone(): void
     {
-        $score = $this->score(['is_locked' => true, 'locked_at' => now()]);
-        $this->postJson(route('scores.store'), $this->payload(['score' => 45, 'is_locked' => false]))
-            ->assertStatus(423)->assertJsonPath('message', 'Cannot update a locked score.');
+        $score = $this->score(['finalized_at' => now()]);
+        $this->postJson(route('scores.store'), $this->payload(['score' => 45, 'finalized_at' => null]))
+            ->assertStatus(423)->assertJsonPath('message', 'Cannot update a finalized score.');
+        $this->putJson(route('scores.update', $score), $this->payload())->assertStatus(423);
+        $this->getJson(route('scores.edit', $score))->assertStatus(423);
+        $this->deleteJson(route('scores.destroy', $score))->assertStatus(423);
         $this->assertEquals(40, $score->fresh()->score);
-        $this->assertTrue((bool) $score->fresh()->is_locked);
+        $this->assertNotNull($score->fresh()->finalized_at);
+        $this->postJson('/scores/'.$score->id.'/unlock')->assertNotFound();
+        $this->postJson('/scores/'.$score->id.'/lock')->assertNotFound();
     }
 
-    public function test_bulk_lock_rejects_other_judges_scores_without_partial_changes(): void
+    public function test_finalization_is_scoped_to_the_current_judge_and_event_and_is_idempotent(): void
     {
-        $ownScore = $this->score();
+        $own = $this->score();
         $otherJudge = User::factory()->create(['role' => 'judge', 'event_id' => $this->event->id]);
-        $otherScore = $this->score(['judge_id' => $otherJudge->id]);
-
-        $this->postJson(route('scores.lock', $ownScore), ['score_ids' => [$ownScore->id, $otherScore->id]])->assertForbidden();
-        $this->assertFalse((bool) $ownScore->fresh()->is_locked);
-        $this->assertFalse((bool) $otherScore->fresh()->is_locked);
+        $other = $this->score(['judge_id' => $otherJudge->id]);
+        $this->postJson(route('scores.finalize'), ['score_ids' => [$own->id, $other->id]])->assertUnprocessable();
+        $this->assertNull($own->fresh()->finalized_at);
+        $this->post(route('scores.finalize'))->assertSessionHas('success')->assertSessionHas('show_feedback_modal');
+        $time = $own->fresh()->finalized_at;
+        $this->assertNotNull($time);
+        $this->assertFalse($own->fresh()->is_locked);
+        $this->assertNull($other->fresh()->finalized_at);
+        $this->travel(2)->minutes();
+        $this->post(route('scores.finalize'))->assertSessionHas('success');
+        $this->assertTrue($time->equalTo($own->fresh()->finalized_at));
+        $this->get(route('scores.index'))->assertOk()->assertDontSee('Unlock to edit')
+            ->assertDontSee('id="finalize-scores"', false)->assertSee('All scores finalized');
     }
 
-    public function test_bulk_lock_rejects_scores_from_a_previous_event(): void
+    public function test_finalization_cannot_follow_judge_to_another_event(): void
     {
         $score = $this->score();
         $otherEvent = Event::create(['name' => 'Next show', 'date' => '2026-12-04']);
         $this->judge->update(['event_id' => $otherEvent->id]);
-
-        $this->postJson(route('scores.lock', $score), ['score_ids' => [$score->id]])->assertForbidden();
-        $this->assertFalse((bool) $score->fresh()->is_locked);
+        $this->postJson(route('scores.finalize'), ['event_id' => $this->event->id])->assertJsonValidationErrors('event_id');
+        $this->postJson(route('scores.finalize'))->assertUnprocessable();
+        $this->assertNull($score->fresh()->finalized_at);
     }
 
-    public function test_judge_can_lock_their_own_scores(): void
+    public function test_feedback_requires_a_finalized_sheet_and_can_be_revised_once_saved(): void
     {
-        $score = $this->score();
-        $this->post(route('scores.lock', $score), ['score_ids' => [$score->id]])->assertSessionHas('success');
-        $this->assertTrue((bool) $score->fresh()->is_locked);
-        $this->assertNotNull($score->fresh()->locked_at);
+        $this->score();
+        $url = route('judge.feedback.store');
+        $this->postJson($url, ['rating' => 4])->assertUnprocessable();
+        $this->post(route('scores.finalize'))->assertSessionHas('show_feedback_modal');
+        $this->get(route('scores.index'))->assertOk()->assertSee('How was your judging experience?');
+        $this->postJson($url, ['rating' => 6])->assertJsonValidationErrors('rating');
+        $this->postJson($url, ['rating' => 4, 'event_id' => 9999])->assertJsonValidationErrors('event_id');
+        $this->post($url, ['rating' => 4, 'suggestion' => 'Feedback'])->assertSessionHas('success');
+        $this->get(route('scores.index'))->assertSee('Update feedback');
+        $this->post($url, ['rating' => 5, 'suggestion' => 'Revised'])->assertSessionHas('success');
+        $this->assertDatabaseCount('judge_feedback', 1);
+        $this->assertDatabaseHas('judge_feedback', [
+            'judge_id' => $this->judge->id, 'event_id' => $this->event->id, 'rating' => 5, 'suggestion' => 'Revised',
+        ]);
     }
 
     public function test_create_form_ignores_requested_event_and_uses_judges_assignment(): void

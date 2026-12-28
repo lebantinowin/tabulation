@@ -11,6 +11,9 @@
 <div class="card">
     <form method="POST" action="{{ route('events.update', $event->id) }}" enctype="multipart/form-data">
         @csrf
+        @if($errors->any())
+            <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
+        @endif
         @method('PUT')
         
         <div class="form-group">
@@ -81,6 +84,8 @@
             </select>
         </div>
         
+        @include('admin.events.scoring-method')
+
         <div class="actions">
             <button type="submit" class="btn">Update Event</button>
             <a href="{{ route('events.index') }}" class="btn btn-secondary">Cancel</a>

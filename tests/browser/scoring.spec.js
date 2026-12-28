@@ -19,6 +19,8 @@ test('tablet scoring saves automatically and survives reload without script erro
     const form = page.locator('.score-cell').first();
     await form.locator('input').fill('37.5');
     await expect(form).toHaveAttribute('data-saved', '37.50');
+    await expect(page.locator('#manage-scores, #bulk-scores')).toHaveCount(0);
+    await expect(page.locator('.contestant-progress').first()).toHaveText('1 of 2 scored');
     await expect(form.locator('.cell-status')).toHaveText('Saved \u00b7 can be updated');
     await page.reload();
     await expect(page.locator('.score-cell').first().locator('input')).toHaveValue('37.50');
@@ -51,6 +53,7 @@ test('offline edits are queued and acknowledged when the connection returns', as
     await context.setOffline(true);
     await form.locator('input').fill('42');
     await expect(form.locator('.cell-status')).toContainText('Pending');
+    await expect(page.locator('.contestant-progress').first()).toHaveText('Update pending');
     expect((await pending(page))[0].data.score).toBe('42');
     await expect(page.locator('#finalize-scores')).toBeDisabled();
     await context.setOffline(false);
@@ -61,13 +64,32 @@ test('offline edits are queued and acknowledged when the connection returns', as
 test('phone controls remain usable without horizontal page overflow', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await loginJudge(page, 'E2E002');
+    const summary = page.locator('.page-header .scoring-summary');
+    await expect(summary).toContainText('Percentage-Based');
+    await expect(summary).toContainText('100% maximum');
+    await expect(summary).toBeInViewport({ ratio: 1 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     expect(overflow).toBe(false);
     const input = await page.locator('.score-cell input').first().boundingBox();
-    const button = await page.locator('.score-cell button').first().boundingBox();
+    await expect(page.locator('.score-cell button')).toHaveCount(0);
     expect(input.height).toBeGreaterThanOrEqual(44);
-    expect(button.height).toBeGreaterThanOrEqual(44);
     await page.screenshot({ path: 'test-results/phone-scoring.png', fullPage: true });
+});
+
+test('criterion limits clamp immediately on the autosave, create and edit forms', async ({ page }) => {
+    await loginJudge(page);
+    const cell = page.locator('.score-cell').first();
+    await cell.locator('input').fill('55');
+    await expect(cell.locator('input')).toHaveValue('50');
+    await expect(cell).toHaveAttribute('data-saved', '50.00');
+    const id = await cell.getAttribute('data-score-id');
+    await page.goto('/scores/create');
+    await page.locator('#criteria_id').selectOption({ index: 1 });
+    await page.locator('#score').fill('51');
+    await expect(page.locator('#score')).toHaveValue('50');
+    await page.goto('/scores/' + id + '/edit');
+    await page.locator('#score').fill('50.01');
+    await expect(page.locator('#score')).toHaveValue('50');
 });
 
 test('admin progress updates when a judge saves, without reloading the page', async ({ page, browser }) => {
@@ -103,6 +125,7 @@ test('admin progress updates when a judge saves, without reloading the page', as
 });
 
 test('judges finalize complete sheets and the administrator finalizes the event', async ({ page }) => {
+    test.setTimeout(125000);
     for (const [code, value] of [['E2E001', '35'], ['E2E002', '40']]) {
         await loginJudge(page, code);
         await page.locator('details').evaluateAll(cards => cards.forEach(card => { card.open = true; }));
@@ -110,9 +133,31 @@ test('judges finalize complete sheets and the administrator finalizes the event'
             await form.locator('input').fill(value);
             await expect(form).toHaveAttribute('data-saved', `${value}.00`);
         }
-        page.once('dialog', dialog => dialog.accept());
         await page.locator('#finalize-scores').click();
-        await expect(page.locator('.score-cell input:disabled')).toHaveCount(4);
+        await expect(page.locator('#confirmTitle')).toHaveText('Finalize all scores?');
+        await page.locator('#confirmOkBtn').click();
+        await expect(page.locator('#confirmMessage strong')).toHaveText('5');
+        if (code === 'E2E001') {
+            await page.locator('#confirmCancelBtn').click();
+            await expect(page.locator('#confirmModal')).toBeHidden();
+            await expect(page.locator('.score-cell input:enabled')).toHaveCount(4);
+            await page.locator('#finalize-scores').click();
+            await page.locator('#confirmOkBtn').click();
+        }
+        const start = Date.now();
+        await expect(page.locator('.score-cell input:disabled')).toHaveCount(4, { timeout: 15000 });
+        expect(Date.now() - start).toBeGreaterThanOrEqual(4500);
+        await expect(page.locator('.contestant-scorecard[open]')).toHaveCount(0);
+        await expect(page.locator('#finalize-scores')).toHaveCount(0);
+        await expect(page.locator('#feedbackModal')).toBeVisible();
+        await page.locator('#feedbackModal .feedback-star').nth(3).click();
+        await page.locator('#feedback-suggestion').fill('Review test');
+        await page.getByRole('button', { name: 'Submit feedback' }).click();
+        await page.getByRole('button', { name: 'Update feedback' }).click();
+        await expect(page.locator('#feedback-suggestion')).toHaveValue('Review test');
+        await page.locator('#feedbackModal .feedback-star').last().click();
+        await page.getByRole('button', { name: 'Save feedback' }).click();
+        await expect(page.locator('.alert-success')).toContainText('Feedback updated');
     }
     await page.goto('/admin');
     await page.locator('#admin_email').fill('admin@example.test');
@@ -135,4 +180,19 @@ test('judges finalize complete sheets and the administrator finalizes the event'
     await loginJudge(page);
     await expect(page.locator('.score-cell input:disabled')).toHaveCount(4);
     await expect(page.locator('#judge-scoring')).toContainText('This event is closed for scoring');
+    await page.goto('/superadmin');
+    await page.locator('#sa_email').fill('superadmin@example.test');
+    await page.locator('#sa_password').fill('browser-test-only');
+    await page.locator('#sa-submit-btn').click();
+    await page.waitForURL('**/admin/dashboard');
+    await page.goto('/results/1');
+    await page.getByRole('button', { name: 'Reopen results' }).click();
+    await page.getByRole('button', { name: 'Reset Scores' }).click();
+    await page.locator('#confirmOkBtn').click();
+    await expect(page.locator('#confirmTitle')).toHaveText('Resetting Scores');
+    await expect(page.locator('.event-progress')).toContainText('0 of 8 scores saved', { timeout: 15000 });
+    await loginJudge(page);
+    await expect(page.locator('.score-cell input:enabled')).toHaveCount(4);
+    await page.locator('.score-cell input').first().fill('21');
+    await expect(page.locator('.score-cell').first()).toHaveAttribute('data-saved', '21.00');
 });

@@ -54,7 +54,7 @@
 <div class="setup-page">
     <div class="setup-card">
         <div class="setup-header">
-            <div class="icon-wrap"><i class="fas fa-key"></i></div>
+            <div class="icon-wrap"><lucide-icon name="key-round"></lucide-icon></div>
             <h2>Setup Admin Account</h2>
             <p>Please verify your email and set your password to continue.</p>
         </div>
@@ -80,7 +80,7 @@
                 <label for="password_confirmation">Confirm Password</label>
             </div>
             <button type="submit" class="btn btn-primary">
-                <i class="fas fa-lock"></i> Set Password & Continue
+                <lucide-icon name="lock"></lucide-icon> Set Password & Continue
             </button>
         </form>
     </div>
