@@ -196,7 +196,7 @@
                 <tbody>
                     @foreach($deletedScores as $score)
                     <tr>
-                        <x-bulk-column resource="scores" :id="$score->id" :label="'score #'.$score->id" />
+                        <x-bulk-column resource="scores" :id="$score->id" :label="'score #'.$score->id" :disabled="(bool) $score->criteria?->event?->results_locked" />
                         <td>{{ $score->judge ? $score->judge->name : 'N/A' }}</td>
                         <td>{{ $score->contestant ? $score->contestant->name : 'N/A' }}</td>
                         <td>{{ $score->criteria ? $score->criteria->name : 'N/A' }}</td>
@@ -248,6 +248,9 @@ function openTab(evt, tabName) {
     }
     document.getElementById(tabName).style.display = "block";
     evt.currentTarget.className += " active";
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', tabName);
+    window.history.replaceState(null, '', url);
 }
 const activeTab = new URLSearchParams(window.location.search).get('tab');
 document.querySelectorAll('.nav-tabs [data-tab]').forEach(button => {

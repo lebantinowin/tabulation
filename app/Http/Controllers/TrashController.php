@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BulkSelectionRequest;
+use App\Models\Criteria;
 use App\Models\Event;
 use App\Models\Contestant;
 use App\Models\User;
 use App\Models\Score;
 use App\Models\AuditLog;
 use App\Services\RecordDeletion;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class TrashController extends Controller
 {
@@ -19,7 +25,7 @@ class TrashController extends Controller
         $deletedJudges      = User::onlyTrashed()->with('event')->where('role', 'judge')->paginate(7, ['*'], 'judges_page');
         $deletedScores      = Score::onlyTrashed()->with([
             'contestant' => function($q) { $q->withTrashed(); },
-            'criteria',
+            'criteria.event',
             'judge'      => function($q) { $q->withTrashed(); }
         ])->paginate(7, ['*'], 'scores_page');
 
@@ -31,11 +37,68 @@ class TrashController extends Controller
         ));
     }
 
+    public function bulkRestore(BulkSelectionRequest $request, string $resource): RedirectResponse
+    {
+        $ids = $request->validated('ids');
+
+        DB::transaction(function () use ($resource, $ids) {
+            $query = match ($resource) {
+                'events' => Event::onlyTrashed(),
+                'contestants' => Contestant::onlyTrashed(),
+                'judges' => User::onlyTrashed()->where('role', 'judge'),
+                'scores' => Score::onlyTrashed(),
+            };
+
+            $records = $query->whereKey($ids)->orderBy('id')->lockForUpdate()->get();
+            if ($records->count() !== count($ids)) {
+                throw ValidationException::withMessages([
+                    'ids' => 'Some selected items are no longer in the Recycle Bin. Nothing was restored.',
+                ])->errorBag('bulk');
+            }
+
+            $eventIds = match ($resource) {
+                'events' => $records->modelKeys(),
+                'scores' => Criteria::whereKey($records->pluck('criteria_id'))->pluck('event_id')->all(),
+                default => $records->pluck('event_id')->filter()->all(),
+            };
+            $events = Event::withTrashed()->whereKey($eventIds)->orderBy('id')->lockForUpdate()->get();
+            if ($events->contains('results_locked', true)) {
+                throw ValidationException::withMessages([
+                    'ids' => 'Reopen finalized results before restoring these items. Nothing was restored.',
+                ])->errorBag('bulk');
+            }
+
+            foreach ($records as $record) {
+                $this->restoreRecord($record);
+            }
+        }, 3);
+
+        $count = count($ids);
+        $label = $count === 1 ? Str::singular($resource) : $resource;
+
+        return redirect()->route('trash.index', ['tab' => $resource])
+            ->with('success', "$count $label restored successfully.");
+    }
+
+    private function restoreRecord(Event|Contestant|User|Score $record): void
+    {
+        [$action, $description] = match (true) {
+            $record instanceof Event => ['event_restored', "Restored event: {$record->name}"],
+            $record instanceof Contestant => ['contestant_restored', "Restored contestant: {$record->name}"],
+            $record instanceof User => ['judge_restored', "Restored judge: {$record->name}"],
+            $record instanceof Score => ['score_restored', "Restored score ID: {$record->id}"],
+        };
+
+        if (!$record->restore()) {
+            throw ValidationException::withMessages(['ids' => 'Unable to restore the selection. Nothing was restored.'])->errorBag('bulk');
+        }
+        AuditLog::log($action, $description);
+    }
+
     public function restoreEvent($id)
     {
         $event = Event::onlyTrashed()->findOrFail($id);
-        $event->restore();
-        AuditLog::log('event_restored', "Restored event: {$event->name}");
+        $this->restoreRecord($event);
         return back()->with('success', 'Event restored successfully.');
     }
 
@@ -49,8 +112,7 @@ class TrashController extends Controller
     public function restoreContestant($id)
     {
         $contestant = Contestant::onlyTrashed()->findOrFail($id);
-        $contestant->restore();
-        AuditLog::log('contestant_restored', "Restored contestant: {$contestant->name}");
+        $this->restoreRecord($contestant);
         return back()->with('success', 'Contestant restored successfully.');
     }
 
@@ -64,8 +126,7 @@ class TrashController extends Controller
     public function restoreJudge($id)
     {
         $judge = User::onlyTrashed()->where('role', 'judge')->findOrFail($id);
-        $judge->restore();
-        AuditLog::log('judge_restored', "Restored judge: {$judge->name}");
+        $this->restoreRecord($judge);
         return back()->with('success', 'Judge restored successfully.');
     }
 
@@ -79,8 +140,7 @@ class TrashController extends Controller
     public function restoreScore($id)
     {
         $score = Score::onlyTrashed()->findOrFail($id);
-        $score->restore();
-        AuditLog::log('score_restored', "Restored score ID: {$score->id}");
+        $this->restoreRecord($score);
         return back()->with('success', 'Score restored successfully.');
     }
 

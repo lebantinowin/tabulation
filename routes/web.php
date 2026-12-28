@@ -114,6 +114,9 @@ Route::middleware(['auth', 'role:superadmin'])->group(function () {
     Route::delete('/bulk/{resource}', BulkDeleteController::class)
         ->whereIn('resource', ['events', 'judges', 'contestants', 'criteria', 'system-admins'])
         ->name('bulk.destroy');
+    Route::post('/trash/bulk/{resource}/restore', [App\Http\Controllers\TrashController::class, 'bulkRestore'])
+        ->whereIn('resource', ['events', 'judges', 'contestants', 'scores'])
+        ->name('trash.bulk-restore');
     Route::delete('/trash/bulk/{resource}', BulkDeleteController::class)
         ->whereIn('resource', ['events', 'judges', 'contestants', 'scores'])
         ->name('trash.bulk-destroy');

@@ -26,6 +26,12 @@
             {{ $ownScores ? 'Select all saved scores' : 'Select all on this page' }}
         </label>
         <span role="status" data-selected-count>0 selected</span>
+        @if($permanent)
+            <button type="submit" class="btn btn-sm" data-restore
+                    formaction="{{ route('trash.bulk-restore', $resource) }}" disabled>
+                <i class="fas fa-undo" aria-hidden="true"></i> Restore selected
+            </button>
+        @endif
         <button type="submit" class="btn btn-sm" name="_method" value="DELETE" disabled>
             <i class="fas fa-trash" aria-hidden="true"></i>
             {{ $permanent ? 'Permanently delete selected' : 'Delete selected' }}

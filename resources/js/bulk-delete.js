@@ -34,10 +34,12 @@ export function setupBulkDelete(form) {
         const selection = refresh();
         const submitter = event.submitter;
         if (!selection.length || !submitter) return;
+        const restore = submitter.hasAttribute('data-restore');
         const { plural, singular, permanent, warning } = form.dataset;
-        const verb = permanent === '1' ? 'Permanently delete' : 'Delete';
+        const verb = restore ? 'Restore' : permanent === '1' ? 'Permanently delete' : 'Delete';
+        const message = restore ? 'Only the selected records will be restored from the Recycle Bin.' : warning;
         const label = selection.length === 1 ? singular : plural;
-        window.confirmAction(warning, () => {
+        window.confirmAction(message, () => {
             // Never submit a different selection from the one just confirmed.
             if (refresh().join(',') !== selection.join(',')) return;
             // Use the clicked button's action and HTTP method for this submission only.
@@ -48,6 +50,6 @@ export function setupBulkDelete(form) {
                 confirmed = false;
             }
             for (const button of buttons) button.disabled = true;
-        }, { title: verb + ' ' + selection.length + ' ' + label + '?' });
+        }, { title: verb + ' ' + selection.length + ' ' + label + '?', restore });
     });
 }

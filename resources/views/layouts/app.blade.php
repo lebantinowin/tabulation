@@ -988,7 +988,10 @@
             document.getElementById('confirmMessage').innerText = message;
 
             const okBtn = document.getElementById('confirmOkBtn');
-            if (dangerLevel === 'high') {
+            if (options.restore) {
+                okBtn.style.background = 'var(--color-success)';
+                document.getElementById('confirmIcon').innerHTML = '<i class="fas fa-undo" style="color: var(--color-success);"></i>';
+            } else if (dangerLevel === 'high') {
                 okBtn.style.background = 'var(--color-danger)';
                 document.getElementById('confirmIcon').innerHTML = '<i class="fas fa-exclamation-triangle" style="color: var(--color-warning);"></i>';
             } else {

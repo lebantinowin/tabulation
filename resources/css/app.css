@@ -92,6 +92,8 @@ body, input, button, select, textarea {
 .bulk-delete [data-selected-count] { margin-left: auto; color: var(--color-muted); font-size: .85rem; }
 .bulk-delete .btn { background: var(--color-danger); }
 .bulk-delete .btn:enabled:hover { background: #9b2727; }
+.bulk-delete [data-restore] { background: var(--color-success); }
+.bulk-delete [data-restore]:enabled:hover { background: #22633e; }
 .bulk-delete .btn:disabled { background: var(--color-secondary); transform: none; }
 .bulk-delete .btn i { margin-right: .35rem; }
 .bulk-check { width: 1.1rem; height: 1.1rem; flex: none; vertical-align: middle; cursor: pointer; accent-color: var(--color-btn); }

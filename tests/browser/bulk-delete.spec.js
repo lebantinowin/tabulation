@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('superadmin can cancel, delete and permanently delete selections on the correct tab', async ({ page }) => {
+test('superadmin can cancel, delete, restore and permanently delete selections on the correct tab', async ({ page }) => {
     await page.goto('/superadmin');
     await page.locator('#sa_email').fill('superadmin@example.test');
     await page.locator('#sa_password').fill('browser-test-only');
@@ -37,6 +37,27 @@ test('superadmin can cancel, delete and permanently delete selections on the cor
 
     await page.goto('/trash');
     await page.locator('[data-tab="judges"]').click();
+    const restore = toolbar.getByRole('button', { name: 'Restore selected' });
+    await expect(restore).toBeDisabled();
+    await master.check();
+    await page.screenshot({ path: 'test-results/trash-restore.png', fullPage: true });
+    await restore.click();
+    await expect(page.locator('#confirmTitle')).toHaveText('Restore 2 judges?');
+    await page.locator('#confirmCancelBtn').click();
+    await expect(toolbar.getByRole('status')).toHaveText('2 selected');
+    await restore.click();
+    await page.locator('#confirmOkBtn').click();
+    await expect(page.locator('#judges')).toBeVisible();
+    await expect(page.locator('#judges')).toContainText('No deleted judges');
+    await expect(page.locator('.alert-success')).toContainText('2 judges restored successfully.');
+
+    await page.goto('/judges');
+    await page.getByLabel('Select Unassigned Judge 1').check();
+    await page.getByLabel('Select Unassigned Judge 2').check();
+    await remove.click();
+    await page.locator('#confirmOkBtn').click();
+    await expect(page.locator('.alert-success')).toContainText('2 judges deleted successfully.');
+    await page.goto('/trash?tab=judges');
     await master.check();
     await remove.click();
     await expect(page.locator('#confirmTitle')).toHaveText('Permanently delete 2 judges?');
