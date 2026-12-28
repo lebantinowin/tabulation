@@ -34,7 +34,7 @@
 </div>
 
 @if($judges->isNotEmpty())
-    <x-bulk-delete resource="judges" :filter-event-id="$selectedEventId" />
+    <x-bulk-delete resource="judges" :paginated="$judges->hasPages()" :filter-event-id="$selectedEventId" />
 @endif
 <table>
     <thead>

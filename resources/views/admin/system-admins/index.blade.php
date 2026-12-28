@@ -15,7 +15,7 @@
 @endif
 
 @if($admins->isNotEmpty())
-    <x-bulk-delete resource="system-admins" />
+    <x-bulk-delete resource="system-admins" :paginated="$admins->hasPages()" />
 @endif
 <table>
     <thead>

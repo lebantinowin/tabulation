@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\AuditLog;
 use App\Models\AdminReport;
+use App\Services\BulkSelection;
 use App\Services\RecordDeletion;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,7 @@ class SystemAdminController extends Controller
 
     public function index()
     {
-        $admins = User::where('role', 'admin')->orderBy('created_at', 'desc')->paginate(7);
+        $admins = BulkSelection::listing('system-admins')->orderByDesc('created_at')->orderByDesc('id')->paginate(7);
 
         $reports = AdminReport::with('admin')
             ->orderBy('created_at', 'desc')

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\AuditLog;
 use App\Models\Event;
 use App\Models\Contestant;
+use App\Services\BulkSelection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
@@ -36,23 +37,8 @@ class JudgeController extends Controller
     public function index(Request $request)
     {
         $events = Event::whereNull('parent_id')->orderBy('date', 'desc')->get();
-        $selectedEventId = $request->get('event_id');
-
-        $judgesQuery = User::where('role', 'judge');
-        if ($selectedEventId) {
-            // Include judges from this event and any of its child (Part 2) events
-            $childEventIds = Event::where('parent_id', $selectedEventId)->pluck('id')->toArray();
-            $allEventIds = array_merge([$selectedEventId], $childEventIds);
-            
-            $judgesQuery->where(function($q) use ($allEventIds, $selectedEventId) {
-                $q->whereIn('event_id', $allEventIds)
-                  ->orWhereHas('scores', function($scoreQuery) use ($selectedEventId) {
-                      $scoreQuery->whereHas('contestant', function($cQuery) use ($selectedEventId) {
-                          $cQuery->where('event_id', $selectedEventId);
-                      });
-                  });
-            });
-        }
+        $selectedEventId = $request->integer('event_id') ?: null;
+        $judgesQuery = BulkSelection::listing('judges', filterEventId: $selectedEventId)->with('event');
         $judges = $judgesQuery->orderByDesc('created_at')->orderByDesc('id')->paginate(7);
 
         // Keep the event_id in pagination links

@@ -68,6 +68,65 @@ test('superadmin can cancel, delete, restore and permanently delete selections o
     await expect(page.locator('.alert-success')).toContainText('2 judges permanently deleted successfully.');
 });
 
+test('select all follows event filters, exclusions and pagination for deletion and both trash actions', async ({ page }) => {
+    await page.goto('/superadmin');
+    await page.locator('#sa_email').fill('superadmin@example.test');
+    await page.locator('#sa_password').fill('browser-test-only');
+    await page.locator('#sa-submit-btn').click();
+    await page.waitForURL('**/admin/dashboard');
+    await page.goto('/contestants?event_id=2');
+
+    const toolbar = page.locator('#bulk-contestants');
+    const master = toolbar.getByRole('checkbox', { name: 'Select all across all pages' });
+    const count = toolbar.getByRole('status');
+    const remove = toolbar.getByRole('button', { name: /delete selected/i });
+    const entry = n => page.getByLabel('Select Entry ' + n, { exact: true });
+    const go = n => page.locator('[data-pagination]').getByRole('link', { name: String(n), exact: true }).click();
+    const confirm = async title => {
+        await expect(page.locator('#confirmTitle')).toHaveText(title);
+        await page.locator('#confirmOkBtn').click();
+    };
+
+    await master.check();
+    await expect(count).toHaveText('10 selected');
+    await entry(10).uncheck();
+    await go(2);
+    await expect(entry(1)).toBeChecked();
+    await expect(count).toHaveText('9 selected');
+    await entry(1).uncheck();
+    await go(1);
+    await expect(count).toHaveText('8 selected');
+    await expect(entry(10)).not.toBeChecked();
+    await remove.click();
+    await confirm('Delete 8 contestants across all pages?');
+    await expect(page.locator('.alert-success')).toContainText('8 contestants deleted successfully.');
+    await expect(entry(1)).toBeVisible();
+    await expect(entry(10)).toBeVisible();
+
+    await page.goto('/trash?tab=contestants');
+    await master.check();
+    await expect(count).toHaveText('8 selected');
+    await go(2);
+    await expect(master).toBeChecked();
+    await toolbar.getByRole('button', { name: 'Restore selected' }).click();
+    await confirm('Restore 8 contestants across all pages?');
+    await expect(page.locator('#contestants')).toContainText('No deleted contestants');
+
+    await page.goto('/contestants?event_id=2');
+    await go(2);
+    await master.check();
+    await remove.click();
+    await confirm('Delete 10 contestants across all pages?');
+    await expect(page.locator('.alert-success')).toContainText('10 contestants deleted successfully.');
+    await page.goto('/trash?tab=contestants');
+    await master.check();
+    await remove.click();
+    await confirm('Permanently delete 10 contestants across all pages?');
+    await expect(page.locator('#contestants')).toContainText('No deleted contestants');
+    await page.goto('/contestants');
+    await expect(page.locator('tbody tr')).toHaveCount(2);
+});
+
 test('score selection tracks saved scores and stays disabled while an edit is pending', async ({ page, context }) => {
     await page.goto('/');
     for (const [i, char] of [...'E2E001'].entries()) await page.locator('#otp_' + i).fill(char);

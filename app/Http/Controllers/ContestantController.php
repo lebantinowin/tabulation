@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Contestant;
 use App\Models\Event;
 use App\Models\AuditLog;
+use App\Services\BulkSelection;
 use Illuminate\Http\Request;
 
 class ContestantController extends Controller
@@ -30,16 +31,8 @@ class ContestantController extends Controller
     public function index(Request $request)
     {
         $events = Event::whereNull('parent_id')->orderBy('date', 'desc')->get();
-        $selectedEventId = $request->get('event_id');
-
-        $query = Contestant::with('event');
-        
-        if ($selectedEventId) {
-            $childEventIds = Event::where('parent_id', $selectedEventId)->pluck('id')->toArray();
-            $allEventIds = array_merge([$selectedEventId], $childEventIds);
-            $query->whereIn('event_id', $allEventIds);
-        }
-        
+        $selectedEventId = $request->integer('event_id') ?: null;
+        $query = BulkSelection::listing('contestants', filterEventId: $selectedEventId)->with('event');
         $contestants = $query->orderByDesc('created_at')->orderByDesc('id')->paginate(7);
 
         // Keep the event_id in pagination links

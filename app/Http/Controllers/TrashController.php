@@ -9,6 +9,7 @@ use App\Models\Contestant;
 use App\Models\User;
 use App\Models\Score;
 use App\Models\AuditLog;
+use App\Services\BulkSelection;
 use App\Services\RecordDeletion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,10 +21,10 @@ class TrashController extends Controller
 {
     public function index(Request $request)
     {
-        $deletedEvents      = Event::onlyTrashed()->paginate(7, ['*'], 'events_page');
-        $deletedContestants = Contestant::onlyTrashed()->with('event')->paginate(7, ['*'], 'contestants_page');
-        $deletedJudges      = User::onlyTrashed()->with('event')->where('role', 'judge')->paginate(7, ['*'], 'judges_page');
-        $deletedScores      = Score::onlyTrashed()->with([
+        $deletedEvents      = BulkSelection::listing('events', true)->orderBy('id')->paginate(7, ['*'], 'events_page');
+        $deletedContestants = BulkSelection::listing('contestants', true)->with('event')->orderBy('id')->paginate(7, ['*'], 'contestants_page');
+        $deletedJudges      = BulkSelection::listing('judges', true)->with('event')->orderBy('id')->paginate(7, ['*'], 'judges_page');
+        $deletedScores      = BulkSelection::listing('scores', true)->orderBy('id')->with([
             'contestant' => function($q) { $q->withTrashed(); },
             'criteria.event',
             'judge'      => function($q) { $q->withTrashed(); }
@@ -39,7 +40,7 @@ class TrashController extends Controller
 
     public function bulkRestore(BulkSelectionRequest $request, string $resource): RedirectResponse
     {
-        $ids = $request->validated('ids');
+        $ids = $request->selectedIds();
 
         DB::transaction(function () use ($resource, $ids) {
             $query = match ($resource) {

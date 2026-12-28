@@ -15,7 +15,7 @@ class BulkDeleteController extends Controller
     public function __invoke(BulkSelectionRequest $request, RecordDeletion $deletion, ScoreService $scores): RedirectResponse
     {
         $data = $request->validated();
-        $ids = $data['ids'];
+        $ids = $request->selectedIds();
         $count = count($ids);
         $force = $request->routeIs('trash.bulk-destroy');
         $resource = $request->routeIs('scores.bulk-destroy') ? 'scores' : $request->route('resource');

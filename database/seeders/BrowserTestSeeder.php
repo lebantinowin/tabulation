@@ -25,6 +25,11 @@ class BrowserTestSeeder extends Seeder
                 'role' => 'judge', 'event_id' => $event->id, 'is_active' => true, 'agreement_accepted' => true,
                 'login_code' => 'E2E00'.$number]);
         }
+        $other = Event::create(['name' => 'Selection Test', 'date' => '2026-11-01']);
+        foreach (range(1, 10) as $number) {
+            Contestant::create(['event_id' => $other->id, 'name' => 'Entry '.$number, 'number' => $number]);
+        }
+
         $admin = User::create(['name' => 'Test Admin', 'email' => 'admin@example.test', 'password' => 'browser-test-only',
             'role' => 'admin', 'is_active' => true, 'agreement_accepted' => true]);
         $admin->forceFill(['password_changed' => true])->save();

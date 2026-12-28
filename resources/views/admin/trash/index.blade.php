@@ -23,7 +23,7 @@
     <!-- Events Tab -->
     <div id="events" class="tab-content" style="display: block;">
         @if($deletedEvents->count() > 0)
-            <x-bulk-delete resource="events" permanent />
+            <x-bulk-delete resource="events" permanent :paginated="$deletedEvents->hasPages()" />
             <table>
                 <thead>
                     <tr>
@@ -74,7 +74,7 @@
     <!-- Contestants Tab -->
     <div id="contestants" class="tab-content" style="display: none;">
         @if($deletedContestants->count() > 0)
-            <x-bulk-delete resource="contestants" permanent />
+            <x-bulk-delete resource="contestants" permanent :paginated="$deletedContestants->hasPages()" />
             <table>
                 <thead>
                     <tr>
@@ -127,7 +127,7 @@
     <!-- Judges Tab -->
     <div id="judges" class="tab-content" style="display: none;">
         @if($deletedJudges->count() > 0)
-            <x-bulk-delete resource="judges" permanent />
+            <x-bulk-delete resource="judges" permanent :paginated="$deletedJudges->hasPages()" />
             <table>
                 <thead>
                     <tr>
@@ -180,7 +180,7 @@
     <!-- Scores Tab -->
     <div id="scores" class="tab-content" style="display: none;">
         @if($deletedScores->count() > 0)
-            <x-bulk-delete resource="scores" permanent />
+            <x-bulk-delete resource="scores" permanent :paginated="$deletedScores->hasPages()" />
             <table>
                 <thead>
                     <tr>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Models\AuditLog;
+use App\Services\BulkSelection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -11,9 +12,10 @@ class EventController extends Controller
 {
     public function index()
     {
-        $events = Event::whereNull('parent_id')
+        $events = BulkSelection::listing('events')
             ->orderByDesc('date')
             ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate(7);
         return view('admin.events.index', compact('events'));
     }

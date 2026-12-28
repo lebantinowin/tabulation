@@ -17,7 +17,7 @@
 @endif
 
 @if($events->isNotEmpty())
-    <x-bulk-delete resource="events" />
+    <x-bulk-delete resource="events" :paginated="$events->hasPages()" />
 @endif
 <table>
     <thead>

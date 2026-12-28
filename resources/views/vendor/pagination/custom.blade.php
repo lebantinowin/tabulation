@@ -1,5 +1,5 @@
 @if ($paginator->hasPages())
-<nav style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+<nav data-pagination style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
 
     {{-- Previous --}}
     @if ($paginator->onFirstPage())
