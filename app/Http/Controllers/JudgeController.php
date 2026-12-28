@@ -214,11 +214,8 @@ class JudgeController extends Controller
 
         AuditLog::log('judge_deleted', 'Deleted judge: ' . $judgeName);
 
-        $redirect = $judge->event_id
-            ? route('events.show', $judge->event_id)
-            : route('judges.index');
-
-        return redirect($redirect)->with('success', 'Judge deleted successfully.');
+        return redirect()->route('judges.index')
+            ->with('success', 'Judge deleted successfully.');
     }
 
     public function toggleActive(Request $request, User $judge)

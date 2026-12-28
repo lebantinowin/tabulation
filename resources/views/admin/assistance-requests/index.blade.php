@@ -29,8 +29,8 @@
                 <td style="padding: 1rem; border-bottom: 1px solid var(--color-border); vertical-align: middle;">
                     <div style="display: flex; align-items: center; gap: 0.75rem;">
                         <div style="width: 38px; height: 38px; border-radius: 8px; background: {{ $request->is_confirmed ? 'var(--color-secondary)' : '#cc0000' }}; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
-                            @if($request->judge->image)
-                                <img src="{{ asset('storage/' . $request->judge->image) }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                            @if($request->judge->image && !$request->judge->trashed())
+                                <img src="{{ $request->judge->image_url }}" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
                             @else
                                 {{ strtoupper(substr($request->judge->name, 0, 1)) }}
                             @endif
@@ -38,7 +38,9 @@
                         <div>
                             <strong style="font-size: 0.95rem; color: var(--color-text);">{{ $request->judge->name }}</strong>
                             <div style="font-size: 0.78rem; color: var(--color-muted);">
-                                @if($request->judge->judge_number)
+                                @if($request->judge->trashed() || !$request->judge->exists)
+                                    Deleted judge
+                                @elseif($request->judge->judge_number)
                                     Judge {{ $request->judge->judge_number }}
                                 @else
                                     Official Judge
@@ -50,6 +52,9 @@
                 <td style="padding: 1rem; border-bottom: 1px solid var(--color-border); vertical-align: middle; font-size: 0.9rem; color: var(--color-text);">
                     @if($request->event)
                         <strong>{{ $request->event->name }}</strong>
+                        @if($request->event->trashed())
+                            <span style="color: var(--color-muted);">(deleted)</span>
+                        @endif
                         <div style="font-size: 0.75rem; color: var(--color-muted);">
                             <i class="far fa-calendar-alt"></i> {{ \Carbon\Carbon::parse($request->event->date)->format('M d, Y') }}
                         </div>

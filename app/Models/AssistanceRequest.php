@@ -24,11 +24,13 @@ class AssistanceRequest extends Model
 
     public function judge()
     {
-        return $this->belongsTo(User::class, 'judge_id');
+        return $this->belongsTo(User::class, 'judge_id')
+            ->withTrashed()
+            ->withDefault(['name' => 'Unknown judge']);
     }
 
     public function event()
     {
-        return $this->belongsTo(Event::class, 'event_id');
+        return $this->belongsTo(Event::class, 'event_id')->withTrashed();
     }
 }
