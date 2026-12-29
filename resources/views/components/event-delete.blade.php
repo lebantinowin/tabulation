@@ -5,6 +5,6 @@
     @method('DELETE')
     <button type="button" class="btn-icon btn-icon-delete" title="Delete Event"
             onclick="confirmForm(this.form, 'Move this event to the Recycle Bin?', {title: 'Delete Event?'})">
-        <lucide-icon name="trash-2"></lucide-icon>
+        <i class="fas fa-trash"></i>
     </button>
 </form>

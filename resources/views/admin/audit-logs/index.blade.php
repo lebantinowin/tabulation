@@ -53,21 +53,21 @@
             <div class="custom-pagination" style="display: flex; gap: 0.5rem;">
                 @if ($auditLogs->onFirstPage())
                     <button class="btn btn-icon" style="background: var(--color-muted); cursor: not-allowed; opacity: 0.5;" disabled title="Previous Page">
-                        <lucide-icon name="chevron-left"></lucide-icon>
+                        <i class="fas fa-chevron-left"></i>
                     </button>
                 @else
                     <a href="{{ $auditLogs->previousPageUrl() }}" class="btn btn-icon" style="background: var(--color-btn);" title="Previous Page">
-                        <lucide-icon name="chevron-left"></lucide-icon>
+                        <i class="fas fa-chevron-left"></i>
                     </a>
                 @endif
 
                 @if ($auditLogs->hasMorePages())
                     <a href="{{ $auditLogs->nextPageUrl() }}" class="btn btn-icon" style="background: var(--color-btn);" title="Next Page">
-                        <lucide-icon name="chevron-right"></lucide-icon>
+                        <i class="fas fa-chevron-right"></i>
                     </a>
                 @else
                     <button class="btn btn-icon" style="background: var(--color-muted); cursor: not-allowed; opacity: 0.5;" disabled title="Next Page">
-                        <lucide-icon name="chevron-right"></lucide-icon>
+                        <i class="fas fa-chevron-right"></i>
                     </button>
                 @endif
             </div>
@@ -76,7 +76,7 @@
         @else
         <div class="text-center p-4">
             <p class="mb-2 text-muted" style="font-size: 1.1rem;">
-                <lucide-icon name="info"></lucide-icon> No audit logs found. The table may not exist yet.
+                <i class="fas fa-info-circle"></i> No audit logs found. The table may not exist yet.
             </p>
             <p class="text-muted">Please run <code>php artisan migrate</code> to create the necessary tables.</p>
         </div>

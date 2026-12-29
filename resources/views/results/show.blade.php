@@ -23,7 +23,7 @@
             @endif
             
             <p style="color: #666; margin-top: 0.2rem;">
-                <lucide-icon name="calendar"></lucide-icon> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}
+                <i class="fas fa-calendar"></i> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}
 
             @php
                 $statusClass = '';
@@ -58,12 +58,12 @@
         @auth
         @if(auth()->user()->isAdmin())
         <span id="autoRefreshTimer" class="badge badge-secondary" style="font-size: 0.8rem; font-weight: normal;">
-            <lucide-icon name="refresh-cw" class="icon-spin"></lucide-icon> Refreshing in 60s
+            <i class="fas fa-sync-alt fa-spin"></i> Refreshing in 60s
         </span>
         @endif
         @endauth
         <a href="{{ auth()->check() && auth()->user()->isJudge() ? route('judge.dashboard') : route('results.index') }}" class="btn btn-secondary">
-            <lucide-icon name="arrow-left"></lucide-icon> {{ auth()->check() && auth()->user()->isJudge() ? 'Back to Dashboard' : 'Back to Events' }}
+            <i class="fas fa-arrow-left"></i> {{ auth()->check() && auth()->user()->isJudge() ? 'Back to Dashboard' : 'Back to Events' }}
         </a>
     </div>
 </div>
@@ -99,14 +99,14 @@
             <div class="flex gap-2" style="flex-wrap: wrap; align-items: center;">
                 <a class="btn" href="{{ route('tabulation.export', ['event_id' => $event->id]) }}">Export CSV</a>
                 <button type="button" onclick="openPdfModal('{{ route('tabulation.print', ['event_id' => $event->id]) }}')" class="btn" style="background: var(--color-info);">
-                    <lucide-icon name="file-down"></lucide-icon> Export PDF
+                    <i class="fas fa-file-pdf"></i> Export PDF
                 </button>
                 @if(count($judges) > 0)
                 <div style="position: relative; display: inline-block;" id="exportJudgeWrap">
                     <button type="button" onclick="toggleDropdown('exportJudgeMenu')" class="btn"
                             style="background: var(--color-primary); display:flex; align-items:center; gap:0.4rem;">
-                        <lucide-icon name="printer"></lucide-icon> Export Judge
-                        <lucide-icon name="chevron-down" style="font-size:0.7rem;"></lucide-icon>
+                        <i class="fas fa-print"></i> Export Judge
+                        <i class="fas fa-chevron-down" style="font-size:0.7rem;"></i>
                     </button>
                     <div id="exportJudgeMenu"
                          style="display:none; position:absolute; top:110%; right:0; background:#fff; border:1px solid #ddd; border-radius:8px; box-shadow:0 4px 16px rgba(0,0,0,0.12); min-width:180px; z-index:999; overflow:hidden;">
@@ -115,7 +115,7 @@
                                target="_blank"
                                style="display:block; padding:0.6rem 1rem; font-size:0.85rem; color:#333; text-decoration:none; border-bottom:1px solid #f0f0f0;"
                                onmouseover="this.style.background='#f5f5f5'" onmouseout="this.style.background='#fff'">
-                                <lucide-icon name="user" style="margin-right:6px; color:var(--color-primary);"></lucide-icon>
+                                <i class="fas fa-user" style="margin-right:6px; color:var(--color-primary);"></i>
                                 {{ $j->judge_number ? 'Judge ' . $j->judge_number : $j->name }}
                             </a>
                         @endforeach
@@ -126,7 +126,7 @@
                 <form action="{{ route('events.resetScores', $event->id) }}" method="POST" style="margin:0;" id="resetScoresForm">
                     @csrf
                     <button type="button" onclick="startResetScoresCountdown(document.getElementById('resetScoresForm'))" class="btn" style="background: var(--color-danger); color: white;">
-                        <lucide-icon name="trash-2"></lucide-icon> Reset Scores
+                        <i class="fas fa-trash"></i> Reset Scores
                     </button>
                 </form>
                 @endif
@@ -211,10 +211,10 @@
 
         <div class="scroll-btns-container">
             <button type="button" class="scroll-btn" onclick="document.getElementById('overallTableWrapper').scrollBy({left: -200, behavior: 'smooth'})">
-                <lucide-icon name="chevron-left"></lucide-icon> Scroll Left
+                <i class="fas fa-chevron-left"></i> Scroll Left
             </button>
             <button type="button" class="scroll-btn" onclick="document.getElementById('overallTableWrapper').scrollBy({left: 200, behavior: 'smooth'})">
-                Scroll Right <lucide-icon name="chevron-right"></lucide-icon>
+                Scroll Right <i class="fas fa-chevron-right"></i>
             </button>
         </div>
 
@@ -324,7 +324,7 @@
                         @if(auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')
                         <a class="btn btn-sm" href="{{ route('tabulation.export-category', $criteria) }}">Export CSV</a>
                         <button type="button" onclick="openPdfModal('{{ route('tabulation.print-category', ['criteriaId' => $criteria->id]) }}')" class="btn btn-sm" style="background: var(--color-info); padding: 0.4rem 0.8rem; font-size: 0.85rem;">
-                            <lucide-icon name="file-down"></lucide-icon> Export PDF
+                            <i class="fas fa-file-pdf"></i> Export PDF
                         </button>
                         @endif
                         @endauth
@@ -332,10 +332,10 @@
 
                     <div class="scroll-btns-container">
                         <button type="button" class="scroll-btn" onclick="document.getElementById('criteriaTableWrapper_{{ $criteria->id }}').scrollBy({left: -200, behavior: 'smooth'})">
-                            <lucide-icon name="chevron-left"></lucide-icon> Scroll Left
+                            <i class="fas fa-chevron-left"></i> Scroll Left
                         </button>
                         <button type="button" class="scroll-btn" onclick="document.getElementById('criteriaTableWrapper_{{ $criteria->id }}').scrollBy({left: 200, behavior: 'smooth'})">
-                            Scroll Right <lucide-icon name="chevron-right"></lucide-icon>
+                            Scroll Right <i class="fas fa-chevron-right"></i>
                         </button>
                     </div>
 
@@ -471,7 +471,7 @@ function startResetScoresCountdown(formEl) {
     confirmAction('Clear all scores, judge finalizations and overrides for this event? Judges will need to score again.', () => {
         startActionCountdown({
             title: 'Resetting Scores', message: 'All scores will be cleared in',
-            cancel: 'Cancel Reset', icon: 'triangle-alert',
+            cancel: 'Cancel Reset', icon: 'exclamation-triangle',
             onComplete: () => formEl.submit(),
         });
     }, { title: 'Reset All Scores?' });
@@ -602,7 +602,7 @@ setInterval(() => {
     secondsLeft--;
     const timerEl = document.getElementById('autoRefreshTimer');
     if (timerEl) {
-        timerEl.innerHTML = `<lucide-icon name="refresh-cw" class="icon-spin"></lucide-icon> Refreshing in ${secondsLeft}s`;
+        timerEl.innerHTML = `<i class="fas fa-sync-alt fa-spin"></i> Refreshing in ${secondsLeft}s`;
     }
     
     if (secondsLeft <= 0) {

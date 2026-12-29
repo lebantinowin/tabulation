@@ -159,7 +159,7 @@
             <img src="{{ asset('ts_logo.svg') }}" alt="Logo" style="height: 60px; width: 60px; object-fit: contain; border-radius: 8px;">
         </div>
         <div class="login-header">
-            <h2><lucide-icon name="crown"></lucide-icon> Superadmin Login</h2>
+            <h2><i class="fas fa-crown"></i> Superadmin Login</h2>
             <p>Restricted to authorized superadmin accounts only</p>
         </div>
 
@@ -199,12 +199,12 @@
                         placeholder=" "
                     >
                     <label for="sa_password">Password</label>
-                    <lucide-icon name="eye" class="eye-icon" id="saPwdToggle"></lucide-icon>
+                    <i class="fas fa-eye eye-icon" id="saPwdToggle"></i>
                 </div>
             </div>
 
             <button type="submit" class="btn" id="sa-submit-btn">
-                <lucide-icon name="log-in"></lucide-icon> Login
+                <i class="fas fa-sign-in-alt"></i> Login
             </button>
         </form>
     </div>
@@ -218,10 +218,10 @@
     saPwdToggle.addEventListener('click', function () {
         if (saPwdInput.type === 'password') {
             saPwdInput.type = 'text';
-            this.setAttribute('name', 'eye-off');
+            this.classList.replace('fa-eye', 'fa-eye-slash');
         } else {
             saPwdInput.type = 'password';
-            this.setAttribute('name', 'eye');
+            this.classList.replace('fa-eye-slash', 'fa-eye');
         }
     });
 
@@ -235,12 +235,12 @@
 
         const steps = ['Verifying...', 'Authenticating...', 'Signing in...'];
         let idx = 0;
-        btn.innerHTML = `<lucide-icon name="loader-circle" class="icon-spin"></lucide-icon> ${steps[idx]}`;
+        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${steps[idx]}`;
 
         const iv = setInterval(() => {
             idx++;
             if (idx < steps.length) {
-                btn.innerHTML = `<lucide-icon name="loader-circle" class="icon-spin"></lucide-icon> ${steps[idx]}`;
+                btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${steps[idx]}`;
             } else {
                 clearInterval(iv);
                 this.submit();

@@ -6,7 +6,7 @@
 <div class="page-header">
     <h1>Submit New Score</h1>
     <a href="{{ route('scores.index') }}" class="btn" title="Back to Scores">
-        <lucide-icon name="arrow-left"></lucide-icon> Back
+        <i class="fas fa-arrow-left"></i> Back
     </a>
 </div>
 

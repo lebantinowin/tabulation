@@ -35,11 +35,11 @@
         @if($permanent)
             <button type="submit" class="btn btn-sm" data-restore
                     formaction="{{ route('trash.bulk-restore', $resource) }}" disabled>
-                <lucide-icon name="undo-2" aria-hidden="true"></lucide-icon> Restore selected
+                <i class="fas fa-undo" aria-hidden="true"></i> Restore selected
             </button>
         @endif
         <button type="submit" class="btn btn-sm" name="_method" value="DELETE" disabled>
-            <lucide-icon name="trash-2" aria-hidden="true"></lucide-icon>
+            <i class="fas fa-trash" aria-hidden="true"></i>
             {{ $permanent ? 'Permanently delete selected' : 'Delete selected' }}
         </button>
     </form>

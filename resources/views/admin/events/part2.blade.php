@@ -6,7 +6,7 @@
 <div class="page-header">
     <h1>Create Part 2 / Advance Round</h1>
     <a href="{{ route('events.show', $event->id) }}" class="btn" title="Back to Event">
-        <lucide-icon name="arrow-left"></lucide-icon> Back
+        <i class="fas fa-arrow-left"></i> Back
     </a>
 </div>
 
@@ -48,7 +48,7 @@
             </label>
         @endif
         <div style="margin-top: 2rem;">
-            <h3><lucide-icon name="users"></lucide-icon> Select Contestants to Advance</h3>
+            <h3><i class="fas fa-users"></i> Select Contestants to Advance</h3>
             <p style="font-size: 0.9rem; color: var(--color-muted); margin-bottom: 1rem;">@if($official)
                 Review the five qualifying contestants before creating the final.
             @elseif($selection)
@@ -86,7 +86,7 @@
         </div>
 
         <div style="margin-top: 2rem;">
-            <h3><lucide-icon name="gavel"></lucide-icon> Judges to Carry Over</h3>
+            <h3><i class="fas fa-gavel"></i> Judges to Carry Over</h3>
             <p style="font-size: 0.9rem; color: var(--color-muted); margin-bottom: 1rem;">Selected judges move to the new event. Each judge can score one event at a time.
                 @if($event->usesPoints() && $event->status === 'completed')Selected judges will be reactivated.@endif</p>
             
@@ -102,7 +102,7 @@
 
         <div class="form-actions" style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
             <a href="{{ route('events.show', $event->id) }}" class="btn btn-secondary">Cancel</a>
-            <button type="submit" class="btn btn-primary"><lucide-icon name="check"></lucide-icon> {{ $official ? 'Confirm Top 5 and create final' : 'Create Part 2' }}</button>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> {{ $official ? 'Confirm Top 5 and create final' : 'Create Part 2' }}</button>
         </div>
     </form>
     @endif

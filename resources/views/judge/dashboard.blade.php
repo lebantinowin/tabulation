@@ -164,7 +164,7 @@
         {{-- Button --}}
         <div class="wp-footer">
             <button class="wp-btn" onclick="dismissWelcome()">
-                Let's Go! &nbsp;<lucide-icon name="arrow-right"></lucide-icon>
+                Let's Go! &nbsp;<i class="fas fa-arrow-right"></i>
             </button>
         </div>
     </div>
@@ -197,7 +197,7 @@
         <div id="judge-event-banner-overlay" class="judge-event-heading">
             <div>
                 <h2 id="judge-event-banner-title">{{ $event->name }}</h2>
-                <p><lucide-icon name="calendar-days" aria-hidden="true"></lucide-icon> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}</p>
+                <p><i class="fas fa-calendar-alt" aria-hidden="true"></i> {{ \Carbon\Carbon::parse($event->date)->format('F d, Y') }}</p>
             </div>
             <x-scoring-summary :event="$event" />
         </div>
@@ -212,7 +212,7 @@
 {{-- ─── Contestants Grid ─── --}}
 <div class="card">
     <div class="flex justify-between items-center mb-3">
-        <h2 class="mb-0"><lucide-icon name="users"></lucide-icon> Contestants</h2>
+        <h2 class="mb-0"><i class="fas fa-users"></i> Contestants</h2>
         <span class="badge badge-secondary">{{ $contestants->count() }}</span>
     </div>
 
@@ -280,7 +280,7 @@
             {{-- Close button --}}
             <button type="button" class="modal-close" onclick="closeContestantModal({{ $contestant->id }})"
                     style="top: 0.75rem; right: 0.75rem; position: absolute;">
-                <lucide-icon name="x"></lucide-icon>
+                <i class="fas fa-times"></i>
             </button>
         </div>
 
@@ -359,7 +359,7 @@
             </div>
             
             <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; border-radius: 12px;">
-                <lucide-icon name="circle-check" style="margin-right: 0.5rem;"></lucide-icon> Accept Agreement
+                <i class="fas fa-check-circle" style="margin-right: 0.5rem;"></i> Accept Agreement
             </button>
         </form>
     </div>

@@ -1,9 +1,9 @@
 <div id="pdfSignatureModal" class="modal">
     <div class="modal-content" style="max-width: 500px;">
         <button type="button" class="modal-close" onclick="document.getElementById('pdfSignatureModal').classList.remove('active')">
-            <lucide-icon name="x"></lucide-icon>
+            <i class="fas fa-times"></i>
         </button>
-        <h3 class="mb-3"><lucide-icon name="file-pen-line"></lucide-icon> Configure PDF Signatories</h3>
+        <h3 class="mb-3"><i class="fas fa-file-signature"></i> Configure PDF Signatories</h3>
         <p class="text-muted mb-4" style="font-size: 0.9rem;">Select who will sign this document. They will be added to the signature block at the bottom of the PDF.</p>
 
         <form id="pdfExportForm" method="GET" action="">
@@ -34,7 +34,7 @@
             <div class="flex gap-2" style="justify-content: flex-end; margin-top: 2rem;">
                 <button type="button" class="btn btn-secondary" onclick="document.getElementById('pdfSignatureModal').classList.remove('active')">Cancel</button>
                 <button type="submit" class="btn" style="background: var(--color-success);">
-                    <lucide-icon name="download"></lucide-icon> Generate PDF
+                    <i class="fas fa-download"></i> Generate PDF
                 </button>
             </div>
         </form>

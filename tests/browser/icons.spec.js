@@ -1,16 +1,20 @@
 import { test, expect } from '@playwright/test';
 
 async function checkIcons(page) {
-    const icons = page.locator('lucide-icon');
-    await expect(icons.first().locator('svg.lucide')).toHaveCount(1);
-    const invalid = await icons.evaluateAll(nodes => nodes.filter(node => {
-        const svg = node.querySelector('svg.lucide');
-        return !svg || !svg.childElementCount || getComputedStyle(svg).strokeWidth !== '3px';
-    }).map(node => node.getAttribute('name')));
-    expect(invalid).toEqual([]);
+    const icons = page.locator('i.fas');
+    await expect(icons.first()).toBeAttached();
+    const missing = await icons.evaluateAll(async nodes => {
+        const faces = await document.fonts.load('900 16px "Font Awesome 6 Free"');
+        if (!faces.length) return ['Local solid font'];
+        return nodes.filter(node => {
+            const style = getComputedStyle(node, '::before');
+            return !style.fontFamily.includes('Font Awesome 6 Free') || ['none', 'normal', '""'].includes(style.content);
+        }).map(node => node.className);
+    });
+    expect(missing).toEqual([]);
 }
 
-test('Lucide icons keep a 3px stroke across login, navigation, actions and dialogs', async ({ page }) => {
+test('Font Awesome renders locally across login, navigation, actions and dialogs', async ({ page }) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/');
@@ -18,9 +22,9 @@ test('Lucide icons keep a 3px stroke across login, navigation, actions and dialo
     await page.goto('/superadmin');
     const eye = page.locator('#saPwdToggle');
     await eye.click();
-    await expect(eye.locator('.lucide-eye-off')).toBeVisible();
+    await expect(page.locator('#saPwdToggle.fa-eye-slash')).toBeVisible();
     await eye.click();
-    await expect(eye.locator('.lucide-eye')).toBeVisible();
+    await expect(page.locator('#saPwdToggle.fa-eye')).toBeVisible();
     await checkIcons(page);
 
     await page.locator('#sa_email').fill('superadmin@example.test');
@@ -30,23 +34,23 @@ test('Lucide icons keep a 3px stroke across login, navigation, actions and dialo
     await page.locator('#admin-welcome-overlay button').click();
     await checkIcons(page);
     await page.locator('#sidebarToggleBtn').click();
-    await expect(page.locator('#toggle-icon .lucide-chevron-right')).toBeVisible();
+    await expect(page.locator('#toggle-icon.fa-chevron-right')).toBeVisible();
     await page.locator('#sidebarToggleBtn').click();
-    await expect(page.locator('#toggle-icon .lucide-chevron-left')).toBeVisible();
+    await expect(page.locator('#toggle-icon.fa-chevron-left')).toBeVisible();
 
     await page.goto('/events');
     await checkIcons(page);
-    await page.screenshot({ path: 'test-results/lucide-events.png' });
+    await page.screenshot({ path: 'test-results/fontawesome-events.png' });
     await page.getByTitle('Delete Event', { exact: true }).first().click();
-    await expect(page.locator('#confirmIcon .lucide-triangle-alert')).toBeVisible();
+    await expect(page.locator('#confirmIcon .fa-exclamation-triangle')).toBeVisible();
     await checkIcons(page);
     await page.locator('#confirmCancelBtn').click();
 
     await page.goto('/events/1');
-    await expect(page.locator('.event-progress .lucide-award')).toBeVisible();
+    await expect(page.locator('.event-progress .fa-award')).toBeVisible();
     await checkIcons(page);
     await page.goto('/results/1');
-    await expect(page.locator('#autoRefreshTimer .lucide-refresh-cw')).toBeVisible();
+    await expect(page.locator('#autoRefreshTimer .fa-sync-alt')).toBeVisible();
     await checkIcons(page);
     expect(errors).toEqual([]);
 });

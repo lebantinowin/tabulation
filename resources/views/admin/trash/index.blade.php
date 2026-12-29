@@ -44,14 +44,14 @@
                                 <form method="POST" action="{{ route('trash.restore.event', $event->id) }}" style="display:inline;">
                                     @csrf
                                     <button type="submit" class="btn-icon btn-icon-view" title="Restore Event">
-                                        <lucide-icon name="undo-2"></lucide-icon>
+                                        <i class="fas fa-undo"></i>
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('trash.force-delete.event', $event->id) }}" style="display:inline;" id="forceDelEvent{{ $event->id }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="button" class="btn-icon btn-icon-delete" title="Permanently Delete Event" onclick="confirmForm(document.getElementById('forceDelEvent{{ $event->id }}'), 'This cannot be undone. The record will be permanently erased.', {title: 'Permanently Delete?'})">
-                                        <lucide-icon name="trash-2"></lucide-icon>
+                                        <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
                             </div>
@@ -97,14 +97,14 @@
                                 <form method="POST" action="{{ route('trash.restore.contestant', $contestant->id) }}" style="display:inline;">
                                     @csrf
                                     <button type="submit" class="btn-icon btn-icon-view" title="Restore Contestant">
-                                        <lucide-icon name="undo-2"></lucide-icon>
+                                        <i class="fas fa-undo"></i>
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('trash.force-delete.contestant', $contestant->id) }}" style="display:inline;" id="forceDelContestant{{ $contestant->id }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="button" class="btn-icon btn-icon-delete" title="Permanently Delete Contestant" onclick="confirmForm(document.getElementById('forceDelContestant{{ $contestant->id }}'), 'This cannot be undone. The record will be permanently erased.', {title: 'Permanently Delete?'})">
-                                        <lucide-icon name="trash-2"></lucide-icon>
+                                        <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
                             </div>
@@ -150,14 +150,14 @@
                                 <form method="POST" action="{{ route('trash.restore.judge', $judge->id) }}" style="display:inline;">
                                     @csrf
                                     <button type="submit" class="btn-icon btn-icon-view" title="Restore Judge">
-                                        <lucide-icon name="undo-2"></lucide-icon>
+                                        <i class="fas fa-undo"></i>
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('trash.force-delete.judge', $judge->id) }}" style="display:inline;" id="forceDelJudge{{ $judge->id }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="button" class="btn-icon btn-icon-delete" title="Permanently Delete Judge" onclick="confirmForm(document.getElementById('forceDelJudge{{ $judge->id }}'), 'This cannot be undone. The record will be permanently erased.', {title: 'Permanently Delete?'})">
-                                        <lucide-icon name="trash-2"></lucide-icon>
+                                        <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
                             </div>
@@ -207,14 +207,14 @@
                                 <form method="POST" action="{{ route('trash.restore.score', $score->id) }}" style="display:inline;">
                                     @csrf
                                     <button type="submit" class="btn-icon btn-icon-view" title="Restore Score">
-                                        <lucide-icon name="undo-2"></lucide-icon>
+                                        <i class="fas fa-undo"></i>
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ route('trash.force-delete.score', $score->id) }}" style="display:inline;" id="forceDelScore{{ $score->id }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="button" class="btn-icon btn-icon-delete" title="Permanently Delete Score" onclick="confirmForm(document.getElementById('forceDelScore{{ $score->id }}'), 'This cannot be undone. The record will be permanently erased.', {title: 'Permanently Delete?'})">
-                                        <lucide-icon name="trash-2"></lucide-icon>
+                                        <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
                             </div>

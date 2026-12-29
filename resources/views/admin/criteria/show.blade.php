@@ -6,7 +6,7 @@
 <div class="page-header">
     <h1>Criteria Details</h1>
     <a href="{{ route('criteria.index') }}" class="btn" title="Back to Criteria List">
-        <lucide-icon name="arrow-left"></lucide-icon> Back
+        <i class="fas fa-arrow-left"></i> Back
     </a>
 </div>
 
@@ -34,13 +34,13 @@
     
     <div class="actions" style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
         <a href="{{ route('criteria.edit', $criteria->id) }}" class="btn btn-secondary" title="Edit Criteria">
-            <lucide-icon name="square-pen"></lucide-icon> Edit
+            <i class="fas fa-edit"></i> Edit
         </a>
         <form action="{{ route('criteria.destroy', $criteria->id) }}" method="POST" style="display: inline;" id="deleteCriteriaShowForm">
             @csrf
             @method('DELETE')
             <button type="button" class="btn btn-danger" onclick="confirmForm(document.getElementById('deleteCriteriaShowForm'), 'This criteria will be permanently removed from its event.', {title: 'Delete Criteria?'})" title="Delete Criteria">
-                <lucide-icon name="trash-2"></lucide-icon> Delete
+                <i class="fas fa-trash"></i> Delete
             </button>
         </form>
     </div>

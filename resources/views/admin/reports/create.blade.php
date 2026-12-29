@@ -4,9 +4,9 @@
 
 @section('content')
 <div class="page-header">
-    <h1><lucide-icon name="square-pen" class="text-muted"></lucide-icon> New Report</h1>
+    <h1><i class="fas fa-edit text-muted"></i> New Report</h1>
     <a href="{{ route('admin.reports.index') }}" class="btn btn-secondary">
-        <lucide-icon name="arrow-left"></lucide-icon> Back
+        <i class="fas fa-arrow-left"></i> Back
     </a>
 </div>
 
@@ -19,12 +19,12 @@
             <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal; padding: 0.75rem 1.25rem; border: 2px solid var(--color-border); border-radius: 8px; flex: 1; transition: border-color 0.2s;" id="type-contribution-wrap">
                     <input type="radio" name="type" value="contribution" {{ old('type', 'contribution') === 'contribution' ? 'checked' : '' }} onchange="updateTypeUI()" id="type-contribution">
-                    <lucide-icon name="clipboard-check" style="color: var(--color-btn);"></lucide-icon>
+                    <i class="fas fa-clipboard-check" style="color: var(--color-btn);"></i>
                     <span><strong>Contribution</strong><br><small style="font-weight:normal; color: var(--color-muted);">Share what you've done</small></span>
                 </label>
                 <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal; padding: 0.75rem 1.25rem; border: 2px solid var(--color-border); border-radius: 8px; flex: 1; transition: border-color 0.2s;" id="type-bug-wrap">
                     <input type="radio" name="type" value="bug" {{ old('type') === 'bug' ? 'checked' : '' }} onchange="updateTypeUI()" id="type-bug">
-                    <lucide-icon name="bug" style="color: #dc2626;"></lucide-icon>
+                    <i class="fas fa-bug" style="color: #dc2626;"></i>
                     <span><strong>Bug / Error</strong><br><small style="font-weight:normal; color: var(--color-muted);">Report a problem</small></span>
                 </label>
             </div>
@@ -45,7 +45,7 @@
 
         <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
             <button type="submit" class="btn btn-primary">
-                <lucide-icon name="send"></lucide-icon> Submit Report
+                <i class="fas fa-paper-plane"></i> Submit Report
             </button>
             <a href="{{ route('admin.reports.index') }}" class="btn btn-secondary">Cancel</a>
         </div>

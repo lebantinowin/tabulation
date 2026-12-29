@@ -28,7 +28,7 @@
 <div class="page-header">
     <h1>Event Details</h1>
     <a href="{{ route('events.index') }}" class="btn" title="Back to Events List">
-        <lucide-icon name="arrow-left"></lucide-icon> Back
+        <i class="fas fa-arrow-left"></i> Back
     </a>
 </div>
 
@@ -107,11 +107,11 @@
     
     <div class="actions" style="margin-top: 1.5rem; display: flex; gap: 0.5rem; align-items: center;">
         <a href="{{ route('events.part2', $event->id) }}" class="btn" style="background: #2c3e50; color: white;" title="Create Part 2 or Advance Round">
-            <lucide-icon name="fast-forward"></lucide-icon> Advance Round (Part 2)
+            <i class="fas fa-forward"></i> Advance Round (Part 2)
         </a>
         @if(auth()->user()->isSuperAdmin())
         <a href="{{ route('events.edit', $event->id) }}" class="btn-icon btn-icon-edit" title="Edit Event">
-            <lucide-icon name="square-pen"></lucide-icon>
+            <i class="fas fa-edit"></i>
         </a>
         <x-event-delete :event="$event" />
         @endif
@@ -124,7 +124,7 @@
 @endphp
 @if($childEvents->count() > 0)
 <div class="card" style="margin-bottom: 1.5rem;">
-    <h3 style="margin-bottom: 1rem;"><lucide-icon name="git-branch"></lucide-icon> Part 2 / Advancement Rounds</h3>
+    <h3 style="margin-bottom: 1rem;"><i class="fas fa-code-branch"></i> Part 2 / Advancement Rounds</h3>
     <table style="margin: 0;">
         <thead>
             <tr>
@@ -146,11 +146,11 @@
                 <td>
                     <div class="actions">
                         <a href="{{ route('events.show', $child->id) }}" class="btn-icon btn-icon-view" style="background: #040D12;" title="Manage Part 2">
-                            <lucide-icon name="eye"></lucide-icon>
+                            <i class="fas fa-eye"></i>
                         </a>
                         @if(auth()->user()->isSuperAdmin())
                         <a href="{{ route('events.edit', $child->id) }}" class="btn-icon btn-icon-edit" title="Edit Part 2">
-                            <lucide-icon name="square-pen"></lucide-icon>
+                            <i class="fas fa-edit"></i>
                         </a>
                         @endif
                     </div>
@@ -173,10 +173,10 @@
 <div id="tab-judges" class="tab-pane" style="display: none;">
 <div class="card">
     <div class="page-header" style="margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: none;">
-        <h2><lucide-icon name="gavel"></lucide-icon> Judges</h2>
+        <h2><i class="fas fa-gavel"></i> Judges</h2>
         @if(auth()->user()->isSuperAdmin())
         <a href="{{ route('judges.create') }}?event_id={{ $event->id }}" class="btn-icon" style="background: #D4A574;" title="Add Judge">
-            <lucide-icon name="plus"></lucide-icon>
+            <i class="fas fa-plus"></i>
         </a>
         @endif
     </div>
@@ -270,27 +270,27 @@
                                 class="btn-icon {{ $judge->is_active ? 'btn-icon-delete' : 'btn-icon-view' }}"
                                 onclick="confirmForm(document.getElementById('toggleJudgeForm{{ $judge->id }}'), 'Are you sure you want to {{ $judge->is_active ? 'deactivate' : 'activate' }} this judge?', {title: '{{ $judge->is_active ? 'Deactivate' : 'Activate' }} Judge?', danger: '{{ $judge->is_active ? 'high' : 'medium' }}'})"
                                 title="{{ $judge->is_active ? 'Deactivate' : 'Activate' }} Judge">
-                                <lucide-icon name="{{ $judge->is_active ? 'ban' : 'check' }}"></lucide-icon>
+                                <i class="fas fa-{{ $judge->is_active ? 'ban' : 'check' }}"></i>
                             </button>
                         </form>
                         @endif
                         <a href="{{ route('judges.show', $judge->id) }}" class="btn-icon btn-icon-view" title="View Judge Details" style="background: #040D12;">
-                            <lucide-icon name="eye"></lucide-icon>
+                            <i class="fas fa-eye"></i>
                         </a>
                         @if(auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')
                         <a href="{{ route('judges.exportPdf', $judge->id) }}" class="btn-icon" target="_blank" title="Print Credentials" style="background-color: var(--color-success); color: white;">
-                            <lucide-icon name="printer"></lucide-icon>
+                            <i class="fas fa-print"></i>
                         </a>
                         @endif
                         @if($judge->event_id == $event->id && auth()->user()->isSuperAdmin())
                         <a href="{{ route('judges.edit', $judge->id) }}" class="btn-icon btn-icon-edit" title="Edit Judge">
-                            <lucide-icon name="square-pen"></lucide-icon>
+                            <i class="fas fa-edit"></i>
                         </a>
                         <form action="{{ route('judges.destroy', $judge->id) }}" method="POST" style="display: inline;" id="deleteJudgeForm{{ $judge->id }}">
                             @csrf
                             @method('DELETE')
                             <button type="button" class="btn-icon btn-icon-delete" onclick="confirmForm(document.getElementById('deleteJudgeForm{{ $judge->id }}'), 'This judge will be removed from the event.', {title: 'Delete Judge?'})" title="Delete Judge">
-                                <lucide-icon name="trash-2"></lucide-icon>
+                                <i class="fas fa-trash"></i>
                             </button>
                         </form>
                         @endif
@@ -315,7 +315,7 @@
 <div class="card">
     <div class="progress-heading">
         <div class="scoring-heading">
-            <h2><lucide-icon name="list"></lucide-icon> Criteria</h2>
+            <h2><i class="fas fa-list"></i> Criteria</h2>
             @if($event->criteria->isNotEmpty())
                 <span class="criteria-total">
                     @if($event->usesPoints())
@@ -328,7 +328,7 @@
         </div>
         @if(auth()->user()->isSuperAdmin() && !$criteriaLocked)
         <a href="{{ route('criteria.create') }}?event_id={{ $event->id }}" class="btn-icon" style="background: #D4A574;" title="Add Criteria">
-            <lucide-icon name="plus"></lucide-icon>
+            <i class="fas fa-plus"></i>
         </a>
         @endif
     </div>
@@ -361,13 +361,13 @@
                     <div class="actions">
                         @if(auth()->user()->isSuperAdmin() && !$criteriaLocked)
                         <a href="{{ route('criteria.edit', $criteria->id) }}" class="btn-icon btn-icon-edit" title="Edit">
-                            <lucide-icon name="square-pen"></lucide-icon>
+                            <i class="fas fa-edit"></i>
                         </a>
                             <form action="{{ route('criteria.destroy', $criteria->id) }}" method="POST" style="display: inline;" id="delCriteriaShow{{ $criteria->id }}">
                             @csrf
                             @method('DELETE')
                             <button type="button" class="btn-icon btn-icon-delete" onclick="confirmForm(document.getElementById('delCriteriaShow{{ $criteria->id }}'), 'This criteria will be removed from the event.', {title: 'Delete Criteria?'})" title="Delete">
-                                <lucide-icon name="trash-2"></lucide-icon>
+                                <i class="fas fa-trash"></i>
                             </button>
                         </form>
                         @endif
@@ -387,10 +387,10 @@
 <div id="tab-contestants" class="tab-pane" style="display: none;">
 <div class="card">
     <div class="page-header" style="margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: none;">
-        <h2><lucide-icon name="users"></lucide-icon> Contestants</h2>
+        <h2><i class="fas fa-users"></i> Contestants</h2>
         @if(auth()->user()->isSuperAdmin())
         <a href="{{ route('contestants.create') }}?event_id={{ $event->id }}" class="btn-icon" style="background: #D4A574;" title="Add Contestant">
-            <lucide-icon name="user-plus"></lucide-icon>
+            <i class="fas fa-user-plus"></i>
         </a>
         @endif
     </div>
@@ -461,17 +461,17 @@
                 <td>
                     <div class="actions">
                         <a href="{{ route('contestants.show', $contestant->id) }}" class="btn-icon btn-icon-view" style="background: #040D12;" title="View">
-                            <lucide-icon name="eye"></lucide-icon>
+                            <i class="fas fa-eye"></i>
                         </a>
                         @if(auth()->user()->isSuperAdmin())
                         <a href="{{ route('contestants.edit', $contestant->id) }}" class="btn-icon btn-icon-edit" title="Edit">
-                            <lucide-icon name="square-pen"></lucide-icon>
+                            <i class="fas fa-edit"></i>
                         </a>
                         <form action="{{ route('contestants.destroy', $contestant->id) }}" method="POST" style="display: inline;" id="deleteContestantForm{{ $contestant->id }}">
                             @csrf
                             @method('DELETE')
                             <button type="button" class="btn-icon btn-icon-delete" onclick="confirmForm(document.getElementById('deleteContestantForm{{ $contestant->id }}'), 'This contestant will be removed from the event.', {title: 'Delete Contestant?'})" title="Delete">
-                                <lucide-icon name="trash-2"></lucide-icon>
+                                <i class="fas fa-trash"></i>
                             </button>
                         </form>
                         @endif
@@ -483,7 +483,7 @@
                         style="background: {{ $event->current_contestant_id == $contestant->id ? '#22c55e' : '#64748b' }}; color: white; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; transition: background 0.2s;"
                         title="{{ $event->current_contestant_id == $contestant->id ? 'Currently Performing' : 'Set as Performing' }}"
                         onclick="setPerformingEvent({{ $contestant->id }}, {{ $event->current_contestant_id == $contestant->id ? 'true' : 'false' }})">
-                        <lucide-icon name="mic"></lucide-icon>
+                        <i class="fas fa-microphone"></i>
                     </button>
                 </td>
                 @endif

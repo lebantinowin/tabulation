@@ -54,7 +54,7 @@
 <div class="page-header">
     <h1>My Profile</h1>
     <a href="{{ route('judge.dashboard') }}" class="btn" title="Back to Dashboard">
-        <lucide-icon name="arrow-left"></lucide-icon> Back
+        <i class="fas fa-arrow-left"></i> Back
     </a>
 </div>
 
@@ -97,16 +97,16 @@
             <p style="margin-bottom: 0; color: var(--color-muted);"><strong>Login Code:</strong></p>
             <div class="input-reveal-wrapper" style="margin-top: 0.4rem; max-width: 240px;">
                 <span class="code-dots" id="loginCodeDisplay">••••••</span>
-                <lucide-icon name="eye" class="reveal-eye" id="toggleLoginCode" title="Reveal code"
-                   onclick="toggleLoginCode()" style="right: 10px;"></lucide-icon>
+                <i class="fas fa-eye reveal-eye" id="toggleLoginCode" title="Reveal code"
+                   onclick="toggleLoginCode()" style="right: 10px;"></i>
             </div>
 
             {{-- Password masked dots + eye reveal --}}
             <p style="margin-bottom: 0; margin-top: 0.75rem; color: var(--color-muted);"><strong>Password:</strong></p>
             <div class="input-reveal-wrapper" style="margin-top: 0.4rem; max-width: 240px;">
                 <span class="code-dots" id="passwordDisplay" style="letter-spacing: 4px; font-size: 1rem;">••••••••</span>
-                <lucide-icon name="eye" class="reveal-eye" id="togglePasswordDisplay" title="Reveal password"
-                   onclick="togglePasswordDisplay()" style="right: 10px;"></lucide-icon>
+                <i class="fas fa-eye reveal-eye" id="togglePasswordDisplay" title="Reveal password"
+                   onclick="togglePasswordDisplay()" style="right: 10px;"></i>
             </div>
             <small style="color: var(--color-muted); display: block; margin-top: 0.3rem;">
                 Click the eye icon to reveal your credentials
@@ -130,7 +130,7 @@
         <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
             <a href="{{ route('judge.dashboard') }}" class="btn">Back to Dashboard</a>
             <button type="submit" class="btn btn-primary">
-                <lucide-icon name="save"></lucide-icon> Save Changes
+                <i class="fas fa-save"></i> Save Changes
             </button>
         </div>
     </form>
@@ -148,7 +148,8 @@ function toggleLoginCode() {
     const icon    = document.getElementById('toggleLoginCode');
     display.textContent = codeRevealed ? JUDGE_CODE : '••••••';
     display.style.letterSpacing = codeRevealed ? '8px' : '6px';
-    icon.setAttribute('name', codeRevealed ? 'eye-off' : 'eye');
+    icon.classList.toggle('fa-eye', !codeRevealed);
+    icon.classList.toggle('fa-eye-slash', codeRevealed);
 }
 
 function togglePasswordDisplay() {
@@ -162,14 +163,16 @@ function togglePasswordDisplay() {
     display.style.fontSize  = passRevealed ? '0.8rem' : '1rem';
     display.style.letterSpacing = passRevealed ? '0' : '4px';
     display.style.color = passRevealed ? 'var(--color-muted)' : 'var(--color-btn)';
-    icon.setAttribute('name', passRevealed ? 'eye-off' : 'eye');
+    icon.classList.toggle('fa-eye', !passRevealed);
+    icon.classList.toggle('fa-eye-slash', passRevealed);
 }
 
 function toggleField(fieldId, iconEl) {
     const input = document.getElementById(fieldId);
     const isText = input.type === 'text';
     input.type = isText ? 'password' : 'text';
-    iconEl.setAttribute('name', !isText ? 'eye-off' : 'eye');
+    iconEl.classList.toggle('fa-eye', isText);
+    iconEl.classList.toggle('fa-eye-slash', !isText);
 }
 </script>
 @endsection

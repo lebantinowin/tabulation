@@ -6,9 +6,9 @@
 <style>
     .site-admin { max-width: 560px; margin: 1.5rem auto 0; }
     .site-admin .account { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
-    .site-admin .account > lucide-icon {
+    .site-admin .account > i {
         display: grid; place-items: center; flex: none; width: 3.5rem; height: 3.5rem;
-        padding: .95rem; background: var(--color-btn); color: white; border-radius: 12px; font-size: 1.4rem;
+        background: var(--color-btn); color: white; border-radius: 12px; font-size: 1.4rem;
     }
     .site-admin h1 { margin: 0; line-height: 1.25; }
     .site-admin .account > div { flex: 1; min-width: 0; }
@@ -42,7 +42,7 @@
         @csrf
         @method('PUT')
         <header class="account">
-            <lucide-icon name="shield-check" aria-hidden="true"></lucide-icon>
+            <i class="fas fa-user-shield" aria-hidden="true"></i>
             <div>
                 <h1>Site Admin</h1>
                 <input type="email" id="sa_email" name="email" autocomplete="username" readonly
@@ -67,7 +67,7 @@
                                aria-describedby="{{ $field }}-help" aria-invalid="{{ $errors->has($field) ? 'true' : 'false' }}">
                         <button type="button" class="reveal" aria-controls="{{ $field }}"
                                 aria-label="Show {{ strtolower($label) }}" aria-pressed="false">
-                            <lucide-icon name="eye" aria-hidden="true"></lucide-icon>
+                            <i class="fas fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>
                     <div id="{{ $field }}-help">
@@ -97,7 +97,8 @@
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
             button.setAttribute('aria-pressed', String(show));
-            button.querySelector('lucide-icon').setAttribute('name', show ? 'eye-off' : 'eye');
+            button.querySelector('i').classList.toggle('fa-eye', !show);
+            button.querySelector('i').classList.toggle('fa-eye-slash', show);
         });
     });
 </script>

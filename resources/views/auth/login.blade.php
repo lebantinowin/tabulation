@@ -261,7 +261,7 @@
                     <input type="password" id="login_code" name="login_code" placeholder=" " maxlength="6" style="letter-spacing: 8px; text-align: left; font-size: 1.2rem; padding-top: 1.5rem; padding-bottom: 0.5rem; font-variant-numeric: tabular-nums;">
                     <label for="login_code">Login Code</label>
                     <button type="button" tabindex="-1" onclick="toggleLoginCode()" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #718096; font-size: 1.1rem;">
-                        <lucide-icon name="eye" id="toggleCodeIcon"></lucide-icon>
+                        <i class="fas fa-eye" id="toggleCodeIcon"></i>
                     </button>
                 </div>
                 
@@ -303,10 +303,10 @@ function toggleLoginCode() {
     const icon = document.getElementById('toggleCodeIcon');
     if (input.type === 'password') {
         input.type = 'text';
-        icon.setAttribute('name', 'eye-off');
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
     } else {
         input.type = 'password';
-        icon.setAttribute('name', 'eye');
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
     }
 }
 

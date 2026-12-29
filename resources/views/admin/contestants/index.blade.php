@@ -7,7 +7,7 @@
     <h1>Contestants Management</h1>
     @if(auth()->user()->isSuperAdmin())
     <a href="{{ route('contestants.create', $selectedEventId ? ['event_id' => $selectedEventId] : []) }}" class="btn btn-primary" title="Add New Contestant">
-        <lucide-icon name="user-plus"></lucide-icon> Add Contestant
+        <i class="fas fa-user-plus"></i> Add Contestant
     </a>
     @endif
 </div>
@@ -18,7 +18,7 @@
 
 <div class="card" style="padding: 1rem 1.5rem; margin-bottom: 1rem;">
     <form method="GET" action="{{ route('contestants.index') }}" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-        <label style="font-weight: 600; white-space: nowrap;"><lucide-icon name="calendar-days" style="margin-right: 6px;"></lucide-icon> Filter by Event:</label>
+        <label style="font-weight: 600; white-space: nowrap;"><i class="fas fa-calendar-alt" style="margin-right: 6px;"></i> Filter by Event:</label>
         <select name="event_id" onchange="this.form.submit()" style="flex: 1; min-width: 220px; max-width: 400px;">
             <option value="">— All Events —</option>
             @foreach($events as $event)
@@ -60,17 +60,17 @@
             <td>
                 <div class="actions" style="display: flex; gap: 0.5rem;">
                     <a href="{{ route('contestants.show', $contestant->id) }}" class="btn-icon btn-icon-view" title="View Contestant Details">
-                        <lucide-icon name="eye"></lucide-icon>
+                        <i class="fas fa-eye"></i>
                     </a>
                     @if(auth()->user()->isSuperAdmin())
                     <a href="{{ route('contestants.edit', $contestant->id) }}" class="btn-icon btn-icon-edit" title="Edit Contestant">
-                        <lucide-icon name="square-pen"></lucide-icon>
+                        <i class="fas fa-edit"></i>
                     </a>
                     <form action="{{ route('contestants.destroy', $contestant->id) }}" method="POST" style="display: inline;" id="deleteContestantForm{{ $contestant->id }}">
                         @csrf
                         @method('DELETE')
                         <button type="button" class="btn-icon btn-icon-delete" onclick="confirmForm(document.getElementById('deleteContestantForm{{ $contestant->id }}'), 'This contestant and all their scores will be deleted.', {title: 'Delete Contestant?'})" title="Delete Contestant">
-                            <lucide-icon name="trash-2"></lucide-icon>
+                            <i class="fas fa-trash"></i>
                         </button>
                     </form>
                     @endif

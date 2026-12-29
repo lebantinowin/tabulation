@@ -6,7 +6,7 @@
 <div class="page-header">
     <h1>Criteria Management</h1>
     <a href="{{ route('criteria.create') }}" class="btn btn-primary" title="Create New Criteria">
-        <lucide-icon name="plus"></lucide-icon> Create Criteria
+        <i class="fas fa-plus"></i> Create Criteria
     </a>
 </div>
 
@@ -37,16 +37,16 @@
             <td>
                 <div class="actions" style="display: flex; gap: 0.5rem;">
                     <a href="{{ route('criteria.show', $criteria->id) }}" class="btn-icon btn-icon-view" title="View Criteria Details">
-                        <lucide-icon name="eye"></lucide-icon>
+                        <i class="fas fa-eye"></i>
                     </a>
                     <a href="{{ route('criteria.edit', $criteria->id) }}" class="btn-icon btn-icon-edit" title="Edit Criteria">
-                        <lucide-icon name="square-pen"></lucide-icon>
+                        <i class="fas fa-edit"></i>
                     </a>
                     <form action="{{ route('criteria.destroy', $criteria->id) }}" method="POST" style="display: inline;" id="deleteCriteriaForm{{ $criteria->id }}">
                         @csrf
                         @method('DELETE')
                         <button type="button" class="btn-icon btn-icon-delete" onclick="confirmForm(document.getElementById('deleteCriteriaForm{{ $criteria->id }}'), 'This criteria will be removed from all events.', {title: 'Delete Criteria?'})" title="Delete Criteria">
-                            <lucide-icon name="trash-2"></lucide-icon>
+                            <i class="fas fa-trash"></i>
                         </button>
                     </form>
                 </div>

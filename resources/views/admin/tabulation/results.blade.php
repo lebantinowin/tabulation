@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="page-header">
-    <h1><lucide-icon name="trophy"></lucide-icon> Tabulation Results</h1>
+    <h1><i class="fas fa-trophy"></i> Tabulation Results</h1>
 </div>
 
 @if(session('success'))
@@ -109,19 +109,19 @@ th.sticky-col-left-1, th.sticky-col-left-2, th.sticky-col-right-2, th.sticky-col
                 </div>
             @endif
             <span id="autoRefreshTimer" class="badge badge-secondary" style="font-size: 0.8rem; font-weight: normal;">
-                <lucide-icon name="refresh-cw" class="icon-spin"></lucide-icon> Refreshing in 60s
+                <i class="fas fa-sync-alt fa-spin"></i> Refreshing in 60s
             </span>
         </div>
         @if(auth()->user()->isSuperAdmin() || auth()->user()->role === 'admin')
         <div class="flex gap-2" style="flex-wrap: wrap;">
             <a class="btn" href="{{ route('tabulation.export', ['event_id' => $event->id]) }}">Export CSV</a>
             <button type="button" onclick="openPdfModal('{{ route('tabulation.print', ['event_id' => $event->id]) }}')" class="btn" style="background: var(--color-info);">
-                <lucide-icon name="file-down"></lucide-icon> Export PDF
+                <i class="fas fa-file-pdf"></i> Export PDF
             </button>
             @if(count($criterias) > 0)
                 <div class="dropdown" style="position: relative; display: inline-block;">
                     <button class="btn" style="background: var(--color-secondary);" onclick="toggleDropdown('print')">
-                        <lucide-icon name="file-down"></lucide-icon> Export PDF by Category <lucide-icon name="chevron-down"></lucide-icon>
+                        <i class="fas fa-file-pdf"></i> Export PDF by Category <i class="fas fa-chevron-down"></i>
                     </button>
                     <div id="categoryDropdownPrint" class="dropdown-menu" style="display: none; position: absolute; right: 0; top: 100%; background: var(--color-white); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 100; min-width: 200px; overflow: hidden;">
                         @foreach($criterias as $criteria)
@@ -141,10 +141,10 @@ th.sticky-col-left-1, th.sticky-col-left-2, th.sticky-col-right-2, th.sticky-col
 
     <div class="scroll-btns-container">
         <button type="button" class="scroll-btn" onclick="document.getElementById('overallTableWrapper').scrollBy({left: -200, behavior: 'smooth'})">
-            <lucide-icon name="chevron-left"></lucide-icon> Scroll Left
+            <i class="fas fa-chevron-left"></i> Scroll Left
         </button>
         <button type="button" class="scroll-btn" onclick="document.getElementById('overallTableWrapper').scrollBy({left: 200, behavior: 'smooth'})">
-            Scroll Right <lucide-icon name="chevron-right"></lucide-icon>
+            Scroll Right <i class="fas fa-chevron-right"></i>
         </button>
     </div>
 
@@ -191,7 +191,7 @@ th.sticky-col-left-1, th.sticky-col-left-2, th.sticky-col-right-2, th.sticky-col
                         @endif
                         <br>
                         @if($result['completed_judges'] == $result['total_assigned_judges'] && $result['total_assigned_judges'] > 0)
-                            <span class="badge badge-success" style="font-size: 0.65rem; margin-top: 0.25rem;"><lucide-icon name="circle-check"></lucide-icon> All Judges Scored</span>
+                            <span class="badge badge-success" style="font-size: 0.65rem; margin-top: 0.25rem;"><i class="fas fa-check-circle"></i> All Judges Scored</span>
                         @else
                             <span class="badge badge-warning" style="font-size: 0.65rem; margin-top: 0.25rem;">Judges: {{ $result['completed_judges'] }} / {{ max(1, $result['total_assigned_judges']) }}</span>
                         @endif
@@ -212,10 +212,10 @@ th.sticky-col-left-1, th.sticky-col-left-2, th.sticky-col-right-2, th.sticky-col
                     <td class="sticky-col-right-1" style="background-color: inherit; text-align: center;">
                         <div style="display: flex; gap: 0.5rem; justify-content: center; align-items: center;">
                             <button type="button" class="btn-icon btn-icon-edit" title="Override Score / Add Note" @disabled($event->results_locked || $event->scoring_preset) onclick="openOverrideModal({{ $result['contestant']->id }}, '{{ addslashes($result['contestant']->name) }}', {{ $result['total_score'] }}, '{{ addslashes($result['message'] ?? '') }}')">
-                                <lucide-icon name="square-pen"></lucide-icon>
+                                <i class="fas fa-edit"></i>
                             </button>
                             <button type="button" class="btn-icon" style="background: {{ $event->current_contestant_id == $result['contestant']->id ? '#22c55e' : '#64748b' }}; color: white; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer; transition: background 0.2s;" title="{{ $event->current_contestant_id == $result['contestant']->id ? 'Currently Performing' : 'Set as Performing' }}" onclick="setPerforming({{ $result['contestant']->id }})">
-                                <lucide-icon name="mic"></lucide-icon>
+                                <i class="fas fa-microphone"></i>
                             </button>
                         </div>
                     </td>
@@ -231,7 +231,7 @@ th.sticky-col-left-1, th.sticky-col-left-2, th.sticky-col-right-2, th.sticky-col
 <div id="overrideModal" class="modal">
     <div class="modal-content">
         <button type="button" class="modal-close" onclick="document.getElementById('overrideModal').classList.remove('active')">
-            <lucide-icon name="x"></lucide-icon>
+            <i class="fas fa-times"></i>
         </button>
         <h3 class="mb-1">Override Score & Note</h3>
         <p id="overrideContestantName" class="text-muted mb-3"></p>
@@ -244,7 +244,7 @@ th.sticky-col-left-1, th.sticky-col-left-2, th.sticky-col-right-2, th.sticky-col
                 <input type="number" name="total_score" id="overrideScoreInput" step="0.01" min="0" @if($event->usesPoints()) max="{{ $event->maximumScore() }}" @endif required>
             </div>
             <button type="submit" class="btn w-full" style="background: var(--color-warning);">
-                <lucide-icon name="check"></lucide-icon> Apply Score Override
+                <i class="fas fa-check"></i> Apply Score Override
             </button>
         </form>
 
@@ -256,7 +256,7 @@ th.sticky-col-left-1, th.sticky-col-left-2, th.sticky-col-right-2, th.sticky-col
                 <textarea name="message" id="overrideMessageInput" rows="3"></textarea>
             </div>
             <button type="submit" class="btn w-full">
-                <lucide-icon name="save"></lucide-icon> Save Note
+                <i class="fas fa-save"></i> Save Note
             </button>
         </form>
     </div>
@@ -402,7 +402,7 @@ th.sticky-col-left-1, th.sticky-col-left-2, th.sticky-col-right-2, th.sticky-col
         secondsLeft--;
         const timerEl = document.getElementById('autoRefreshTimer');
         if (timerEl) {
-            timerEl.innerHTML = `<lucide-icon name="refresh-cw" class="icon-spin"></lucide-icon> Refreshing in ${secondsLeft}s`;
+            timerEl.innerHTML = `<i class="fas fa-sync-alt fa-spin"></i> Refreshing in ${secondsLeft}s`;
         }
         
         if (secondsLeft <= 0) {

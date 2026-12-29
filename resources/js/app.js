@@ -1,5 +1,4 @@
 import './bootstrap';
-import './icons';
 import { setupContestantPhoto } from './contestant-photo';
 import { setupCriterionScore, setupJudgeScoring } from './judge-scoring';
 import { setupBulkDelete } from './bulk-delete';

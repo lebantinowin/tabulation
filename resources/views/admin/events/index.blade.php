@@ -7,7 +7,7 @@
     <h1>Events Management</h1>
     @if(auth()->user()->isSuperAdmin())
     <a href="{{ route('events.create') }}" class="btn btn-primary" title="Create New Event">
-        <lucide-icon name="plus"></lucide-icon> Create Event
+        <i class="fas fa-plus"></i> Create Event
     </a>
     @endif
 </div>
@@ -39,7 +39,7 @@
                     <div style="margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.25rem;">
                         @foreach($event->children as $child)
                             <a href="{{ route('events.show', $child->id) }}" class="badge" style="text-decoration: none; display: inline-block; width: fit-content; background: #2c3e50; color: white;">
-                                <lucide-icon name="fast-forward"></lucide-icon> {{ str_replace($event->name . ' - ', '', $child->name) }}
+                                <i class="fas fa-forward"></i> {{ str_replace($event->name . ' - ', '', $child->name) }}
                             </a>
                         @endforeach
                     </div>
@@ -74,25 +74,25 @@
             <td>
                 <div class="actions">
                     <a href="{{ route('events.show', $event->id) }}" class="btn-icon btn-icon-view" title="View Event Details">
-                        <lucide-icon name="eye"></lucide-icon>
+                        <i class="fas fa-eye"></i>
                     </a>
                     @if(auth()->user()->isSuperAdmin())
                     <a href="{{ route('events.edit', $event->id) }}" class="btn-icon btn-icon-edit" title="Edit Event">
-                        <lucide-icon name="square-pen"></lucide-icon>
+                        <i class="fas fa-edit"></i>
                     </a>
                     <x-event-delete :event="$event" />
                     @if($event->is_archived)
                     <form action="{{ route('events.unarchive', $event->id) }}" method="POST" style="display: inline;">
                         @csrf
                         <button type="submit" class="btn-icon" style="background: var(--color-secondary);" title="Unarchive Event">
-                            <lucide-icon name="archive-restore"></lucide-icon>
+                            <i class="fas fa-box-open"></i>
                         </button>
                     </form>
                     @else
                     <form action="{{ route('events.archive', $event->id) }}" method="POST" style="display: inline;">
                         @csrf
                         <button type="submit" class="btn-icon" style="background: var(--color-secondary);" title="Archive Event">
-                            <lucide-icon name="archive"></lucide-icon>
+                            <i class="fas fa-archive"></i>
                         </button>
                     </form>
                     @endif

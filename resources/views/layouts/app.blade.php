@@ -174,7 +174,7 @@
             min-height: 50px;
         }
         
-        .sidebar a lucide-icon {
+        .sidebar a i.fas {
             width: 22px;
             text-align: center;
             font-size: calc(1.1rem - 2px);
@@ -285,7 +285,7 @@
             border-color: var(--color-btn);
         }
         .card-clickable .card h3 { color: var(--color-text); }
-        .card-clickable .card h3 lucide-icon { margin-right: 0.5rem; color: var(--color-btn); }
+        .card-clickable .card h3 i.fas { margin-right: 0.5rem; color: var(--color-btn); }
         
         .btn {
             display: inline-block;
@@ -848,35 +848,35 @@
         <div class="nav-links">
             @if(auth()->user()->isSuperAdmin())
                 {{-- Superadmin nav --}}
-                <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" title="Dashboard"><lucide-icon name="layout-dashboard"></lucide-icon> <span>Dashboard</span></a>
-                <a href="{{ route('events.index') }}" class="{{ request()->routeIs('events.*') ? 'active' : '' }}" title="Events"><lucide-icon name="calendar-days"></lucide-icon> <span>Events</span></a>
-                <a href="{{ route('contestants.index') }}" class="{{ request()->routeIs('contestants.*') ? 'active' : '' }}" title="Contestants"><lucide-icon name="users"></lucide-icon> <span>Contestants</span></a>
-                <a href="{{ route('judges.index') }}" class="{{ request()->routeIs('judges.*') ? 'active' : '' }}" title="Judges"><lucide-icon name="gavel"></lucide-icon> <span>Judges</span></a>
-                <a href="{{ route('results.index') }}" class="{{ request()->routeIs('results.*') ? 'active' : '' }}" title="Results"><lucide-icon name="trophy"></lucide-icon> <span>Results</span></a>
-                <a href="{{ route('documents.index') }}" class="{{ request()->routeIs('documents.*') ? 'active' : '' }}" title="Documents"><lucide-icon name="folder-open"></lucide-icon> <span>Documents</span></a>
-                <a href="{{ route('auditLogs.index') }}" class="{{ request()->routeIs('auditLogs.*') ? 'active' : '' }}" title="Audit Logs"><lucide-icon name="clipboard-list"></lucide-icon> <span>Audit Logs</span></a>
-                <a href="{{ route('trash.index') }}" class="{{ request()->routeIs('trash.*') ? 'active' : '' }}" title="Recycle Bin"><lucide-icon name="archive-restore"></lucide-icon> <span>Recycle Bin</span></a>
-                <a href="{{ route('system-admins.index') }}" class="{{ request()->routeIs('system-admins.*') ? 'active' : '' }}" title="Admins"><lucide-icon name="user-round-cog"></lucide-icon> <span>Admins</span></a>
+                <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" title="Dashboard"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+                <a href="{{ route('events.index') }}" class="{{ request()->routeIs('events.*') ? 'active' : '' }}" title="Events"><i class="fas fa-calendar-alt"></i> <span>Events</span></a>
+                <a href="{{ route('contestants.index') }}" class="{{ request()->routeIs('contestants.*') ? 'active' : '' }}" title="Contestants"><i class="fas fa-users"></i> <span>Contestants</span></a>
+                <a href="{{ route('judges.index') }}" class="{{ request()->routeIs('judges.*') ? 'active' : '' }}" title="Judges"><i class="fas fa-user-tie"></i> <span>Judges</span></a>
+                <a href="{{ route('results.index') }}" class="{{ request()->routeIs('results.*') ? 'active' : '' }}" title="Results"><i class="fas fa-trophy"></i> <span>Results</span></a>
+                <a href="{{ route('documents.index') }}" class="{{ request()->routeIs('documents.*') ? 'active' : '' }}" title="Documents"><i class="fas fa-folder-open"></i> <span>Documents</span></a>
+                <a href="{{ route('auditLogs.index') }}" class="{{ request()->routeIs('auditLogs.*') ? 'active' : '' }}" title="Audit Logs"><i class="fas fa-clipboard-list"></i> <span>Audit Logs</span></a>
+                <a href="{{ route('trash.index') }}" class="{{ request()->routeIs('trash.*') ? 'active' : '' }}" title="Recycle Bin"><i class="fas fa-trash-restore"></i> <span>Recycle Bin</span></a>
+                <a href="{{ route('system-admins.index') }}" class="{{ request()->routeIs('system-admins.*') ? 'active' : '' }}" title="Admins"><i class="fas fa-user-shield"></i> <span>Admins</span></a>
                 <a href="{{ route('superadmin.assistance-requests.index') }}" class="{{ request()->routeIs('superadmin.assistance-requests.*') ? 'active' : '' }}" title="Assistance Requests">
-                    <lucide-icon name="hand-helping"></lucide-icon>
+                    <i class="fas fa-hands-helping"></i>
                     <span>Assistance Requests</span>
                     <span class="badge badge-danger" id="assistance-badge" style="display: none; margin-left: auto; border-radius: 10px; padding: 0.15rem 0.4rem; font-size: 0.7rem; background-color: #cc0000; color: #fff;">0</span>
                 </a>
             @elseif(auth()->user()->role === 'admin')
                 {{-- Admin (read-only) nav --}}
-                <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" title="Dashboard"><lucide-icon name="layout-dashboard"></lucide-icon> <span>Dashboard</span></a>
-                <a href="{{ route('events.index') }}" class="{{ request()->routeIs('events.*') ? 'active' : '' }}" title="Events"><lucide-icon name="calendar-days"></lucide-icon> <span>Events</span></a>
-                <a href="{{ route('contestants.index') }}" class="{{ request()->routeIs('contestants.*') ? 'active' : '' }}" title="Contestants"><lucide-icon name="users"></lucide-icon> <span>Contestants</span></a>
-                <a href="{{ route('judges.index') }}" class="{{ request()->routeIs('judges.*') ? 'active' : '' }}" title="Judges"><lucide-icon name="gavel"></lucide-icon> <span>Judges</span></a>
-                <a href="{{ route('results.index') }}" class="{{ request()->routeIs('results.*') ? 'active' : '' }}" title="Results"><lucide-icon name="trophy"></lucide-icon> <span>Results</span></a>
-                <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" title="Reports"><lucide-icon name="flag"></lucide-icon> <span>Reports</span></a>
+                <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" title="Dashboard"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+                <a href="{{ route('events.index') }}" class="{{ request()->routeIs('events.*') ? 'active' : '' }}" title="Events"><i class="fas fa-calendar-alt"></i> <span>Events</span></a>
+                <a href="{{ route('contestants.index') }}" class="{{ request()->routeIs('contestants.*') ? 'active' : '' }}" title="Contestants"><i class="fas fa-users"></i> <span>Contestants</span></a>
+                <a href="{{ route('judges.index') }}" class="{{ request()->routeIs('judges.*') ? 'active' : '' }}" title="Judges"><i class="fas fa-user-tie"></i> <span>Judges</span></a>
+                <a href="{{ route('results.index') }}" class="{{ request()->routeIs('results.*') ? 'active' : '' }}" title="Results"><i class="fas fa-trophy"></i> <span>Results</span></a>
+                <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" title="Reports"><i class="fas fa-flag"></i> <span>Reports</span></a>
             @elseif(auth()->user()->isJudge())
-                <a href="{{ route('judge.dashboard') }}" class="{{ request()->routeIs('judge.dashboard') ? 'active' : '' }}" title="Dashboard"><lucide-icon name="layout-dashboard"></lucide-icon> <span>Dashboard</span></a>
-                <a href="{{ route('scores.index') }}" class="{{ request()->routeIs('scores.*') ? 'active' : '' }}" title="Scores"><lucide-icon name="star"></lucide-icon> <span>Scores</span></a>
+                <a href="{{ route('judge.dashboard') }}" class="{{ request()->routeIs('judge.dashboard') ? 'active' : '' }}" title="Dashboard"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a>
+                <a href="{{ route('scores.index') }}" class="{{ request()->routeIs('scores.*') ? 'active' : '' }}" title="Scores"><i class="fas fa-star"></i> <span>Scores</span></a>
                 @if(auth()->user()->event_id)
-                    <a href="{{ route('results.show', auth()->user()->event_id) }}" class="{{ request()->routeIs('results.*') ? 'active' : '' }}" title="Results"><lucide-icon name="trophy"></lucide-icon> <span>Results</span></a>
+                    <a href="{{ route('results.show', auth()->user()->event_id) }}" class="{{ request()->routeIs('results.*') ? 'active' : '' }}" title="Results"><i class="fas fa-trophy"></i> <span>Results</span></a>
                 @endif
-                <a href="{{ route('judge.profile') }}" class="{{ request()->routeIs('judge.profile') ? 'active' : '' }}" title="Profile"><lucide-icon name="user"></lucide-icon> <span>Profile</span></a>
+                <a href="{{ route('judge.profile') }}" class="{{ request()->routeIs('judge.profile') ? 'active' : '' }}" title="Profile"><i class="fas fa-user"></i> <span>Profile</span></a>
             @endif
         </div>
         
@@ -895,7 +895,7 @@
             <form method="POST" action="{{ route('logout') }}" id="logoutForm">
                 @csrf
                 <button type="button" title="Logout" onclick="startLogoutCountdown()">
-                    <lucide-icon name="log-out"></lucide-icon> <span>Logout</span>
+                    <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
                 </button>
             </form>
         </div>
@@ -903,7 +903,7 @@
 
     <!-- Toggle Button - Outside sidebar on the right edge -->
     <button class="sidebar-toggle-btn" id="sidebarToggleBtn" onclick="toggleSidebar()" title="Toggle Sidebar">
-        <lucide-icon name="chevron-left" id="toggle-icon"></lucide-icon>
+        <i class="fas fa-chevron-left" id="toggle-icon"></i>
     </button>
     @endauth
     
@@ -948,9 +948,9 @@
             // Toggle icon direction
             const toggleIcon = document.getElementById('toggle-icon');
             if (sidebar.classList.contains('collapsed')) {
-                toggleIcon.setAttribute('name', 'chevron-right');
+                toggleIcon.classList.replace('fa-chevron-left', 'fa-chevron-right');
             } else {
-                toggleIcon.setAttribute('name', 'chevron-left');
+                toggleIcon.classList.replace('fa-chevron-right', 'fa-chevron-left');
             }
             
             localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
@@ -968,7 +968,7 @@
                 mainContent.classList.add('expanded');
                 const toggleIcon = document.getElementById('toggle-icon');
                 if(toggleIcon) {
-                    toggleIcon.setAttribute('name', 'chevron-right');
+                    toggleIcon.classList.replace('fa-chevron-left', 'fa-chevron-right');
                 }
             }
         });
@@ -979,16 +979,16 @@
     <div id="confirmModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" style="z-index: 99999;">
         <div class="modal-content" style="max-width: 420px; text-align: center; padding: 2.5rem 2rem;">
             <div id="confirmIcon" style="font-size: 3rem; margin-bottom: 1rem;">
-                <lucide-icon name="triangle-alert" style="color: var(--color-warning);"></lucide-icon>
+                <i class="fas fa-exclamation-triangle" style="color: var(--color-warning);"></i>
             </div>
             <h3 id="confirmTitle" style="margin-bottom: 0.5rem; font-size: 1.2rem;"></h3>
             <p id="confirmMessage" style="color: var(--color-muted); margin-bottom: 2rem; font-size: 0.95rem; line-height: 1.6;"></p>
             <div class="flex gap-2 justify-center">
                 <button id="confirmCancelBtn" class="btn" style="background: var(--color-muted); min-width: 100px;" onclick="closeConfirmModal()">
-                    <lucide-icon name="x"></lucide-icon> Cancel
+                    <i class="fas fa-times"></i> Cancel
                 </button>
                 <button id="confirmOkBtn" class="btn" style="background: var(--color-danger); min-width: 100px;" onclick="confirmProceed()">
-                    <lucide-icon name="check"></lucide-icon> Confirm
+                    <i class="fas fa-check"></i> Confirm
                 </button>
             </div>
         </div>
@@ -1008,13 +1008,13 @@
             const okBtn = document.getElementById('confirmOkBtn');
             if (options.restore) {
                 okBtn.style.background = 'var(--color-success)';
-                document.getElementById('confirmIcon').innerHTML = '<lucide-icon name="undo-2" style="color: var(--color-success);"></lucide-icon>';
+                document.getElementById('confirmIcon').innerHTML = '<i class="fas fa-undo" style="color: var(--color-success);"></i>';
             } else if (dangerLevel === 'high') {
                 okBtn.style.background = 'var(--color-danger)';
-                document.getElementById('confirmIcon').innerHTML = '<lucide-icon name="triangle-alert" style="color: var(--color-warning);"></lucide-icon>';
+                document.getElementById('confirmIcon').innerHTML = '<i class="fas fa-exclamation-triangle" style="color: var(--color-warning);"></i>';
             } else {
                 okBtn.style.background = 'var(--color-warning)';
-                document.getElementById('confirmIcon').innerHTML = '<lucide-icon name="circle-question-mark" style="color: var(--color-info);"></lucide-icon>';
+                document.getElementById('confirmIcon').innerHTML = '<i class="fas fa-question-circle" style="color: var(--color-info);"></i>';
             }
 
             _confirmCallback = callback;
@@ -1050,7 +1050,7 @@
                 cancelBtn.style.display = 'inline-flex';
                 cancelBtn.style.alignItems = 'center';
                 cancelBtn.style.justifyContent = 'center';
-                cancelBtn.innerHTML = '<lucide-icon name="x" style="margin-right: 6px;"></lucide-icon> Cancel';
+                cancelBtn.innerHTML = '<i class="fas fa-times" style="margin-right: 6px;"></i> Cancel';
             }
         }
 
@@ -1075,9 +1075,9 @@
             const modal = document.getElementById('confirmModal');
             const cancelBtn = document.getElementById('confirmCancelBtn');
             document.getElementById('confirmTitle').textContent = title;
-            document.getElementById('confirmIcon').innerHTML = '<lucide-icon name="' + icon + '" style="color: var(--color-warning);"></lucide-icon>';
+            document.getElementById('confirmIcon').innerHTML = '<i class="fas fa-' + icon + '" style="color: var(--color-warning);"></i>';
             document.getElementById('confirmOkBtn').style.display = 'none';
-            cancelBtn.innerHTML = '<lucide-icon name="x" style="margin-right: 6px;"></lucide-icon>';
+            cancelBtn.innerHTML = '<i class="fas fa-times" style="margin-right: 6px;"></i>';
             cancelBtn.append(cancel);
             const countdown = document.createElement('strong');
             countdown.style.cssText = 'font-size: 3rem; color: var(--color-danger); display: block; margin: 1rem 0;';
@@ -1099,7 +1099,7 @@
         function startLogoutCountdown() {
             startActionCountdown({
                 title: 'Logging Out', message: 'You will be automatically logged out in',
-                cancel: 'Cancel Logout', icon: 'log-out',
+                cancel: 'Cancel Logout', icon: 'sign-out-alt',
                 onComplete: () => document.getElementById('logoutForm').submit(),
             });
         }

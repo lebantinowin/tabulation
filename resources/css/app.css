@@ -4,6 +4,8 @@
 @import '@fontsource/poppins/600.css';
 @import '@fontsource/poppins/700.css';
 @import 'tailwindcss';
+@import '@fortawesome/fontawesome-free/css/fontawesome.min.css';
+@import '@fortawesome/fontawesome-free/css/solid.min.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -19,22 +21,7 @@ body, input, button, select, textarea, option, code, kbd, pre, samp {
     font-family: var(--font-sans);
 }
 
-lucide-icon {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 1.15em;
-    height: 1.15em;
-    vertical-align: -.2em;
-    line-height: 1;
-}
-lucide-icon svg { pointer-events: none; }
-.btn-icon lucide-icon { width: 17px; height: 17px; }
-@media (prefers-reduced-motion: no-preference) {
-    .icon-spin svg { animation: icon-spin 1.25s linear infinite; }
-}
-@keyframes icon-spin { to { transform: rotate(360deg); } }
+.btn-icon .fas { font-size: 1rem; }
 
 /* Scoring method and maximum, shared by event, score sheet and results headers. */
 .scoring-summary {
@@ -50,7 +37,7 @@ lucide-icon svg { pointer-events: none; }
     line-height: 1.35;
     overflow-wrap: anywhere;
 }
-.scoring-summary lucide-icon { width: 26px; height: 26px; color: #986719; }
+.scoring-summary .fas { font-size: 26px; color: #986719; }
 .scoring-summary span {
     display: block;
     color: #79541d;
@@ -166,7 +153,7 @@ lucide-icon svg { pointer-events: none; }
     padding: .5rem .9rem;
 }
 .scorecard-state { display: inline-flex; align-items: center; gap: .4rem; }
-.contestant-scorecard:not(.is-complete) .scorecard-state lucide-icon { display: none; }
+.contestant-scorecard:not(.is-complete) .scorecard-state .fas { display: none; }
 .saved-points { color: #496859; font-size: .86rem; font-weight: 500; white-space: nowrap; }
 .saved-points strong { color: #103c29; font-size: 1.2rem; font-weight: 700; line-height: 1.1; }
 .contestant-scorecard.has-update .scorecard-status { background: #fff1d6; color: #884609; }
@@ -237,7 +224,7 @@ lucide-icon svg { pointer-events: none; }
 .bulk-delete [data-restore] { background: var(--color-success); }
 .bulk-delete [data-restore]:enabled:hover { background: #22633e; }
 .bulk-delete .btn:disabled { background: var(--color-secondary); transform: none; }
-.bulk-delete .btn lucide-icon { margin-right: .35rem; }
+.bulk-delete .btn .fas { margin-right: .35rem; }
 .bulk-check { width: 1.1rem; height: 1.1rem; flex: none; vertical-align: middle; cursor: pointer; accent-color: var(--color-btn); }
 .bulk-check:disabled { cursor: not-allowed; }
 table .bulk-column { width: 1%; padding-right: 0; }

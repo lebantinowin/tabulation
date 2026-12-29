@@ -40,7 +40,7 @@
                     <span class="contestant-heading"><small>CONTESTANT {{ $contestant->number }}</small><strong>{{ $contestant->name }}</strong><span class="performing-label" hidden>Currently Performing · #{{ $contestant->number }}</span></span>
                     <span class="scorecard-status">
                         <span class="scorecard-state">
-                            <lucide-icon name="check"></lucide-icon>
+                            <i class="fas fa-check"></i>
                             <span class="contestant-progress"></span>
                         </span>
                         @if($event->usesPoints())
@@ -90,7 +90,7 @@
     <div id="feedbackModal" class="modal {{ session('show_feedback_modal') || $errors->hasAny(['rating', 'suggestion']) ? 'active' : '' }}" role="dialog" aria-modal="true" aria-labelledby="feedback-title" style="z-index: 99998;">
         <div class="modal-content" style="max-width: 520px;">
             <div style="text-align: center; margin-bottom: 1rem;">
-                <lucide-icon name="message-circle-more" style="font-size: 2.5rem; color: var(--color-primary);"></lucide-icon>
+                <i class="fas fa-comment-dots" style="font-size: 2.5rem; color: var(--color-primary);"></i>
                 <h3 id="feedback-title" style="margin-top: 0.75rem;">How was your judging experience?</h3>
                 <p class="text-muted">Your feedback will help improve future events.</p>
             </div>
@@ -106,7 +106,7 @@
                         @for($rating = 1; $rating <= 5; $rating++)
                             <label style="cursor: pointer; text-align: center;">
                                 <input type="radio" name="rating" value="{{ $rating }}" @checked(old('rating', $feedback?->rating) == $rating) required style="position: absolute; opacity: 0;">
-                                <span class="feedback-star" style="display: block; font-size: 2rem; color: {{ old('rating', $feedback?->rating) >= $rating ? '#f59e0b' : '#cbd5e1' }};" title="{{ $rating }} out of 5"><lucide-icon name="star"></lucide-icon></span>
+                                <span class="feedback-star" style="display: block; font-size: 2rem; color: {{ old('rating', $feedback?->rating) >= $rating ? '#f59e0b' : '#cbd5e1' }};" title="{{ $rating }} out of 5"><i class="fas fa-star"></i></span>
                                 <small style="display: block; color: var(--color-muted);">{{ $rating }}</small>
                             </label>
                         @endfor

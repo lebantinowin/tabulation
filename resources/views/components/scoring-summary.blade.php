@@ -4,7 +4,7 @@
     <div class="scoring-summary"><span>POINTS-BASED</span></div>
 @else
     <div class="scoring-summary" title="Maximum score per contestant">
-        <lucide-icon name="award" wire:ignore></lucide-icon>
+        <i class="fas fa-award" wire:ignore></i>
         <div>
             <span>Percentage-Based</span>
             <strong>{{ $maximum ?? $event->maximumScore() }}% maximum</strong>
