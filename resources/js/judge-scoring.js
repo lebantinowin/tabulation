@@ -1,4 +1,5 @@
 import { ScoreQueue } from './score-queue';
+import { setupScoreViews } from './score-views';
 
 function clampScore(input) {
     if (input.max !== '' && input.valueAsNumber > Number(input.max)) input.value = input.max;
@@ -17,6 +18,7 @@ export function setupCriterionScore(input) {
 }
 
 export function setupJudgeScoring(root) {
+    setupScoreViews(root);
     const forms = [...root.querySelectorAll('.score-cell')];
     const endpoint = root.dataset.endpoint;
     const revision = Number(root.dataset.revision);
@@ -91,6 +93,7 @@ export function setupJudgeScoring(root) {
             : !forms.length ? 'No scores to enter'
             : entries.length ? `${entries.length} pending score${entries.length === 1 ? '' : 's'}${errors ? ` · ${errors} need attention` : ''}`
             : dirty ? 'Score sheet is incomplete' : 'All scores saved';
+        retry.hidden = !entries.some(entry => entry.error);
         retry.disabled = entries.length === 0 || !navigator.onLine;
         if (finalize) {
             finalize.disabled = !navigator.onLine || !root.querySelector('#score-storage-error').hidden

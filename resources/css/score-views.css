@@ -1,0 +1,136 @@
+/* List and Card are two presentations of the same score sheet. */
+#judge-scoring .scoring-toolbar { flex-wrap: wrap; }
+.scoring-toolbar > [aria-live] { flex: 1 1 15rem; min-width: 0; }
+#retry-scores[hidden] { display: none; }
+.score-view-switch:not([hidden]) {
+    display: inline-flex;
+    gap: .25rem;
+    padding: .25rem;
+    background: #eef1ef;
+    border: 1px solid #e1e7e3;
+    border-radius: .8rem;
+}
+.score-view-switch button,
+.score-navigation [data-step] {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: .55rem;
+    min-height: 44px;
+    padding: .5rem 1.1rem;
+    border-radius: .6rem;
+    font-weight: 600;
+    color: #45534c;
+    cursor: pointer;
+}
+.score-view-switch button { flex: 1; }
+.score-view-switch button[aria-pressed="true"] {
+    background: var(--color-btn);
+    color: white;
+    box-shadow: 0 2px 4px #040d1226;
+}
+.score-view-switch button[aria-pressed="false"]:hover { background: #fff; }
+.score-view-switch button:focus-visible,
+.score-navigation button:focus-visible { outline: 3px solid #2f855a; outline-offset: 2px; }
+
+#judge-scoring.is-card-view .contestant-grid {
+    margin-bottom: 0;
+    scroll-margin-top: 1rem;
+    touch-action: pan-y pinch-zoom;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+}
+.is-card-view .contestant-scorecard { box-shadow: 0 3px 6px #12271c0a; }
+.is-card-view .contestant-scorecard summary {
+    background: #f8faf8;
+    cursor: default;
+    user-select: none;
+    padding: 1.25rem;
+    border-bottom: 1px solid #e1e7e3;
+}
+.is-card-view .contestant-scorecard.is-performing summary { background: #effaf3; }
+.is-card-view .scoring-photo-wrap,
+.is-card-view .scoring-photo { width: 76px; height: 84px; }
+.is-card-view .scoring-photo { object-position: center top; pointer-events: none; }
+.is-card-view .contestant-heading strong { font-size: 1.2rem; }
+.is-card-view .contestant-heading small { font-weight: 600; }
+.is-card-view .criterion-list { padding: .25rem 1.5rem; }
+.is-card-view .criterion-row:first-child { border-top: 0; }
+.is-card-view .score-cell {
+    grid-template-columns: minmax(0, 1fr) minmax(6rem, 7rem);
+    gap: .25rem .8rem;
+}
+.is-card-view .score-cell label { margin: 0; overflow-wrap: anywhere; }
+.is-card-view .score-entry { grid-column: 2; grid-row: 1 / 3; }
+.is-card-view .score-entry input { width: 100%; min-width: 0; font-size: 1rem; padding-inline: .35rem; }
+.is-card-view .cell-status { grid-column: 1; }
+
+@container scorecards (min-width: 680px) {
+    .is-card-view .contestant-scorecard[open] {
+        display: grid;
+        grid-template-columns: minmax(14rem, 32%) minmax(0, 1fr);
+    }
+    .is-card-view .contestant-scorecard summary {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        padding: 1.75rem 1.25rem;
+        border: 0;
+        border-right: 1px solid #e1e7e3;
+    }
+    .is-card-view .scoring-photo-wrap,
+    .is-card-view .scoring-photo { width: 9rem; height: 10rem; border-radius: .9rem; }
+    .is-card-view .contestant-heading { max-width: 100%; gap: .45rem; }
+    .is-card-view .criterion-list { display: grid; align-content: center; height: 100%; padding-inline: 2rem; }
+}
+
+.score-navigation:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: .5rem;
+    padding-block: 1rem 1.25rem;
+}
+.score-navigation [data-step] {
+    justify-self: start;
+    background: #fff;
+    color: var(--color-btn);
+    border: 1px solid #cbd5d0;
+}
+.score-navigation [data-step="1"] { justify-self: end; }
+.score-navigation [data-step]:hover:enabled { border-color: var(--color-btn); }
+.score-navigation [data-step]:disabled { opacity: .45; cursor: default; }
+.score-position { text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.score-dots { display: flex; justify-content: center; }
+.score-dots button { width: 24px; height: 26px; cursor: pointer; }
+.score-dots button::before {
+    content: "";
+    display: block;
+    margin: auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 1rem;
+    background: #b5c1bb;
+}
+.score-dots button[aria-current="true"]::before { width: 20px; background: var(--color-btn); }
+.score-dots button:hover::before { background: #2f855a; }
+@media (max-width: 600px) {
+    .scoring-toolbar > [aria-live] { flex: auto; }
+    .score-navigation [data-step] { width: 44px; padding: 0; }
+    .score-navigation [data-step] span { display: none; }
+}
+@media (max-width: 360px) {
+    .score-view-switch button { padding-inline: .55rem; }
+    .score-navigation:not([hidden]) { gap: .15rem; }
+    .score-sheet-header .btn { padding-inline: .7rem; }
+}
+@container scorecards (max-width: 420px) {
+    .is-card-view .contestant-scorecard summary { padding: 1rem; gap: .55rem .75rem; }
+    .is-card-view .scoring-photo-wrap { grid-row: 1 / 3; }
+    .is-card-view .scoring-photo-wrap, .is-card-view .scoring-photo { width: 60px; height: 76px; }
+    .is-card-view .contestant-heading strong { font-size: 1rem; }
+    .is-card-view .criterion-list { padding-inline: 1rem; }
+    .is-card-view .score-cell { grid-template-columns: minmax(0, 1fr) 5rem; }
+    .is-card-view .scorecard-status { max-width: 100%; padding: .4rem .6rem; }
+}

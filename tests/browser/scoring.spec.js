@@ -11,6 +11,79 @@ async function loginJudge(page, code = 'E2E001') {
 
 const pending = page => page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('tabulation:')).flatMap(key => JSON.parse(localStorage.getItem(key))));
 
+test.describe('contestant views', () => {
+    test.use({ hasTouch: true });
+
+    test('switch layouts, swipe and navigate without losing unsynced scores', async ({ page, context }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await loginJudge(page, 'E2E002');
+        const list = page.getByRole('button', { name: 'List', exact: true });
+        const card = page.getByRole('button', { name: 'Card', exact: true });
+        const contestants = page.locator('.contestant-scorecard');
+        const first = contestants.first();
+        const second = contestants.nth(1);
+        const cell = first.locator('.score-cell').first();
+        const nav = page.getByRole('navigation', { name: 'Contestant navigation' });
+        const prev = nav.getByRole('button', { name: 'Previous contestant' });
+        const next = nav.getByRole('button', { name: 'Next contestant' });
+        await expect(list).toHaveAttribute('aria-pressed', 'true');
+        await expect(nav).toBeHidden();
+        await expect(second).toBeVisible();
+        await card.click();
+        await expect(page.locator('.score-cell')).toHaveCount(4);
+        await expect(second).toBeHidden();
+        await expect(prev).toBeDisabled();
+        await expect(nav.locator('output')).toHaveText('1 of 2');
+        await expect(nav.locator('[aria-current=true]')).toHaveAttribute('data-index', '0');
+        await first.locator('summary').click();
+        await expect(cell).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        await page.screenshot({ path: 'test-results/score-card-phone.png', fullPage: true });
+
+        await context.setOffline(true);
+        await cell.locator('input').fill('34.75');
+        const touch = await context.newCDPSession(page);
+        const swipe = async direction => {
+            const box = await page.locator('.contestant-scorecard:visible summary').boundingBox();
+            const y = box.y + box.height / 2;
+            for (let i = 0; i <= 6; i++) {
+                const x = box.x + box.width * (.5 + direction * (i - 3) / 10);
+                await touch.send('Input.dispatchTouchEvent', { type: i ? 'touchMove' : 'touchStart', touchPoints: [{ x, y }] });
+            }
+            await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        };
+        await swipe(-1);
+        await expect(nav.locator('output')).toHaveText('2 of 2');
+        await expect(second.locator('input').first()).toBeVisible();
+        await expect(next).toBeDisabled();
+        await swipe(1);
+        await expect(cell.locator('input')).toHaveValue('34.75');
+        await expect(first.locator('.contestant-progress')).toHaveText('Update pending');
+        await next.click();
+        await prev.click();
+        await nav.locator('[data-index="1"]').click();
+        await expect(second).toBeVisible();
+        await list.click();
+        await expect(first).toBeVisible();
+        await expect(second.locator('input').first()).toBeVisible();
+        await expect(cell.locator('input')).toHaveValue('34.75');
+        await expect(page.locator('#finalize-scores')).toBeDisabled();
+        expect(await pending(page)).toHaveLength(1);
+        await context.setOffline(false);
+        await expect(cell).toHaveAttribute('data-saved', '34.75');
+
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await card.click();
+        await expect(second).toBeVisible();
+        await card.press('ArrowLeft');
+        await expect(first).toBeVisible();
+        await page.screenshot({ path: 'test-results/score-card-desktop.png', fullPage: true, animations: 'disabled' });
+        await page.reload();
+        await expect(list).toHaveAttribute('aria-pressed', 'true');
+        await expect(cell.locator('input')).toHaveValue('34.75');
+    });
+});
+
 test('tablet scoring saves automatically and survives reload without script errors', async ({ page }) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -132,6 +205,10 @@ test('judges finalize complete sheets and the administrator finalizes the event'
         for (const form of await page.locator('.score-cell').all()) {
             await form.locator('input').fill(value);
             await expect(form).toHaveAttribute('data-saved', `${value}.00`);
+        }
+        if (code === 'E2E002') {
+            await page.locator('[data-score-view="card"]').click();
+            await expect(page.locator('.contestant-scorecard:visible')).toHaveCount(1);
         }
         await page.locator('#finalize-scores').click();
         await expect(page.locator('#confirmTitle')).toHaveText('Finalize all scores?');

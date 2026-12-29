@@ -20,9 +20,15 @@
         @if(session($type))<div class="alert alert-{{ $type === 'error' ? 'danger' : 'success' }}">{{ session($type) }}</div>@endif
     @endforeach
     @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
-    <div class="scoring-toolbar" aria-live="polite">
-        <div><strong id="sync-status">Checking saved scores…</strong><p id="performing-status" class="text-muted">Scores save automatically after you finish typing.</p></div>
-        <button type="button" id="retry-scores" class="btn">Retry pending scores</button>
+    <div class="scoring-toolbar">
+        <div aria-live="polite"><strong id="sync-status">Checking saved scores…</strong><p id="performing-status" class="text-muted">Scores save automatically after you finish typing.</p></div>
+        <button type="button" id="retry-scores" class="btn" hidden>Retry pending scores</button>
+        @if($criterias->isNotEmpty() && $contestants->isNotEmpty())
+            <div class="score-view-switch" role="group" aria-label="Scoring view" hidden>
+                <button type="button" data-score-view="list" aria-pressed="true" aria-controls="contestant-scores"><i class="fas fa-list" aria-hidden="true"></i> List</button>
+                <button type="button" data-score-view="card" aria-pressed="false" aria-controls="contestant-scores"><i class="fas fa-id-card" aria-hidden="true"></i> Card</button>
+            </div>
+        @endif
     </div>
     <div id="score-storage-error" class="alert alert-danger" role="alert" hidden></div>
     <div id="legacy-queue-notice" class="alert alert-warning" hidden>An older offline queue is still on this device. Ask an administrator to review it before clearing browser data. It has been preserved and will not be submitted under this account.</div>
@@ -32,7 +38,7 @@
     @if($criterias->isEmpty() || $contestants->isEmpty())
         <div class="card">No criteria or contestants are available for your assigned event.</div>
     @else
-        <div class="contestant-grid">
+        <div class="contestant-grid" id="contestant-scores">
         @foreach($contestants as $contestant)
             <details class="contestant-scorecard" data-contestant="{{ $contestant->id }}" data-number="{{ $contestant->number }}" data-name="{{ $contestant->name }}" @if($loop->first && !$finalized) open @endif>
                 <summary>
@@ -69,6 +75,22 @@
             </details>
         @endforeach
         </div>
+        <nav class="score-navigation" aria-label="Contestant navigation" hidden>
+            <button type="button" data-step="-1" aria-label="Previous contestant">
+                <i class="fas fa-chevron-left" aria-hidden="true"></i> <span>Previous</span>
+            </button>
+            <div class="score-position">
+                <output aria-live="polite" aria-atomic="true"></output>
+                <div class="score-dots">
+                    @foreach($contestants as $contestant)
+                        <button type="button" data-index="{{ $loop->index }}" aria-label="Go to contestant {{ $contestant->number }}, {{ $contestant->name }}"></button>
+                    @endforeach
+                </div>
+            </div>
+            <button type="button" data-step="1" aria-label="Next contestant">
+                <span>Next</span> <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+        </nav>
         @if(!$finalized && !$event?->results_locked && !$event?->is_archived && $event?->status !== 'completed')
             <form method="POST" action="{{ route('scores.finalize') }}" id="finalize-scores-form" class="finalize-scores">
                 @csrf
