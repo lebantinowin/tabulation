@@ -37,6 +37,23 @@ For an XAMPP installation in `C:\xampp\htdocs\tabulation`, set
 appropriate database service, and open that URL. For a virtual host, use the
 application's `public` directory as the document root.
 
+## First administrator
+
+For a new installation, run `php artisan db:seed --class=AdminUserSeeder` in a trusted terminal.
+Enter an email and a unique password when prompted. Password entry is hidden.
+Normal database seeding leaves administrator accounts alone. The dedicated
+seeder also refuses to overwrite an existing account, including a recycled one.
+
+## PDF signatures
+
+The default PDF provides a blank space for a handwritten signature. To opt in
+to a digital image, place a trusted replacement PNG at
+`storage/app/private/admin-signatures/<admin-user-id>.png` on the server.
+Use the numeric ID of the administrator who will sign. A PDF includes the
+image only when that administrator is signed in and named as the signatory.
+Anyone receiving the resulting PDF can extract the image. Keep signed files
+private and keep the web server document root pointed at the public directory.
+
 ## MySQL / MariaDB
 
 Create an empty database and a database-specific user, then configure `.env`:

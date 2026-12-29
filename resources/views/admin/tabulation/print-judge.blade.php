@@ -221,14 +221,7 @@
 </div>
 
 @php
-    $signaturePng = public_path('signature.png');
-    $signatureSvg = public_path('signature.svg');
-    $signatureData = null;
-    if (file_exists($signaturePng)) {
-        $signatureData = 'data:image/png;base64,' . base64_encode(file_get_contents($signaturePng));
-    } elseif (file_exists($signatureSvg)) {
-        $signatureData = 'data:image/svg+xml;base64,' . base64_encode(file_get_contents($signatureSvg));
-    }
+    $signatureData = \App\Support\AdminSignature::dataUri($adminName ?? null);
 @endphp
 <div class="signatures-wrapper">
     <div class="signatures-title">CERTIFIED BY:</div>

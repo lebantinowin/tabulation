@@ -1,6 +1,10 @@
 <IfModule mod_rewrite.c>
     Options -MultiViews
     RewriteEngine On
+
+    # Protect private files when the whole project is under the XAMPP web root.
+    RewriteRule ^(?:\.git(?:/|$)|\.env(?:\.|$)|storage/(?:app|framework|logs)(?:/|$)|bootstrap/cache(?:/|$)) - [F,L,NC]
+    RewriteRule ^(?:public/)?signature\.(?:png|svg)$ - [F,L,NC]
     
     # Redirect root /tabulation/ to /tabulation/public/
     RewriteCond %{REQUEST_URI} ^/tabulation/$ [NC]
