@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
 
+async function expectPointsBadge(summary, maximum) {
+    await expect(summary.locator('.fa-award')).toBeVisible();
+    await expect(summary.locator('span')).toHaveText('POINTS-BASED');
+    await expect(summary.locator('strong')).toHaveText(maximum + ' points possible');
+}
+
 test('admins can select a points template and weight fields follow the selected event', async ({ page }) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -20,8 +26,7 @@ test('admins can select a points template and weight fields follow the selected 
     await page.locator('tr').filter({ hasText: 'Points Browser Test' }).getByTitle('View Event Details').click();
     await expect(page.locator('#tab-criteria tbody tr')).toHaveCount(5);
     const summary = page.locator('.progress-heading .scoring-summary');
-    await expect(summary).toHaveText('POINTS-BASED');
-    await expect(summary.locator('svg, img, i')).toHaveCount(0);
+    await expectPointsBadge(summary, 50);
     await expect(page.locator('#tab-criteria .criteria-total')).toHaveText('50 points total');
     await page.locator('.event-progress .progress-heading').screenshot({ path: 'test-results/points-progress.png' });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -75,7 +80,7 @@ test('a judge can score both Santiago rounds and an admin resolves both ties wit
         for (const [i, digit] of [...code].entries()) await judge.locator('#otp_' + i).fill(digit);
         await judge.locator('#btnLogin').click();
         await judge.waitForURL('**/judge/dashboard');
-        await expect(judge.locator('.judge-event-heading .scoring-summary')).toHaveText('POINTS-BASED');
+        await expectPointsBadge(judge.locator('.judge-event-heading .scoring-summary'), 50);
         await judge.locator('.wp-btn').click();
         await judge.locator('#agreement-overlay input[type=checkbox]').check();
         await judge.getByRole('button', { name: 'Accept Agreement' }).click();
@@ -88,7 +93,7 @@ test('a judge can score both Santiago rounds and an admin resolves both ties wit
             await judge.goto('/scores');
             const grid = judge.locator('#judge-scoring');
             const summary = grid.locator('.page-header .scoring-summary');
-            await expect(summary).toHaveText('POINTS-BASED');
+            await expectPointsBadge(summary, expected === 30 ? 50 : 20);
             await expect(summary).toBeInViewport({ ratio: 1 });
             const token = await grid.getAttribute('data-csrf');
             const cells = await grid.locator('.score-cell').evaluateAll(forms => forms.map(form => ({
@@ -142,7 +147,7 @@ test('a judge can score both Santiago rounds and an admin resolves both ties wit
         await expect(page.getByText(/Tie at the Top 5 cutoff/)).toBeVisible();
         await page.locator('label').filter({ hasText: 'Candidate 6' }).locator('input[type=checkbox]').check();
         await page.getByRole('button', { name: 'Confirm Top 5 and create final' }).click();
-        await expect(page.locator('.event-progress .scoring-summary')).toHaveText('POINTS-BASED');
+        await expectPointsBadge(page.locator('.event-progress .scoring-summary'), 20);
         await expect(page.locator('#tab-criteria .criteria-total')).toHaveText('20 points total');
         const finalId = page.url().split('/').pop();
         await judge.setViewportSize({ width: 1280, height: 720 });
@@ -156,7 +161,7 @@ test('a judge can score both Santiago rounds and an admin resolves both ties wit
         await expect(page.locator('.event-progress')).toContainText('Results finalized');
         await page.goto('/results/' + finalId);
         await expect(page.locator('.scoring-summary')).toHaveCount(1);
-        await expect(page.locator('.scoring-summary')).toHaveText('POINTS-BASED');
+        await expectPointsBadge(page.locator('.scoring-summary'), 20);
         const winner = page.locator('#resultsTableBody tr').first();
         await expect(winner).toContainText('Candidate 2');
         await expect(winner).toContainText('Miss Santiago 2026');
@@ -172,7 +177,7 @@ test('a judge can score both Santiago rounds and an admin resolves both ties wit
         await page.goto('/tabulation/results?event_id=' + finalId);
         await checkNames(page.locator('#overallTableWrapper'));
         await judge.goto('/results/' + finalId);
-        await expect(judge.locator('.scoring-summary')).toHaveText('POINTS-BASED');
+        await expectPointsBadge(judge.locator('.scoring-summary'), 20);
         await expect(judge.locator('.scoring-heading')).toContainText('Results finalized');
         await judge.setViewportSize({ width: 390, height: 844 });
         const rankings = judge.locator('#overallTableWrapper');

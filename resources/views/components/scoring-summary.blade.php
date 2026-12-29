@@ -1,13 +1,15 @@
 @props(['event', 'maximum' => null])
 
-@if($event->usesPoints())
-    <div class="scoring-summary"><span>POINTS-BASED</span></div>
-@else
-    <div class="scoring-summary" title="Maximum score per contestant">
-        <i class="fas fa-award" wire:ignore></i>
-        <div>
+@php($total = $maximum ?? $event->maximumScore())
+<div class="scoring-summary" title="Maximum score per contestant">
+    <i class="fas fa-award" aria-hidden="true" wire:ignore></i>
+    <div>
+        @if($event->usesPoints())
+            <span>POINTS-BASED</span>
+            <strong>{{ $total }} {{ $total === 1 ? 'point' : 'points' }} possible</strong>
+        @else
             <span>Percentage-Based</span>
-            <strong>{{ $maximum ?? $event->maximumScore() }}% maximum</strong>
-        </div>
+            <strong>{{ $total }}% maximum</strong>
+        @endif
     </div>
-@endif
+</div>

@@ -64,7 +64,7 @@ class PointsScoringTest extends TestCase
         $this->put(route('criteria.update', $saved), $criterion + ['weight' => 80])->assertSessionHas('success');
         $this->assertEquals(0, $saved->fresh()->weight);
         $this->get(route('criteria.show', $saved))->assertOk()->assertSee('75')->assertDontSee('Weight</label>', false);
-        $this->get(route('events.show', $event))->assertOk()->assertSee('POINTS-BASED')->assertDontSee('75 points possible')->assertDontSee('Criteria weights must total');
+        $this->get(route('events.show', $event))->assertOk()->assertSee('POINTS-BASED')->assertSee('75 points possible')->assertDontSee('Criteria weights must total');
         $this->put(route('events.update', $event), $this->fields)->assertSessionHas('success');
         $this->assertTrue($event->fresh()->usesPoints());
         $judge = $this->judge($event);
@@ -96,7 +96,7 @@ class PointsScoringTest extends TestCase
         $this->get(route('results.show', $event))->assertOk()->assertSee('45.00 / 50')->assertSee('9.00 / 10')->assertDontSee('99.00%');
         $this->get(route('tabulation.results', ['event_id' => $event->id]))->assertOk()->assertSee('45.00 / 50');
         $this->actingAs($judge)->get(route('results.show', $event))->assertOk()->assertSee('47.00 / 50')->assertDontSee('45.00 / 50');
-        $this->get(route('scores.index'))->assertOk()->assertSee('POINTS-BASED')->assertDontSee('50 points possible')->assertDontSee('Weight 99');
+        $this->get(route('scores.index'))->assertOk()->assertSee('POINTS-BASED')->assertSee('50 points possible')->assertDontSee('Weight 99');
         $this->actingAs($this->admin);
         $csv = $this->get(route('tabulation.export', ['event_id' => $event->id]))->assertOk()->streamedContent();
         $this->assertStringContainsString('Total Score / 50', $csv);
