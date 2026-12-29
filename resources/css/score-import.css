@@ -1,0 +1,54 @@
+.sheet-controls, #score-import .review-footer, #score-import .review-heading,
+#score-import .import-context, #score-import .import-back, #score-import h2, #score-import .import-help {
+    display: flex; align-items: center; flex-wrap: wrap; gap: .65rem;
+}
+.event-progress .sheet-controls { flex-wrap: nowrap; white-space: nowrap; }
+.event-progress .sheet-controls .btn { padding: .45rem .8rem; font-size: .8rem; }
+#score-import { max-width: 1160px; margin: 0 auto; overflow-wrap: anywhere; }
+#score-import [hidden] { display: none !important; }
+#score-import h2 { font-size: 1.1rem; font-weight: 600; margin: 0; }
+#score-import .import-back { color: #48616a; margin-bottom: .8rem; font-weight: 500; width: fit-content; }
+#score-import .page-header { flex-wrap: wrap; gap: .5rem; }
+#score-import .sheet-panel { background: white; border: 1px solid #d8dfe0; border-radius: 15px; overflow: hidden; margin: 1rem 0; }
+#score-import .review-footer, #score-import .review-heading, #score-import .import-context {
+    justify-content: space-between; padding: 1.2rem 1.5rem; gap: 1rem;
+}
+#score-import .import-context { background: #ecf3f0; }
+#score-import .import-context > div:first-child { flex: 1; max-width: 23rem; min-width: min(100%, 14rem); }
+#score-import label { font-weight: 500; display: block; margin: .35rem 0; }
+#score-import select { width: 100%; padding: .55rem .75rem; background: white; font-size: .9rem; }
+#score-import .import-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#score-import .import-options section { padding: 1.6rem; display: flex; flex-direction: column; gap: .85rem; align-items: flex-start; }
+#score-import .import-options section + section { border-left: 1px solid #e1e7e6; }
+#score-import .import-options h2 .fas { color: #28795b; font-size: 1.3em; }
+#score-import p, #score-import small { color: #50616a; }
+#score-import small { font-size: .75rem; }
+#score-import .sheet-controls, #score-import .digit-example { min-height: 2.6rem; margin-bottom: .45rem; }
+#score-import .digit-example { display: flex; gap: 4px; align-items: center; font-weight: 600; font-size: 1.15rem; }
+#score-import .digit-example span { width: 1.7rem; height: 2.1rem; text-align: center; border: 1px solid #a4b8bc; border-radius: 4px; }
+#score-import .digit-example small { font-weight: 400; margin-left: .6rem; }
+#score-import .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font-size: .84rem; }
+#score-import .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+#score-import button[data-upload] { margin-top: auto; }
+#score-import .import-help { border-top: 1px solid #e1e7e6; color: #405a56; padding: 1rem 1.5rem; font-size: .8rem; flex-wrap: nowrap; }
+#score-import #import-message { padding: .85rem 1rem; border-radius: 9px; background: #eef5ff; }
+#score-import #import-message.error { background: #fff0ef; color: #932828; }
+#score-import .review-scroll { overflow: auto; max-height: 55vh; }
+#score-import table { margin: 0; min-width: 730px; border-radius: 0; box-shadow: none; }
+#score-import th { position: sticky; top: 0; z-index: 1; background: #101e24; color: white; }
+#score-import td { padding: .6rem .8rem; white-space: normal; }
+#score-import td:first-child { font-weight: 600; }
+#score-import td canvas { width: auto; height: 2.8rem; max-width: 12rem; object-fit: contain; }
+#score-import td input { width: 5.6rem; padding: .45rem; font-size: .95rem; font-variant-numeric: tabular-nums; }
+#score-import td input[aria-invalid="true"] { border-color: #bc3838; }
+#score-import td:last-child { color: #216848; font-weight: 500; }
+#score-import td:last-child.attention { color: #9c4b09; }
+#score-import .review-footer { border-top: 1px solid #d4dbde; }
+#score-import .review-footer input { margin-right: .4rem; width: 1rem; height: 1rem; accent-color: #216848; vertical-align: middle; }
+@media (max-width: 800px) {
+    #score-import .import-options { grid-template-columns: minmax(0, 1fr); }
+    #score-import .import-options section + section { border-top: 1px solid #e1e7e6; border-left: 0; }
+    #score-import .import-options section, #score-import .import-context { padding: 1rem; }
+    #score-import .import-context > div:first-child { min-width: 100%; }
+    #score-import .btn[data-upload], #score-import #save-import { width: 100%; }
+}

@@ -47,24 +47,77 @@ class ScoreService
                 }
             }
 
-            $score = Score::withTrashed()->where('judge_id', $judge->id)
-                ->where('contestant_id', $contestant->id)->where('criteria_id', $criteria->id)
-                // Some older installations have an active score and an older recycled copy.
-                ->orderByRaw('CASE WHEN deleted_at IS NULL THEN 0 ELSE 1 END')->orderByDesc('id')
-                ->lockForUpdate()->first();
-            $creating = ! $score || $score->trashed();
-            abort_if($score && ! $score->trashed() && $score->finalized_at, 423, 'Cannot update a finalized score.');
-            if (! $score) {
-                $score = new Score(['judge_id' => $judge->id]);
-            }
-            if ($score->trashed()) {
-                $score->finalized_at = null;
-                $score->deleted_at = null;
-            }
-            $score->fill($data)->save();
-            AuditLog::log($creating ? 'score_created' : 'score_update', 'Saved score for contestant "'.$contestant->name.'" criteria "'.$criteria->name.'"');
+            $score = $this->writeCell($judge, $contestant, $criteria, $data);
+            AuditLog::log($score->wasRecentlyCreated || $score->wasChanged('deleted_at') ? 'score_created' : 'score_update',
+                'Saved score for contestant "'.$contestant->name.'" criteria "'.$criteria->name.'"');
 
             return $score;
+        });
+    }
+
+    private function writeCell(User $judge, Contestant $contestant, Criteria $criteria, array $data): Score
+    {
+        $score = Score::withTrashed()->where('judge_id', $judge->id)
+            ->where('contestant_id', $contestant->id)->where('criteria_id', $criteria->id)
+            // Some older installations have an active score and an older recycled copy.
+            ->orderByRaw('CASE WHEN deleted_at IS NULL THEN 0 ELSE 1 END')->orderByDesc('id')
+            ->lockForUpdate()->first();
+        abort_if($score && ! $score->trashed() && $score->finalized_at, 423, 'Cannot update a finalized score.');
+        if (! $score) {
+            $score = new Score(['judge_id' => $judge->id]);
+        }
+        if ($score->trashed()) {
+            $score->finalized_at = null;
+            $score->deleted_at = null;
+        }
+        $score->fill($data)->save();
+
+        return $score;
+    }
+
+    public function import(User $judge, array $data, ImportSheet $sheets): int
+    {
+        return $this->change($judge, function (Event $event) use ($judge, $data, $sheets) {
+            abort_unless($event->id == $data['event_id'], 403);
+            $this->checkRevision($event, $data['score_revision']);
+            $sheet = $sheets->review($event, $judge, true);
+            abort_unless(hash_equals($sheet['version'], $data['version']), 409,
+                'The scores or sheet changed during review. Reload and check the file again.');
+
+            $rows = $event->contestants->keyBy('id');
+            $columns = $event->criteria->keyBy('id');
+            $seen = [];
+            $changed = 0;
+            foreach ($data['scores'] as $cell) {
+                $contestant = $rows->get($cell['contestant_id']);
+                $criterion = $columns->get($cell['criteria_id']);
+                if (! $contestant || ! $criterion || $cell['score'] > $criterion->max_points) {
+                    throw ValidationException::withMessages(['scores' => 'Check the contestant, criterion and maximum for each score.']);
+                }
+                $key = $contestant->id.':'.$criterion->id;
+                if (isset($seen[$key])) {
+                    throw ValidationException::withMessages(['scores' => 'A contestant and criterion appear more than once.']);
+                }
+                $seen[$key] = true;
+                $saved = $sheet['saved'][$key] ?? null;
+                abort_if($saved && $saved['locked'], 423, 'Finalized scores cannot be imported over.');
+                if ($saved && (float) $saved['value'] === (float) $cell['score']) {
+                    continue;
+                }
+                if ($saved && ! $data['overwrite']) {
+                    throw ValidationException::withMessages(['scores' => 'Confirm replacement of existing draft scores.']);
+                }
+                $this->writeCell($judge, $contestant, $criterion, $cell);
+                $changed++;
+            }
+            AuditLog::log('scores_imported', "Imported $changed scores from ".$data['source']." for judge #".$judge->id." in event #".$event->id);
+
+            if ($data['finalize'] ?? false) {
+                // The preview check, writes and finalization must all succeed together.
+                $this->lockCompleteSheet($judge, $event);
+            }
+
+            return $changed;
         });
     }
 
@@ -93,34 +146,39 @@ class ScoreService
     {
         $this->change($judge, function (Event $event) use ($judge, $revision) {
             $this->checkRevision($event, $revision);
-            $criteria = $event->criteria;
-            $contestants = $event->contestants;
-            if (! SantiagoRounds::validSetup($event, $criteria, $contestants->count())) {
-                throw ValidationException::withMessages(['scores' => 'Ask the administrator to check the round setup before finalizing.']);
-            }
-
-            $expected = $criteria->count() * $contestants->count();
-            $scores = Score::where('judge_id', $judge->id)
-                ->whereIn('criteria_id', $criteria->modelKeys())
-                ->whereIn('contestant_id', $contestants->modelKeys())
-                ->lockForUpdate()->get();
-
-            // Count distinct cells so two submissions cannot stand in for a missing score.
-            if (! $expected || $scores->count() !== $expected
-                || $scores->unique(fn ($score) => $score->contestant_id.':'.$score->criteria_id)->count() !== $expected) {
-                throw ValidationException::withMessages(['scores' => 'Save one score for every contestant and criterion before finalizing.']);
-            }
-            $limits = $criteria->pluck('max_points', 'id');
-            if ($scores->contains(fn ($score) => $score->score < 0 || $score->score > $limits[$score->criteria_id])) {
-                throw ValidationException::withMessages(['scores' => 'Correct scores outside the criterion limits before finalizing.']);
-            }
-
-            $pending = $scores->whereNull('finalized_at');
-            if ($pending->isNotEmpty()) {
-                Score::whereKey($pending->modelKeys())->update(['finalized_at' => now()]);
-                AuditLog::log('scores_finalized', 'Finalized '.$expected.' scores for event '.$event->id);
-            }
+            $this->lockCompleteSheet($judge, $event);
         });
+    }
+
+    private function lockCompleteSheet(User $judge, Event $event): void
+    {
+        $criteria = $event->criteria;
+        $contestants = $event->contestants;
+        if (! SantiagoRounds::validSetup($event, $criteria, $contestants->count())) {
+            throw ValidationException::withMessages(['scores' => 'Ask the administrator to check the round setup before finalizing.']);
+        }
+
+        $expected = $criteria->count() * $contestants->count();
+        $scores = Score::where('judge_id', $judge->id)
+            ->whereIn('criteria_id', $criteria->modelKeys())
+            ->whereIn('contestant_id', $contestants->modelKeys())
+            ->lockForUpdate()->get();
+
+        // Count distinct cells so two submissions cannot stand in for a missing score.
+        if (! $expected || $scores->count() !== $expected
+            || $scores->unique(fn ($score) => $score->contestant_id.':'.$score->criteria_id)->count() !== $expected) {
+            throw ValidationException::withMessages(['scores' => 'Save one score for every contestant and criterion before finalizing.']);
+        }
+        $limits = $criteria->pluck('max_points', 'id');
+        if ($scores->contains(fn ($score) => $score->score < 0 || $score->score > $limits[$score->criteria_id])) {
+            throw ValidationException::withMessages(['scores' => 'Correct scores outside the criterion limits before finalizing.']);
+        }
+
+        $pending = $scores->whereNull('finalized_at');
+        if ($pending->isNotEmpty()) {
+            Score::whereKey($pending->modelKeys())->update(['finalized_at' => now()]);
+            AuditLog::log('scores_finalized', 'Finalized '.$expected.' scores for judge #'.$judge->id.' in event #'.$event->id);
+        }
     }
 
     public function delete(User $judge, Score $score): void

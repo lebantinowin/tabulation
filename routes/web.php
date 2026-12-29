@@ -6,6 +6,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\CriteriaController;
 use App\Http\Controllers\ContestantController;
 use App\Http\Controllers\ScoreController;
+use App\Http\Controllers\ScoreImportController;
 use App\Http\Controllers\SuperadminPasswordController;
 use App\Http\Controllers\TabulationController;
 use App\Http\Controllers\JudgeController;
@@ -118,6 +119,12 @@ Route::middleware(['auth', 'role:superadmin'])->group(function () {
     Route::put('/superadmin/password', SuperadminPasswordController::class)
         ->middleware('throttle:superadmin-password')
         ->name('superadmin.password.update');
+
+    Route::prefix('events/{event}/score-import')->name('score-import.')->group(function () {
+        Route::get('/print/{judge?}', [ScoreImportController::class, 'print'])->name('print');
+        Route::get('/{judge}', [ScoreImportController::class, 'show'])->name('show');
+        Route::post('/{judge}', [ScoreImportController::class, 'store'])->name('store');
+    });
 
     Route::delete('/bulk/{resource}', BulkDeleteController::class)
         ->whereIn('resource', ['events', 'judges', 'contestants', 'criteria', 'system-admins'])

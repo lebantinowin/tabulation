@@ -12,4 +12,6 @@ document.querySelectorAll('[data-criterion-score]').forEach(setupCriterionScore)
 
 document.querySelectorAll('[data-contestant-photo]').forEach(setupContestantPhoto);
 
+if (document.getElementById('score-import')) import('./score-import/index');
+
 Livewire.start();

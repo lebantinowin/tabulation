@@ -211,15 +211,19 @@ class EventController extends Controller
 
     public function resetScores(Event $event)
     {
-        abort_if($event->results_locked, 423, 'Reopen results before resetting scores.');
-        $contestantIds = \App\Models\Contestant::where('event_id', $event->id)->pluck('id');
-        
-        if ($contestantIds->isNotEmpty()) {
-            \App\Models\Score::whereIn('contestant_id', $contestantIds)->delete();
+        DB::transaction(function () use ($event) {
+            $event = Event::whereKey($event->id)->lockForUpdate()->firstOrFail();
+            abort_if($event->results_locked, 423, 'Reopen results before resetting scores.');
+            $contestantIds = $event->contestants()->pluck('id');
+            $scores = \App\Models\Score::whereIn('contestant_id', $contestantIds);
+            $scores->update(['finalized_at' => null]);
+            $scores->delete();
             \App\Models\Tabulation::whereIn('contestant_id', $contestantIds)->delete();
-        }
-        
-        AuditLog::log('event_scores_reset', 'Deleted all scores for event: ' . $event->name);
+            // Invalidate printed sheets, pending imports and queued saves from before the reset.
+            $event->increment('score_revision');
+            AuditLog::log('event_scores_reset', 'Deleted all scores for event: ' . $event->name);
+        }, 3);
+
         return redirect()->back()->with('success', 'All scores for this event have been successfully deleted.');
     }
 

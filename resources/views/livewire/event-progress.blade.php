@@ -1,4 +1,9 @@
 <section wire:poll.3s class="card event-progress" id="event-progress-{{ $eventId }}">
+    @php
+        $paperScoring = auth()->user()->isSuperAdmin() && !$event->results_locked && !$event->is_archived
+            && $event->status !== 'completed' && $progress['judges']->contains(fn ($row) =>
+                $row['expected'] > 0 && $row['judge']->is_active && !$row['judge']->trashed() && $row['judge']->event_id == $eventId);
+    @endphp
     <div class="progress-heading">
         <div>
             <div class="scoring-heading">
@@ -7,13 +12,18 @@
             </div>
             <p>{{ $progress['submitted'] }} of {{ $progress['expected'] }} scores saved · {{ $progress['finalized'] }} finalized · Updates every 3 seconds</p>
         </div>
-        <x-scoring-summary :event="$event" :maximum="$progress['maximum']" />
+        <div class="sheet-controls">
+            <x-scoring-summary :event="$event" :maximum="$progress['maximum']" />
+            @if($paperScoring)
+                <a href="{{ route('score-import.print', $event) }}" target="_blank" rel="noopener" class="btn"><i class="fas fa-print"></i> Print all score sheets</a>
+            @endif
+        </div>
     </div>
     <p wire:offline class="alert alert-warning" style="display:none;">Connection lost. This progress may be outdated.</p>
     <div class="table-responsive">
         <table>
             <caption class="sr-only">Score submission and finalization for each judge</caption>
-            <thead><tr><th>Judge</th><th>Saved</th><th>Missing</th><th>Finalized</th><th>Status</th></tr></thead>
+            <thead><tr><th>Judge</th><th>Saved</th><th>Missing</th><th>Finalized</th><th>Status</th>@if($paperScoring)<th>Paper &amp; spreadsheet</th>@endif</tr></thead>
             <tbody>
             @forelse($progress['judges'] as $row)
                 <tr wire:key="judge-{{ $row['judge']->id }}" data-judge-id="{{ $row['judge']->id }}">
@@ -21,6 +31,18 @@
                     <td data-progress-saved>{{ $row['submitted'] }} / {{ $row['expected'] }}</td>
                     <td>{{ $row['missing'] }}</td><td>{{ $row['finalized'] }} / {{ $row['expected'] }}</td>
                     <td>{{ $row['expected'] > 0 && $row['finalized'] === $row['expected'] ? 'Finalized' : ($row['missing'] === 0 && $row['expected'] > 0 ? 'Awaiting finalization' : 'Scoring') }}</td>
+                    @if($paperScoring)
+                        <td>
+                            @if($row['judge']->is_active && !$row['judge']->trashed() && $row['judge']->event_id == $eventId)
+                                <div class="sheet-controls">
+                                    <a class="btn-icon btn-icon-view" href="{{ route('score-import.print', [$event, $row['judge']]) }}" target="_blank" rel="noopener" title="Print score sheet for {{ $row['judge']->name }}"><i class="fas fa-print"></i></a>
+                                    @if($row['finalized'] < $row['expected'])
+                                        <a class="btn" href="{{ route('score-import.show', [$event, $row['judge']]) }}"><i class="fas fa-file-upload"></i> Import scores</a>
+                                    @endif
+                                </div>
+                            @endif
+                        </td>
+                    @endif
                 </tr>
             @empty
                 <tr><td colspan="5">Assign judges and add contestants and criteria to begin.</td></tr>
