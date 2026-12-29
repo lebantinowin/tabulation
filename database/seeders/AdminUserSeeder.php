@@ -30,6 +30,12 @@ class AdminUserSeeder extends Seeder
             return;
         }
 
+        if (User::where('role', 'superadmin')->exists()) {
+            $this->command->warn('A superadmin already exists. No changes made.');
+
+            return;
+        }
+
         $password = $this->command->secret('New password (16 to 72 bytes)', false);
         if (! is_string($password) || strlen($password) < 16 || strlen($password) > 72
             || $password !== $this->command->secret('Confirm password', false)) {

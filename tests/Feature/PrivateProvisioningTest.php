@@ -53,6 +53,16 @@ class PrivateProvisioningTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    public function test_provisioning_cannot_add_a_second_superadmin_with_another_email(): void
+    {
+        $owner = User::factory()->create(['role' => 'superadmin']);
+        $this->artisan('db:seed', ['--class' => AdminUserSeeder::class])
+            ->expectsQuestion('New superadmin email', 'another@example.test')
+            ->expectsOutput('A superadmin already exists. No changes made.')
+            ->assertSuccessful();
+        $this->assertTrue(User::sole()->is($owner));
+    }
+
     public function test_a_private_signature_is_used_only_for_its_authenticated_owner(): void
     {
         $disk = Storage::fake('local');

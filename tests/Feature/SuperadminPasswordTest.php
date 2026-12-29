@@ -13,6 +13,24 @@ class SuperadminPasswordTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_disabled_and_retired_superadmins_cannot_sign_in_or_be_suggested_by_admin_login(): void
+    {
+        $password = Str::password(24);
+        $disabled = User::factory()->create(['role' => 'superadmin', 'is_active' => false, 'password' => $password]);
+        $retired = User::factory()->create(['role' => 'superadmin', 'is_active' => true, 'password' => $password]);
+        $retired->delete();
+
+        foreach ([$disabled, $retired] as $user) {
+            $credentials = ['email' => $user->email, 'password' => $password];
+            $this->post(route('superadmin.login.post'), $credentials)->assertSessionHasErrors('email');
+            $this->assertGuest();
+            $this->postJson(route('admin.verifyEmail'), ['email' => $user->email])
+                ->assertJson(['success' => false, 'message' => 'No admin account found with this email.']);
+            $this->post(route('admin.login.post'), $credentials)
+                ->assertSessionHasErrors(['email' => 'No admin account found with this email.']);
+        }
+    }
+
     public function test_only_superadmins_have_the_entry_and_can_access_either_route(): void
     {
         $page = route('superadmin.site-admin');
@@ -80,7 +98,7 @@ class SuperadminPasswordTest extends TestCase
 
         $this->actingAs($admin)->put(route('superadmin.password.update'), [
             'user_id' => $other->id,
-            'username' => $other->email,
+            'email' => $other->email,
             'current_password' => $current,
             'password' => $new,
             'password_confirmation' => $new,

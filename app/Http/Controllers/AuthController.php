@@ -28,6 +28,14 @@ class AuthController extends Controller
         return view('auth.superadmin-login');
     }
 
+    private function hasActiveSuperadmin(string $email): bool
+    {
+        return User::where('role', 'superadmin')
+            ->where('is_active', true)
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->exists();
+    }
+
     // Verify Admin Email (AJAX — step 1 of admin login)
     public function verifyAdminEmail(Request $request)
     {
@@ -41,12 +49,7 @@ class AuthController extends Controller
                     ->first();
 
         if (!$user) {
-            $superadmin = User::withTrashed()
-                        ->whereRaw('LOWER(email) = ?', [$email])
-                        ->where('role', 'superadmin')
-                        ->first();
-
-            if ($superadmin) {
+            if ($this->hasActiveSuperadmin($email)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'This is a superadmin account. Please use the Superadmin Login page.',
@@ -163,12 +166,7 @@ class AuthController extends Controller
                     ->first();
 
         if (!$user) {
-            $superadmin = User::withTrashed()
-                        ->whereRaw('LOWER(email) = ?', [$request->email])
-                        ->where('role', 'superadmin')
-                        ->first();
-
-            if ($superadmin) {
+            if ($this->hasActiveSuperadmin($request->email)) {
                 return back()->withErrors(['email' => 'This is a superadmin account. Please use the Superadmin Login page.'])->onlyInput('email');
             }
 
@@ -214,10 +212,10 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required',
+            'password' => 'required|string',
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials + ['is_active' => true])) {
             $request->session()->regenerate();
 
             $user = Auth::user();

@@ -42,7 +42,8 @@ application's `public` directory as the document root.
 For a new installation, run `php artisan db:seed --class=AdminUserSeeder` in a trusted terminal.
 Enter an email and a unique password when prompted. Password entry is hidden.
 Normal database seeding leaves administrator accounts alone. The dedicated
-seeder also refuses to overwrite an existing account, including a recycled one.
+seeder refuses to create a second superadmin or overwrite an existing account,
+including a recycled one.
 
 ## PDF signatures
 

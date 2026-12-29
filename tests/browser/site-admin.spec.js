@@ -22,6 +22,11 @@ test('the plain Superadmin label opens the password form on desktop and mobile',
     await expect(entry).not.toHaveAttribute('title');
     await entry.click();
     await expect(page.getByRole('heading', { name: 'Site Admin' })).toBeVisible();
+    const username = page.locator('form:has(#current_password) input[autocomplete="username"]');
+    await expect(username).toHaveCount(1);
+    await expect(username).toBeVisible();
+    await expect(username).toHaveValue('superadmin@example.test');
+    await expect(username).toHaveAttribute('readonly', '');
     await page.screenshot({ path: 'test-results/site-admin.png' });
     await page.getByRole('link', { name: 'Cancel' }).click();
 

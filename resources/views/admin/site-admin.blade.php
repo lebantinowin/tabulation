@@ -11,7 +11,11 @@
         padding: .95rem; background: var(--color-btn); color: white; border-radius: 12px; font-size: 1.4rem;
     }
     .site-admin h1 { margin: 0; line-height: 1.25; }
-    .site-admin .account p { overflow-wrap: anywhere; color: var(--color-muted); }
+    .site-admin .account > div { flex: 1; min-width: 0; }
+    .site-admin .account input {
+        padding: 0; border: 0; background: transparent; color: var(--color-muted);
+        font-size: inherit; text-overflow: ellipsis;
+    }
     .site-admin .card { padding: clamp(1.2rem, 4vw, 2rem); }
     .site-admin h2 { font-size: 1.25rem; margin-bottom: 1.4rem; }
     .site-admin .password-field { position: relative; }
@@ -41,7 +45,8 @@
             <lucide-icon name="shield-check" aria-hidden="true"></lucide-icon>
             <div>
                 <h1>Site Admin</h1>
-                <p>{{ auth()->user()->email }}</p>
+                <input type="email" id="sa_email" name="email" autocomplete="username" readonly
+                       aria-label="Superadmin email" value="{{ auth()->user()->email }}">
             </div>
         </header>
 
@@ -51,7 +56,6 @@
 
         <div class="card">
             <h2>Change Password</h2>
-            <input type="hidden" name="username" value="{{ auth()->user()->email }}" autocomplete="username">
 
             @foreach(['current_password' => 'Current password', 'password' => 'New password', 'password_confirmation' => 'Confirm new password'] as $field => $label)
                 <div class="form-group">
