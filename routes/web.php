@@ -6,6 +6,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\CriteriaController;
 use App\Http\Controllers\ContestantController;
 use App\Http\Controllers\ScoreController;
+use App\Http\Controllers\SuperadminPasswordController;
 use App\Http\Controllers\TabulationController;
 use App\Http\Controllers\JudgeController;
 use App\Http\Controllers\AuditLogController;
@@ -113,6 +114,11 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 // Superadmin Management (superadmin only)
 Route::middleware(['auth', 'role:superadmin'])->group(function () {
+    Route::view('/superadmin/site-admin', 'admin.site-admin')->name('superadmin.site-admin');
+    Route::put('/superadmin/password', SuperadminPasswordController::class)
+        ->middleware('throttle:superadmin-password')
+        ->name('superadmin.password.update');
+
     Route::delete('/bulk/{resource}', BulkDeleteController::class)
         ->whereIn('resource', ['events', 'judges', 'contestants', 'criteria', 'system-admins'])
         ->name('bulk.destroy');

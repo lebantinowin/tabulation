@@ -198,6 +198,22 @@
             display: block;
             margin-bottom: 0.25rem;
         }
+
+        .sidebar .site-admin-entry {
+            all: unset;
+            cursor: default;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sidebar .site-admin-entry:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 3px;
+        }
+
+        .sidebar.collapsed .user-info:has(.site-admin-entry) {
+            padding-inline: 0;
+            font-size: 10px;
+        }
         
         .sidebar .logout-form {
             padding: 0.4rem 1.5rem 0.8rem;
@@ -781,6 +797,11 @@
             .sidebar .brand { padding: 1rem .5rem; }
             .sidebar .brand img { min-width: 28px; }
             .sidebar .logout-form { padding: .75rem .5rem; }
+            .sidebar .user-info:has(.site-admin-entry) {
+                padding-inline: 0;
+                text-align: center;
+                font-size: 10px;
+            }
             .main-content { padding: 1rem; }
             .page-header { flex-wrap: wrap; gap: .75rem; }
             .page-header h1 { font-size: 1.7rem; }
@@ -861,7 +882,13 @@
         
         <div class="user-info">
             <strong>{{ auth()->user()->name }}</strong>
-            <span>{{ auth()->user()->isSuperAdmin() ? 'Superadmin' : ucfirst(auth()->user()->role) }}</span>
+            @if(auth()->user()->isSuperAdmin())
+                <form method="GET" action="{{ route('superadmin.site-admin') }}">
+                    <button class="site-admin-entry" type="submit" aria-label="Superadmin, open Site Admin">Superadmin</button>
+                </form>
+            @else
+                <span>{{ ucfirst(auth()->user()->role) }}</span>
+            @endif
         </div>
         
         <div class="logout-form">
